@@ -28,10 +28,10 @@ export function FunnelsIndexPage() {
         />
         <div className="text-center max-w-3xl mx-auto space-y-4">
           <div className="tag inline-block">Direct-Response Hub</div>
-          <h1 className="font-heading font-black text-4xl sm:text-5xl text-[#f5f1e8]">
+          <h1 className="font-heading font-black text-4xl sm:text-5xl text-[#0f172a] dark:text-[#f8fafc]">
             12 Service Video <span className="text-gold-gradient">Funnels</span>
           </h1>
-          <p className="text-base text-[#a8a7b3] leading-relaxed">
+          <p className="text-base text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
             Select a specialized video presentation below to understand our exact deliverables, 3-step execution framework, and consultation booking.
           </p>
         </div>
@@ -41,27 +41,27 @@ export function FunnelsIndexPage() {
             <Link
               key={svc.id}
               to={`/funnels/${svc.id}`}
-              className="card-luxury p-6 flex flex-col justify-between group hover:border-[#e8c872] transition-all"
+              className="card-luxury p-6 flex flex-col justify-between group hover:border-[#cbd5e1] dark:hover:border-[#e2c06d] transition-all"
             >
               <div className="space-y-3">
-                <div className="flex items-center justify-between text-[11px] text-[#a8a7b3]">
-                  <span className="font-bold text-[#e8c872] uppercase tracking-wider">{svc.company}</span>
-                  <span className="flex items-center gap-1 text-[#ffa24d]">
+                <div className="flex items-center justify-between text-[11px] text-[#475569] dark:text-[#cbd5e1]">
+                  <span className="font-bold text-[#8c6d1f] dark:text-[#e2c06d] uppercase tracking-wider">{svc.company}</span>
+                  <span className="flex items-center gap-1 text-[#b45309] dark:text-[#fbbf24]">
                     <Video className="w-3.5 h-3.5" />
                     <span>VSL</span>
                   </span>
                 </div>
 
-                <h2 className="font-heading font-bold text-lg text-[#f5f1e8] group-hover:text-[#e8c872] transition-colors">
+                <h2 className="font-heading font-bold text-lg text-[#0f172a] dark:text-[#f8fafc] group-hover:text-[#8c6d1f] transition-colors">
                   {svc.name}
                 </h2>
 
-                <p className="text-xs text-[#a8a7b3] leading-relaxed line-clamp-2">
+                <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed line-clamp-2">
                   {svc.headline}
                 </p>
               </div>
 
-              <div className="pt-6 mt-4 border-t border-[#2a2a38] flex items-center justify-between text-xs font-bold text-[#e8c872]">
+              <div className="pt-6 mt-4 border-t border-[#e2e8f0] dark:border-[#1e293b] flex items-center justify-between text-xs font-bold text-[#8c6d1f] dark:text-[#e2c06d]">
                 <span className="flex items-center gap-1.5">
                   <Play className="w-3.5 h-3.5 fill-current" />
                   <span>Launch Funnel</span>

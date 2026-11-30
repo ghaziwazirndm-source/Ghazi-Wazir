@@ -40,42 +40,42 @@ export function CookieBanner() {
 
   return (
     <div className="fixed bottom-20 md:bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-50 animate-in fade-in slide-in-from-bottom-4 duration-300">
-      <div className="bg-[#14141d] border border-[#e8c872]/40 rounded-2xl p-5 shadow-2xl backdrop-blur-xl">
+      <div className="bg-white dark:bg-[#0f172a] border border-[#cbd5e1]/40 dark:border-[#334155]/40 rounded-2xl p-5 shadow-2xl backdrop-blur-xl">
         <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[#1c1c28] border border-[#2a2a38] flex items-center justify-center flex-none">
-            <Cookie className="w-5 h-5 text-[#e8c872]" />
+          <div className="w-9 h-9 rounded-xl bg-[#f1f5f9] dark:bg-[#1e293b] border border-[#e2e8f0] dark:border-[#1e293b] flex items-center justify-center flex-none">
+            <Cookie className="w-5 h-5 text-[#8c6d1f] dark:text-[#e2c06d]" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-bold text-[#f5f1e8] font-heading">
+            <p className="text-sm font-bold text-[#0f172a] dark:text-[#f8fafc] font-heading">
               Cookie &amp; Data Privacy
             </p>
-            <p className="text-xs text-[#a8a7b3] mt-1 leading-relaxed">
+            <p className="text-xs text-[#475569] dark:text-[#cbd5e1] mt-1 leading-relaxed">
               We use necessary cookies to maintain session security and optional analytical signals. See our{' '}
-              <Link to="/cookie-policy" className="text-[#e8c872] underline hover:text-[#f5f1e8]">
+              <Link to="/cookie-policy" className="text-[#8c6d1f] dark:text-[#e2c06d] underline hover:text-[#0f172a] dark:hover:text-white">
                 Cookie Policy
               </Link>{' '}
               for full details.
             </p>
 
             {showPreferences && (
-              <div className="mt-3 p-3 bg-[#101018] rounded-xl border border-[#2a2a38] space-y-2 text-xs">
+              <div className="mt-3 p-3 bg-[#f8fafc] dark:bg-[#0b1220] rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] space-y-2 text-xs">
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="font-semibold text-[#f5f1e8]">Essential Cookies</span>
-                    <p className="text-[10px] text-[#a8a7b3]">Security, CSRF & Command Center state</p>
+                    <span className="font-semibold text-[#0f172a] dark:text-[#f8fafc]">Essential Cookies</span>
+                    <p className="text-[10px] text-[#475569] dark:text-[#cbd5e1]">Security, CSRF & Command Center state</p>
                   </div>
-                  <span className="text-[11px] font-bold text-[#4ade80]">Always On</span>
+                  <span className="text-[11px] font-bold text-[#0f172a] dark:text-[#f8fafc]">Always On</span>
                 </div>
-                <div className="flex items-center justify-between pt-1 border-t border-[#2a2a38]">
+                <div className="flex items-center justify-between pt-1 border-t border-[#e2e8f0] dark:border-[#1e293b]">
                   <div>
-                    <span className="font-semibold text-[#f5f1e8]">Analytics & Signals</span>
-                    <p className="text-[10px] text-[#a8a7b3]">Anonymous visitor navigation flow</p>
+                    <span className="font-semibold text-[#0f172a] dark:text-[#f8fafc]">Analytics & Signals</span>
+                    <p className="text-[10px] text-[#475569] dark:text-[#cbd5e1]">Anonymous visitor navigation flow</p>
                   </div>
                   <input
                     type="checkbox"
                     checked={analyticsAllowed}
                     onChange={e => setAnalyticsAllowed(e.target.checked)}
-                    className="accent-[#e8c872] w-4 h-4 rounded cursor-pointer"
+                    className="accent-[#0f172a] w-4 h-4 rounded cursor-pointer"
                   />
                 </div>
               </div>
@@ -85,21 +85,21 @@ export function CookieBanner() {
               <button
                 type="button"
                 onClick={() => handleConsent(true)}
-                className="btn-gold px-4 py-2 rounded-full text-xs font-bold text-[#16120a]"
+                className="btn-gold px-4 py-2 rounded-full text-xs font-bold text-white dark:text-[#070b14]"
               >
                 Accept All
               </button>
               <button
                 type="button"
                 onClick={() => handleConsent(false)}
-                className="px-4 py-2 rounded-full border border-[#2a2a38] text-xs font-semibold text-[#f5f1e8] hover:bg-[#1c1c28] transition-colors"
+                className="px-4 py-2 rounded-full border border-[#e2e8f0] dark:border-[#1e293b] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] hover:bg-[#f1f5f9] dark:hover:bg-[#1e293b] transition-colors"
               >
                 Decline
               </button>
               <button
                 type="button"
                 onClick={() => setShowPreferences(!showPreferences)}
-                className="text-[11px] text-[#a8a7b3] hover:text-[#e8c872] underline ml-auto"
+                className="text-[11px] text-[#475569] dark:text-[#cbd5e1] hover:text-[#8c6d1f] dark:hover:text-[#e2c06d] underline ml-auto"
               >
                 {showPreferences ? 'Hide Options' : 'Preferences'}
               </button>

@@ -35,19 +35,19 @@ export function PackagesPage() {
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto space-y-4">
           <div className="tag inline-block">Transparent Scoping</div>
-          <h1 className="font-heading font-black text-4xl sm:text-5xl text-[#f5f1e8]">
+          <h1 className="font-heading font-black text-4xl sm:text-5xl text-[#0f172a] dark:text-[#f8fafc]">
             Corporate Packages & <span className="text-gold-gradient">Service Tiers</span>
           </h1>
-          <p className="text-base text-[#a8a7b3] leading-relaxed">
+          <p className="text-base text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
             Every business has distinct operational requirements, ministry classifications, and digital objectives. We tailor our agreements to your verified corporate scope.
           </p>
         </div>
 
         {/* Section 1: Bab Al-Khaleej Corporate Setup Packages */}
         <div className="space-y-6">
-          <div className="flex items-center gap-3 pb-2 border-b border-[#2a2a38]">
-            <Building2 className="w-6 h-6 text-[#e8c872]" />
-            <h2 className="font-heading font-bold text-2xl text-[#f5f1e8]">
+          <div className="flex items-center gap-3 pb-2 border-b border-[#e2e8f0] dark:border-[#1e293b]">
+            <Building2 className="w-6 h-6 text-[#8c6d1f] dark:text-[#e2c06d]" />
+            <h2 className="font-heading font-bold text-2xl text-[#0f172a] dark:text-[#f8fafc]">
               Bahrain Corporate Formation Tiers (Bab Al-Khaleej)
             </h2>
           </div>
@@ -56,32 +56,32 @@ export function PackagesPage() {
             {/* Tier 1 */}
             <div className="card-luxury p-8 flex flex-col justify-between">
               <div className="space-y-4">
-                <span className="text-xs font-bold text-[#e8c872] uppercase tracking-wider block">Tier 1</span>
-                <h3 className="font-heading font-bold text-xl text-[#f5f1e8]">Essential CR Setup</h3>
-                <p className="text-xs text-[#a8a7b3] leading-relaxed">
+                <span className="text-xs font-bold text-[#8c6d1f] dark:text-[#e2c06d] uppercase tracking-wider block">Tier 1</span>
+                <h3 className="font-heading font-bold text-xl text-[#0f172a] dark:text-[#f8fafc]">Essential CR Setup</h3>
+                <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
                   Ideal for solo founders requiring swift commercial registration without initial employee quotas.
                 </p>
 
-                <div className="py-2 border-y border-[#2a2a38]">
-                  <span className="text-xs text-[#a8a7b3]">Fee Structure:</span>
-                  <div className="font-heading font-bold text-lg text-[#e8c872]">Custom Quotation</div>
+                <div className="py-2 border-y border-[#e2e8f0] dark:border-[#1e293b]">
+                  <span className="text-xs text-[#475569] dark:text-[#cbd5e1]">Fee Structure:</span>
+                  <div className="font-heading font-bold text-lg text-[#8c6d1f] dark:text-[#e2c06d]">Custom Quotation</div>
                 </div>
 
-                <ul className="space-y-2.5 text-xs text-[#f5f1e8]">
+                <ul className="space-y-2.5 text-xs text-[#0f172a] dark:text-[#f8fafc]">
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#e8c872] flex-none mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
                     <span>Commercial Registration (CR) filing via Sijilat</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#e8c872] flex-none mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
                     <span>Standard commercial activity approval coordination</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#e8c872] flex-none mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
                     <span>Drafting of Memorandum of Association (MOA)</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#e8c872] flex-none mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
                     <span>Bank introduction letter for corporate account</span>
                   </li>
                 </ul>
@@ -91,7 +91,7 @@ export function PackagesPage() {
                 <button
                   type="button"
                   onClick={() => requestQuote('Essential CR Setup Package')}
-                  className="w-full py-3 rounded-full border border-[#2a2a38] text-xs font-semibold text-[#f5f1e8] hover:border-[#e8c872] transition-colors"
+                  className="w-full py-3 rounded-full border border-[#e2e8f0] dark:border-[#1e293b] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] hover:border-[#cbd5e1] dark:hover:border-[#e2c06d] transition-colors"
                 >
                   Request Quote
                 </button>
@@ -100,36 +100,36 @@ export function PackagesPage() {
 
             {/* Tier 2: Complete */}
             <div className="card-luxury p-8 flex flex-col justify-between border-gold-glow relative">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-gradient-to-r from-[#e8c872] to-[#b8893a] text-[#16120a] text-[10px] font-black uppercase tracking-wider">
+              <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-gradient-to-r from-[#0f172a] to-[#1e293b] text-white text-[10px] font-black uppercase tracking-wider">
                 Most Requested
               </div>
               <div className="space-y-4">
-                <span className="text-xs font-bold text-[#e8c872] uppercase tracking-wider block">Tier 2</span>
-                <h3 className="font-heading font-bold text-xl text-[#f5f1e8]">Complete Setup + Investor Visa</h3>
-                <p className="text-xs text-[#a8a7b3] leading-relaxed">
+                <span className="text-xs font-bold text-[#8c6d1f] dark:text-[#e2c06d] uppercase tracking-wider block">Tier 2</span>
+                <h3 className="font-heading font-bold text-xl text-[#0f172a] dark:text-[#f8fafc]">Complete Setup + Investor Visa</h3>
+                <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
                   Full corporate registration combined with partner/investor residency permit and active document clearance.
                 </p>
 
-                <div className="py-2 border-y border-[#2a2a38]">
-                  <span className="text-xs text-[#a8a7b3]">Fee Structure:</span>
-                  <div className="font-heading font-bold text-lg text-[#e8c872]">Comprehensive Package</div>
+                <div className="py-2 border-y border-[#e2e8f0] dark:border-[#1e293b]">
+                  <span className="text-xs text-[#475569] dark:text-[#cbd5e1]">Fee Structure:</span>
+                  <div className="font-heading font-bold text-lg text-[#8c6d1f] dark:text-[#e2c06d]">Comprehensive Package</div>
                 </div>
 
-                <ul className="space-y-2.5 text-xs text-[#f5f1e8]">
+                <ul className="space-y-2.5 text-xs text-[#0f172a] dark:text-[#f8fafc]">
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#e8c872] flex-none mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
                     <span>All services in Essential CR Tier</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#e8c872] flex-none mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
                     <span>Investor Visa application, medical, and CPR ID clearance</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#e8c872] flex-none mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
                     <span>Municipality commercial address coordination</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#e8c872] flex-none mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
                     <span>Direct application tracking in ministry queues</span>
                   </li>
                 </ul>
@@ -139,7 +139,7 @@ export function PackagesPage() {
                 <button
                   type="button"
                   onClick={() => requestQuote('Complete Setup + Investor Visa')}
-                  className="btn-gold w-full py-3.5 rounded-full text-xs font-bold uppercase tracking-wider text-[#16120a]"
+                  className="btn-gold w-full py-3.5 rounded-full text-xs font-bold uppercase tracking-wider text-white dark:text-[#070b14]"
                 >
                   Request Complete Quote
                 </button>
@@ -149,32 +149,32 @@ export function PackagesPage() {
             {/* Tier 3: Growth */}
             <div className="card-luxury p-8 flex flex-col justify-between">
               <div className="space-y-4">
-                <span className="text-xs font-bold text-[#e8c872] uppercase tracking-wider block">Tier 3</span>
-                <h3 className="font-heading font-bold text-xl text-[#f5f1e8]">Setup + Growth Suite</h3>
-                <p className="text-xs text-[#a8a7b3] leading-relaxed">
+                <span className="text-xs font-bold text-[#8c6d1f] dark:text-[#e2c06d] uppercase tracking-wider block">Tier 3</span>
+                <h3 className="font-heading font-bold text-xl text-[#0f172a] dark:text-[#f8fafc]">Setup + Growth Suite</h3>
+                <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
                   Seamlessly combines Bab Al-Khaleej corporate formation with Back for Brand LLC digital foundation and funnels.
                 </p>
 
-                <div className="py-2 border-y border-[#2a2a38]">
-                  <span className="text-xs text-[#a8a7b3]">Fee Structure:</span>
-                  <div className="font-heading font-bold text-lg text-[#e8c872]">Dual Enterprise Tier</div>
+                <div className="py-2 border-y border-[#e2e8f0] dark:border-[#1e293b]">
+                  <span className="text-xs text-[#475569] dark:text-[#cbd5e1]">Fee Structure:</span>
+                  <div className="font-heading font-bold text-lg text-[#8c6d1f] dark:text-[#e2c06d]">Dual Enterprise Tier</div>
                 </div>
 
-                <ul className="space-y-2.5 text-xs text-[#f5f1e8]">
+                <ul className="space-y-2.5 text-xs text-[#0f172a] dark:text-[#f8fafc]">
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#e8c872] flex-none mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
                     <span>Complete Bahrain CR + Investor Residency</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#e8c872] flex-none mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
                     <span>LMRA initial employee quota filing</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#e8c872] flex-none mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
                     <span>GEO / AEO semantic brand foundation setup</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#e8c872] flex-none mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
                     <span>Direct-response funnel and landing page architecture</span>
                   </li>
                 </ul>
@@ -184,7 +184,7 @@ export function PackagesPage() {
                 <button
                   type="button"
                   onClick={() => requestQuote('Setup + Growth Suite')}
-                  className="w-full py-3 rounded-full border border-[#2a2a38] text-xs font-semibold text-[#f5f1e8] hover:border-[#e8c872] transition-colors"
+                  className="w-full py-3 rounded-full border border-[#e2e8f0] dark:border-[#1e293b] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] hover:border-[#cbd5e1] dark:hover:border-[#e2c06d] transition-colors"
                 >
                   Request Suite Quote
                 </button>
@@ -194,10 +194,10 @@ export function PackagesPage() {
         </div>
 
         {/* Section 2: Back for Brand LLC Technology Packages */}
-        <div className="space-y-6 pt-10 border-t border-[#2a2a38]">
-          <div className="flex items-center gap-3 pb-2 border-b border-[#2a2a38]">
-            <Globe className="w-6 h-6 text-[#b8893a]" />
-            <h2 className="font-heading font-bold text-2xl text-[#f5f1e8]">
+        <div className="space-y-6 pt-10 border-t border-[#e2e8f0] dark:border-[#1e293b]">
+          <div className="flex items-center gap-3 pb-2 border-b border-[#e2e8f0] dark:border-[#1e293b]">
+            <Globe className="w-6 h-6 text-[#64748b] dark:text-[#94a3b8]" />
+            <h2 className="font-heading font-bold text-2xl text-[#0f172a] dark:text-[#f8fafc]">
               Technology & AI Growth Packages (Back for Brand LLC)
             </h2>
           </div>
@@ -206,20 +206,20 @@ export function PackagesPage() {
             {/* Tech 1 */}
             <div className="card-luxury p-8 flex flex-col justify-between">
               <div className="space-y-4">
-                <h3 className="font-heading font-bold text-xl text-[#f5f1e8]">GEO & AEO Implementation</h3>
-                <p className="text-xs text-[#a8a7b3] leading-relaxed">
+                <h3 className="font-heading font-bold text-xl text-[#0f172a] dark:text-[#f8fafc]">GEO & AEO Implementation</h3>
+                <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
                   Entity authority architecture, schema structuring, and LLM answer box citations across ChatGPT, Perplexity, and Gemini.
                 </p>
-                <div className="py-2 border-y border-[#2a2a38]">
-                  <span className="text-xs text-[#a8a7b3]">Scope:</span>
-                  <div className="font-heading font-bold text-sm text-[#f5f1e8]">Monthly or Project-Based</div>
+                <div className="py-2 border-y border-[#e2e8f0] dark:border-[#1e293b]">
+                  <span className="text-xs text-[#475569] dark:text-[#cbd5e1]">Scope:</span>
+                  <div className="font-heading font-bold text-sm text-[#0f172a] dark:text-[#f8fafc]">Monthly or Project-Based</div>
                 </div>
               </div>
               <div className="pt-6">
                 <button
                   type="button"
                   onClick={() => requestQuote('GEO and AEO Implementation Package')}
-                  className="w-full py-3 rounded-full border border-[#2a2a38] text-xs font-semibold text-[#f5f1e8] hover:border-[#e8c872]"
+                  className="w-full py-3 rounded-full border border-[#e2e8f0] dark:border-[#1e293b] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] hover:border-[#cbd5e1] dark:hover:border-[#e2c06d]"
                 >
                   Inquire Scope
                 </button>
@@ -229,20 +229,20 @@ export function PackagesPage() {
             {/* Tech 2 */}
             <div className="card-luxury p-8 flex flex-col justify-between">
               <div className="space-y-4">
-                <h3 className="font-heading font-bold text-xl text-[#f5f1e8]">Autonomous AI Agent Suite</h3>
-                <p className="text-xs text-[#a8a7b3] leading-relaxed">
+                <h3 className="font-heading font-bold text-xl text-[#0f172a] dark:text-[#f8fafc]">Autonomous AI Agent Suite</h3>
+                <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
                   Deploy custom server-side AI sales reps with verified knowledge base grounding, prompt injection security, and CRM handoff.
                 </p>
-                <div className="py-2 border-y border-[#2a2a38]">
-                  <span className="text-xs text-[#a8a7b3]">Scope:</span>
-                  <div className="font-heading font-bold text-sm text-[#f5f1e8]">Custom Development</div>
+                <div className="py-2 border-y border-[#e2e8f0] dark:border-[#1e293b]">
+                  <span className="text-xs text-[#475569] dark:text-[#cbd5e1]">Scope:</span>
+                  <div className="font-heading font-bold text-sm text-[#0f172a] dark:text-[#f8fafc]">Custom Development</div>
                 </div>
               </div>
               <div className="pt-6">
                 <button
                   type="button"
                   onClick={() => requestQuote('Autonomous AI Agent Deployment')}
-                  className="w-full py-3 rounded-full border border-[#2a2a38] text-xs font-semibold text-[#f5f1e8] hover:border-[#e8c872]"
+                  className="w-full py-3 rounded-full border border-[#e2e8f0] dark:border-[#1e293b] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] hover:border-[#cbd5e1] dark:hover:border-[#e2c06d]"
                 >
                   Inquire Scope
                 </button>
@@ -252,20 +252,20 @@ export function PackagesPage() {
             {/* Tech 3 */}
             <div className="card-luxury p-8 flex flex-col justify-between">
               <div className="space-y-4">
-                <h3 className="font-heading font-bold text-xl text-[#f5f1e8]">High-Converting VSL Funnel</h3>
-                <p className="text-xs text-[#a8a7b3] leading-relaxed">
+                <h3 className="font-heading font-bold text-xl text-[#0f172a] dark:text-[#f8fafc]">High-Converting VSL Funnel</h3>
+                <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
                   End-to-end direct-response funnel engineering: Russell Brunson Epiphany Bridge frameworks, video embeds, and slot locking.
                 </p>
-                <div className="py-2 border-y border-[#2a2a38]">
-                  <span className="text-xs text-[#a8a7b3]">Scope:</span>
-                  <div className="font-heading font-bold text-sm text-[#f5f1e8]">Turnkey Architecture</div>
+                <div className="py-2 border-y border-[#e2e8f0] dark:border-[#1e293b]">
+                  <span className="text-xs text-[#475569] dark:text-[#cbd5e1]">Scope:</span>
+                  <div className="font-heading font-bold text-sm text-[#0f172a] dark:text-[#f8fafc]">Turnkey Architecture</div>
                 </div>
               </div>
               <div className="pt-6">
                 <button
                   type="button"
                   onClick={() => requestQuote('High-Converting VSL Funnel')}
-                  className="w-full py-3 rounded-full border border-[#2a2a38] text-xs font-semibold text-[#f5f1e8] hover:border-[#e8c872]"
+                  className="w-full py-3 rounded-full border border-[#e2e8f0] dark:border-[#1e293b] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] hover:border-[#cbd5e1] dark:hover:border-[#e2c06d]"
                 >
                   Inquire Scope
                 </button>
@@ -275,8 +275,8 @@ export function PackagesPage() {
         </div>
 
         {/* Notice on Price Transparency */}
-        <div className="card-luxury p-6 max-w-4xl mx-auto flex items-start gap-3 bg-[#101018] text-xs text-[#a8a7b3]">
-          <ShieldAlert className="w-5 h-5 text-[#e8c872] flex-none mt-0.5" />
+        <div className="card-luxury p-6 max-w-4xl mx-auto flex items-start gap-3 bg-[#f8fafc] dark:bg-[#0b1220] text-xs text-[#475569] dark:text-[#cbd5e1]">
+          <ShieldAlert className="w-5 h-5 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
           <p>
             <strong>Pricing Policy &amp; Official Fee Verification:</strong> Bahrain government fees (Sijilat CR fees, Chamber dues, LMRA levies, and municipality charges) vary by activity and headcount — <strong>VERIFY against official source (Sijilat, MOIC, NPRA, LMRA)</strong>. Consultancy fee brackets: [OWNER TO PROVIDE: Published Fee Ranges or Written Custom Proposal After Scoping].
           </p>

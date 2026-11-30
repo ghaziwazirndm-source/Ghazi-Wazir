@@ -17,7 +17,7 @@ export function ProgressBar() {
 
   return (
     <div
-      className="fixed top-0 left-0 h-[3px] bg-gradient-to-r from-[#e8c872] via-[#fceda2] to-[#b8893a] z-50 transition-all duration-75"
+      className="fixed top-0 left-0 h-[3px] bg-gradient-to-r from-[#0f172a] via-[#8c6d1f] to-[#1e293b] dark:from-[#c8a44d] dark:via-[#e2c06d] dark:to-[#f3df9c] z-50 transition-all duration-75"
       style={{ width: `${scrollProgress}%` }}
     />
   );

@@ -134,6 +134,7 @@ export const api = {
       secondaryPositioning: string;
       companies: { name: string; location: string; scope: string }[];
       social: Record<string, string>;
+      socialIntegrations?: import('../types').SocialIntegrationsConfig;
       regulatoryDisclaimer: string;
     }>('/api/settings/public');
   },
@@ -683,6 +684,60 @@ export const api = {
       images: import('../types').GeneratedImageItem[];
     }>('/api/admin/media/generated-images');
   },
+
+  // -------------------------------------------------------------
+  // Social Media Integrations, Website Sync & 3P OAuth
+  // -------------------------------------------------------------
+  async getSocialIntegrations() {
+    return this.request<
+      import('../types').SocialIntegrationsConfig & {
+        origin: string;
+        directHubUrl: string;
+        embedUrl: string;
+        oauthProviders: Array<{
+          platform: 'meta' | 'linkedin' | 'x' | 'google' | 'tiktok' | 'github';
+          label: string;
+          configured: boolean;
+          envVars: string[];
+          callbackUrl: string;
+          connected: boolean;
+          connectedAccountNames: string[];
+        }>;
+      }
+    >('/api/admin/integrations/social');
+  },
+
+  async saveSocialIntegrations(payload: {
+    accounts?: import('../types').SocialAccountItem[];
+    embedSettings?: Partial<import('../types').SocialEmbedSettings>;
+  }) {
+    return this.request<
+      { success: boolean; message: string } & import('../types').SocialIntegrationsConfig
+    >('/api/admin/integrations/social', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getOAuthConnectUrl(platform: string) {
+    return this.request<{
+      configured: boolean;
+      platform: string;
+      label: string;
+      callbackUrl: string;
+      url?: string;
+      requiredEnvVars?: string[];
+      message?: string;
+    }>(`/api/integrations/oauth/${encodeURIComponent(platform)}/url`);
+  },
+
+  async disconnectOAuthPlatform(platform: string) {
+    return this.request<{ success: boolean; accounts: import('../types').SocialAccountItem[] }>(
+      `/api/admin/integrations/oauth/${encodeURIComponent(platform)}/disconnect`,
+      { method: 'POST' }
+    );
+  },
 };
+
 
 

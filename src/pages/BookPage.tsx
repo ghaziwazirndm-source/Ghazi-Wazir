@@ -31,10 +31,10 @@ export function BookPage() {
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto space-y-4">
           <div className="tag inline-block">1-on-1 Consultation</div>
-          <h1 className="font-heading font-black text-4xl sm:text-5xl text-[#f5f1e8]">
+          <h1 className="font-heading font-black text-4xl sm:text-5xl text-[#0f172a] dark:text-[#f8fafc]">
             Schedule Your <span className="text-gold-gradient">Executive Session</span>
           </h1>
-          <p className="text-base text-[#a8a7b3] leading-relaxed">
+          <p className="text-base text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
             Select an available time slot below. All consultations are conducted directly with Ghazi Wazir, CEO of Bab Al-Khaleej and Back for Brand LLC.
           </p>
         </div>
@@ -44,11 +44,11 @@ export function BookPage() {
           <img
             src="/ghazi-wazir-photo.jpg"
             alt="Ghazi Wazir"
-            className="w-20 h-20 rounded-full object-cover border-2 border-[#e8c872] flex-none shadow-lg"
+            className="w-20 h-20 rounded-full object-cover border-2 border-[#cbd5e1] dark:border-[#334155] flex-none shadow-lg"
           />
           <div className="space-y-1 text-center sm:text-left">
-            <h2 className="font-heading font-bold text-lg text-[#f5f1e8]">What to Expect During Your Call</h2>
-            <p className="text-xs text-[#a8a7b3] leading-relaxed">
+            <h2 className="font-heading font-bold text-lg text-[#0f172a] dark:text-[#f8fafc]">What to Expect During Your Call</h2>
+            <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
               We review your exact situation, confirm ministry eligibility criteria in Bahrain, or scope your brand's AI search visibility strategy. You will receive clear, direct answers with zero sales fluff.
             </p>
           </div>
@@ -59,17 +59,17 @@ export function BookPage() {
 
         {/* Fast Fallback */}
         <div className="text-center max-w-xl mx-auto pt-4 space-y-3">
-          <p className="text-xs text-[#a8a7b3]">
+          <p className="text-xs text-[#475569] dark:text-[#cbd5e1]">
             Need immediate assistance or have an urgent filing question?
           </p>
           <a
-            href="https://wa.me/97335628353?text=Hello%20Ghazi%2C%20I%20have%20an%20urgent%20consultation%20inquiry."
+            href="https://wa.me/97334398754?text=Hello%20Ghazi%2C%20I%20have%20an%20urgent%20consultation%20inquiry."
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-[#4ade80]/50 text-xs font-bold text-[#4ade80] hover:bg-[#14141d]"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-[#cbd5e1]/50 dark:border-[#334155]/50 text-xs font-bold text-[#0f172a] dark:text-[#f8fafc] hover:bg-white dark:hover:bg-[#1e293b]"
           >
             <Phone className="w-4 h-4" />
-            <span>Chat Directly on WhatsApp (+973 3562 8353)</span>
+            <span>Chat Directly on WhatsApp (+973 3439 8754)</span>
           </a>
         </div>
       </div>

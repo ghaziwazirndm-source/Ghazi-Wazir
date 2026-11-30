@@ -34,7 +34,7 @@ export function WhatsAppButton() {
   };
 
   const encodedMsg = encodeURIComponent(getCustomMessage());
-  const whatsappUrl = `https://wa.me/97335628353?text=${encodedMsg}`;
+  const whatsappUrl = `https://wa.me/97334398754?text=${encodedMsg}`;
 
   return (
     <div className="hidden md:flex fixed bottom-5 right-5 z-40 items-center gap-2 group">
@@ -46,11 +46,11 @@ export function WhatsAppButton() {
         className="relative flex items-center justify-center w-14 h-14 rounded-full bg-[#25D366] text-white shadow-2xl pulse-whatsapp hover:scale-105 transition-transform"
       >
         <MessageSquareText className="w-7 h-7" />
-        <span className="sr-only">Chat on WhatsApp (+973 3562 8353)</span>
+        <span className="sr-only">Chat on WhatsApp (+973 3439 8754)</span>
       </a>
-      <div className="hidden sm:block absolute right-16 top-1/2 -translate-y-1/2 whitespace-nowrap bg-[#14141d] border border-[#2a2a38] text-xs font-semibold text-[#f5f1e8] px-3.5 py-2 rounded-xl shadow-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+      <div className="hidden sm:block absolute right-16 top-1/2 -translate-y-1/2 whitespace-nowrap bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] px-3.5 py-2 rounded-xl shadow-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
         <div className="text-[11px] text-[#25D366] font-bold">WhatsApp Direct VIP</div>
-        <div className="text-[10px] text-[#a8a7b3]">+973 3562 8353 (Ghazi Wazir)</div>
+        <div className="text-[10px] text-[#475569] dark:text-[#cbd5e1]">+973 3439 8754 (Ghazi Wazir)</div>
       </div>
     </div>
   );

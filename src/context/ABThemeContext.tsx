@@ -1,53 +1,54 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { ABVariantId, ABVariant, ABTestStats } from '../types';
+import { useTheme } from './ThemeContext';
 
 export const AB_VARIANTS: Record<ABVariantId, ABVariant> = {
   variant_modern_azure: {
     id: 'variant_modern_azure',
-    name: 'Sovereign Obsidian & Gold',
-    badge: 'Executive Luxury — Obsidian & Gold',
+    name: 'Sovereign White & Midnight Navy',
+    badge: 'Executive Theme — Sovereign Advisory',
     tagline: 'Private-Office Executive Prestige & Precision',
     scope: 'Universal Executive Brand & Funnels (Default)',
     colors: {
-      bg: '#08080b',
-      bgAlt: '#0e0e13',
-      surface: '#14141b',
-      border: '#262633',
-      accent: '#e8c872',
-      accentDark: '#c59b38',
-      glow: 'rgba(232, 200, 114, 0.16)'
+      bg: '#ffffff',
+      bgAlt: '#f8fafc',
+      surface: '#ffffff',
+      border: '#e2e8f0',
+      accent: '#8c6d1f',
+      accentDark: '#6e5312',
+      glow: 'rgba(15, 23, 42, 0.08)'
     }
   },
   variant_modern_emerald: {
     id: 'variant_modern_emerald',
-    name: 'Royal Emerald & Gold',
-    badge: 'Executive Theme — GCC Prestige',
+    name: 'Architectural Slate & Brass',
+    badge: 'Executive Theme — GCC Corporate',
     tagline: 'Kingdom of Bahrain Commercial Registrations & Sijilat',
     scope: 'Bab Al-Khaleej Corporate Formations',
     colors: {
-      bg: '#060b09',
-      bgAlt: '#0a120f',
-      surface: '#101b17',
-      border: '#1e332c',
-      accent: '#e8c872',
-      accentDark: '#c59b38',
-      glow: 'rgba(232, 200, 114, 0.16)'
+      bg: '#f8fafc',
+      bgAlt: '#f1f5f9',
+      surface: '#ffffff',
+      border: '#cbd5e1',
+      accent: '#8c6d1f',
+      accentDark: '#6e5312',
+      glow: 'rgba(15, 23, 42, 0.1)'
     }
   },
   variant_modern_titanium: {
     id: 'variant_modern_titanium',
-    name: 'Charcoal & Platinum Silk',
+    name: 'Boardroom Ivory & Sovereign Navy',
     badge: 'Executive Theme — Global Tech',
     tagline: 'GEO, AEO & Autonomous AI Agent Dominance',
     scope: 'Back for Brand LLC Worldwide',
     colors: {
-      bg: '#09090d',
-      bgAlt: '#101016',
-      surface: '#16161f',
-      border: '#2a2a38',
-      accent: '#e2d6b8',
-      accentDark: '#bfa97a',
-      glow: 'rgba(226, 214, 184, 0.16)'
+      bg: '#ffffff',
+      bgAlt: '#f8fafc',
+      surface: '#ffffff',
+      border: '#e2e8f0',
+      accent: '#7a5c17',
+      accentDark: '#5c430d',
+      glow: 'rgba(15, 23, 42, 0.09)'
     }
   }
 };
@@ -100,6 +101,7 @@ const DEFAULT_STATS: ABTestStats = {
 };
 
 export function ABThemeProvider({ children }: { children: React.ReactNode }) {
+  const { isDark } = useTheme();
   const [stats, setStats] = useState<ABTestStats>(() => {
     try {
       const stored = localStorage.getItem('gw_ab_stats_modern');
@@ -129,12 +131,22 @@ export function ABThemeProvider({ children }: { children: React.ReactNode }) {
     return 'variant_modern_azure';
   });
 
-  // Apply theme to DOM
-  const applyThemeToDOM = useCallback((id: ABVariantId) => {
+  // Apply theme to DOM respecting active light/dark mode
+  const applyThemeToDOM = useCallback((id: ABVariantId, darkMode: boolean) => {
     const root = document.documentElement;
     root.setAttribute('data-theme', id);
     const variant = AB_VARIANTS[id] || AB_VARIANTS.variant_modern_azure;
-    if (variant) {
+    if (darkMode) {
+      root.style.setProperty('--bg', '#070b14');
+      root.style.setProperty('--bg-alt', '#0b1220');
+      root.style.setProperty('--surface', '#0f172a');
+      root.style.setProperty('--border', '#1e293b');
+      root.style.setProperty('--accent', '#e2c06d');
+      root.style.setProperty('--gold', '#e2c06d');
+      root.style.setProperty('--gold-dark', '#c8a44d');
+      root.style.setProperty('--theme-glow', 'rgba(226, 192, 109, 0.14)');
+      root.style.setProperty('--theme-name', `"${variant.name} (Obsidian)"`);
+    } else if (variant) {
       root.style.setProperty('--bg', variant.colors.bg);
       root.style.setProperty('--bg-alt', variant.colors.bgAlt);
       root.style.setProperty('--surface', variant.colors.surface);
@@ -148,7 +160,10 @@ export function ABThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    applyThemeToDOM(variantId);
+    applyThemeToDOM(variantId, isDark);
+  }, [variantId, isDark, applyThemeToDOM]);
+
+  useEffect(() => {
     localStorage.setItem('gw_ab_variant_modern', variantId);
 
     // Track impression in local stats
@@ -186,7 +201,7 @@ export function ABThemeProvider({ children }: { children: React.ReactNode }) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ variant: variantId, event: 'impression' })
     }).catch(() => {});
-  }, [variantId, applyThemeToDOM]);
+  }, [variantId]);
 
   const setVariant = useCallback((id: ABVariantId) => {
     if (!AB_VARIANTS[id]) return;

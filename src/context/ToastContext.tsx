@@ -165,10 +165,10 @@ function ToastContainer({
         <button
           type="button"
           onClick={toggleSound}
-          className="px-2.5 py-1 rounded-full bg-[#14141d]/80 border border-[#2a2a38] text-[11px] text-[#a8a7b3] hover:text-[#f5f1e8] flex items-center gap-1.5 backdrop-blur-md transition-colors"
+          className="px-2.5 py-1 rounded-full bg-white/80 dark:bg-[#0f172a]/80 border border-[#e2e8f0] dark:border-[#1e293b] text-[11px] text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white flex items-center gap-1.5 backdrop-blur-md transition-colors"
           title={soundEnabled ? 'Mute notification sound' : 'Enable notification sound'}
         >
-          {soundEnabled ? <Volume2 className="w-3 h-3 text-[#e8c872]" /> : <VolumeX className="w-3 h-3 text-red-400" />}
+          {soundEnabled ? <Volume2 className="w-3 h-3 text-[#8c6d1f] dark:text-[#e2c06d]" /> : <VolumeX className="w-3 h-3 text-red-400" />}
           <span>{soundEnabled ? 'Audio Chime ON' : 'Audio Muted'}</span>
         </button>
       </div>
@@ -186,46 +186,46 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => vo
   // Theming configurations
   const themeStyles = {
     gold: {
-      border: 'border-[#e8c872]/45 shadow-[0_14px_34px_-12px_rgba(232,200,114,0.22)]',
-      bg: 'bg-[#14141b]/95 backdrop-blur-xl',
-      title: 'text-[#e8c872]',
-      accentBg: 'bg-gradient-to-r from-[#f0d788] to-[#b8893a]',
-      icon: <Sparkles className="w-5 h-5 text-[#e8c872] shrink-0" />
+      border: 'border-[#cbd5e1] dark:border-[#334155] shadow-[0_14px_34px_-12px_rgba(15,23,42,0.14)]',
+      bg: 'bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-xl',
+      title: 'text-[#8c6d1f] dark:text-[#e2c06d]',
+      accentBg: 'bg-gradient-to-r from-[#8c6d1f] to-[#b48a32]',
+      icon: <Sparkles className="w-5 h-5 text-[#8c6d1f] dark:text-[#e2c06d] shrink-0" />
     },
     emerald: {
-      border: 'border-[#22c55e]/50 shadow-[0_0_20px_rgba(34,197,94,0.18)]',
-      bg: 'bg-[#0d2218]/95 backdrop-blur-xl',
-      title: 'text-[#4ade80]',
-      accentBg: 'bg-gradient-to-r from-[#22c55e] to-[#15803d]',
-      icon: <CheckCircle2 className="w-5 h-5 text-[#4ade80] shrink-0" />
+      border: 'border-[#cbd5e1] dark:border-[#334155] shadow-[0_14px_34px_-12px_rgba(15,23,42,0.14)]',
+      bg: 'bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-xl',
+      title: 'text-[#0f172a] dark:text-[#f8fafc]',
+      accentBg: 'bg-gradient-to-r from-[#0f172a] to-[#334155] dark:from-[#e2c06d] dark:to-[#c8a44d]',
+      icon: <CheckCircle2 className="w-5 h-5 text-[#0f172a] dark:text-[#e2c06d] shrink-0" />
     },
     sapphire: {
-      border: 'border-[#e8c872]/40 shadow-[0_14px_34px_-12px_rgba(0,0,0,0.6)]',
-      bg: 'bg-[#14141b]/95 backdrop-blur-xl',
-      title: 'text-[#f3df9c]',
-      accentBg: 'bg-gradient-to-r from-[#e8c872] to-[#c59b38]',
-      icon: <Info className="w-5 h-5 text-[#e8c872] shrink-0" />
+      border: 'border-[#cbd5e1] dark:border-[#334155] shadow-[0_14px_34px_-12px_rgba(15,23,42,0.14)]',
+      bg: 'bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-xl',
+      title: 'text-[#0f172a] dark:text-[#f8fafc]',
+      accentBg: 'bg-gradient-to-r from-[#0f172a] to-[#8c6d1f] dark:from-[#c8a44d] dark:to-[#e2c06d]',
+      icon: <Info className="w-5 h-5 text-[#8c6d1f] dark:text-[#e2c06d] shrink-0" />
     },
     crimson: {
-      border: 'border-red-500/50 shadow-[0_0_20px_rgba(239,68,68,0.18)]',
-      bg: 'bg-[#210c0e]/95 backdrop-blur-xl',
-      title: 'text-red-400',
-      accentBg: 'bg-gradient-to-r from-red-500 to-rose-700',
-      icon: <AlertCircle className="w-5 h-5 text-red-400 shrink-0" />
+      border: 'border-red-300 dark:border-red-900/60 shadow-[0_14px_34px_-12px_rgba(153,27,27,0.12)]',
+      bg: 'bg-[#fef2f2] dark:bg-[#450a0a]/85 backdrop-blur-xl',
+      title: 'text-[#991b1b] dark:text-[#fca5a5]',
+      accentBg: 'bg-gradient-to-r from-[#991b1b] to-[#dc2626]',
+      icon: <AlertCircle className="w-5 h-5 text-[#991b1b] dark:text-[#fca5a5] shrink-0" />
     }
   }[theme];
 
   return (
     <div
       role="alert"
-      className={`pointer-events-auto toast-enter relative overflow-hidden rounded-xl border ${themeStyles.border} ${themeStyles.bg} p-4 shadow-2xl transition-all`}
+      className={`pointer-events-auto toast-enter relative overflow-hidden rounded-xl border ${themeStyles.border} ${themeStyles.bg} p-4 shadow-xl transition-all`}
     >
       <div className="flex items-start gap-3">
         {themeStyles.icon}
         <div className="flex-1 min-w-0 pr-2">
-          <h4 className={`text-sm font-semibold tracking-wide ${themeStyles.title}`}>{toast.title}</h4>
+          <h4 className={`text-sm font-semibold tracking-tight ${themeStyles.title}`}>{toast.title}</h4>
           {toast.message && (
-            <p className="mt-1 text-xs text-[#a8a7b3] leading-relaxed line-clamp-2">{toast.message}</p>
+            <p className="mt-1 text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed line-clamp-2">{toast.message}</p>
           )}
 
           {toast.action && (
@@ -236,7 +236,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => vo
                   toast.action?.onClick();
                   onDismiss();
                 }}
-                className="text-xs font-semibold px-2.5 py-1 rounded bg-[#1c1c28] border border-[#2a2a38] text-[#f5f1e8] hover:text-[#e8c872] hover:border-[#e8c872]/40 transition-colors"
+                className="text-xs font-semibold px-2.5 py-1 rounded bg-[#f1f5f9] dark:bg-[#1e293b] border border-[#e2e8f0] dark:border-[#1e293b] text-[#0f172a] dark:text-[#f8fafc] hover:text-[#8c6d1f] dark:hover:text-[#e2c06d] hover:border-[#94a3b8] dark:hover:border-[#e2c06d] transition-colors"
               >
                 {toast.action.label}
               </button>
@@ -247,7 +247,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => vo
         <button
           type="button"
           onClick={onDismiss}
-          className="text-[#a8a7b3] hover:text-[#f5f1e8] transition-colors p-1 rounded-md"
+          className="text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white transition-colors p-1 rounded-md"
           aria-label="Dismiss notification"
         >
           <X className="w-4 h-4" />
@@ -256,7 +256,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => vo
 
       {/* Progress Bar Animation */}
       {toast.duration && toast.duration > 0 && (
-        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#2a2a38]">
+        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#e2e8f0] dark:bg-[#1e293b]">
           <div
             className={`h-full ${themeStyles.accentBg}`}
             style={{

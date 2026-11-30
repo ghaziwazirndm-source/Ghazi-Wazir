@@ -197,6 +197,34 @@ export interface PriceItem {
   cur: string;
 }
 
+export interface SocialAccountItem {
+  key: string;
+  name: string;
+  category: 'Messaging & Direct' | 'Social & Video' | 'B2B & Developer' | 'Freelance & Reviews';
+  url: string;
+  handle: string;
+  enabled: boolean;
+  oauthSupported?: boolean;
+  oauthProvider?: 'meta' | 'linkedin' | 'x' | 'google' | 'tiktok' | 'github';
+  oauthConnected?: boolean;
+  oauthAccountName?: string;
+  updatedAt?: number;
+}
+
+export interface SocialEmbedSettings {
+  title: string;
+  subtitle: string;
+  layout: 'grid' | 'list' | 'compact';
+  theme: 'auto' | 'dark' | 'light' | 'gold';
+  showBranding: boolean;
+}
+
+export interface SocialIntegrationsConfig {
+  accounts: SocialAccountItem[];
+  embedSettings: SocialEmbedSettings;
+  updatedAt?: number;
+}
+
 export interface WorkspaceSettings {
   hot: number;
   warm: number;
@@ -215,6 +243,7 @@ export interface WorkspaceSettings {
     signals: number;
   };
   priceList: PriceItem[];
+  socialIntegrations?: SocialIntegrationsConfig;
 }
 
 export interface WorkspaceState {

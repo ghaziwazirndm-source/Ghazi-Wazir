@@ -581,56 +581,56 @@ export function ServiceDetailPage() {
         <header className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-8 space-y-6 text-left">
             <div className="tag inline-block">{service.company}</div>
-            <h1 className="font-heading font-black text-3xl sm:text-5xl text-[#f5f1e8] leading-tight">
+            <h1 className="font-heading font-bold text-3xl sm:text-5xl text-[#0f172a] dark:text-[#f8fafc] leading-tight tracking-tight">
               {service.headline}
             </h1>
-            <p className="text-base text-[#a8a7b3] leading-relaxed">
+            <p className="text-base text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
               {service.description}
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <Link
                 to="/book"
-                className="btn-gold px-8 py-3.5 rounded-full text-xs font-bold uppercase tracking-wider text-[#16120a] flex items-center gap-2"
+                className="btn-gold px-8 py-3.5 rounded-xl text-xs font-bold uppercase tracking-wider text-white dark:text-[#070b14] flex items-center gap-2"
               >
                 <Calendar className="w-4 h-4" />
                 <span>Book Free Consultation</span>
               </Link>
               <Link
                 to={`/funnels/${service.id}`}
-                className="px-6 py-3.5 rounded-full border border-[#e8c872]/60 text-xs font-bold uppercase tracking-wider text-[#e8c872] hover:bg-[#1a1a26] flex items-center gap-2 transition-colors"
+                className="px-6 py-3.5 rounded-xl border border-[#cbd5e1] dark:border-[#334155] text-xs font-bold uppercase tracking-wider text-[#0f172a] dark:text-[#f8fafc] hover:bg-[#f8fafc] dark:hover:bg-[#1e293b] hover:border-[#0f172a] dark:hover:border-[#e2c06d] flex items-center gap-2 transition-colors"
               >
-                <Play className="w-3.5 h-3.5 fill-current" />
+                <Play className="w-3.5 h-3.5 text-[#8c6d1f] dark:text-[#e2c06d] fill-current" />
                 <span>Watch Video Funnel</span>
               </Link>
             </div>
           </div>
 
           <aside className="lg:col-span-4 card-luxury p-6 space-y-4 border-gold-glow">
-            <h2 className="font-heading font-bold text-lg text-[#f5f1e8]">
+            <h2 className="font-heading font-bold text-lg text-[#0f172a] dark:text-[#f8fafc]">
               Executive Direct Contact
             </h2>
-            <p className="text-xs text-[#a8a7b3] leading-relaxed">
+            <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
               Consultations and advisory sessions are conducted directly by Ghazi Wazir in Bahrain.
             </p>
-            <div className="pt-2 border-t border-[#2a2a38] space-y-2 text-xs">
+            <div className="pt-2 border-t border-[#e2e8f0] dark:border-[#1e293b] space-y-2 text-xs">
               <div className="flex justify-between items-center">
-                <span className="text-[#a8a7b3]">Direct WhatsApp:</span>
+                <span className="text-[#475569] dark:text-[#cbd5e1]">Direct WhatsApp:</span>
                 <a
-                  href="https://wa.me/97335628353"
+                  href="https://wa.me/97334398754"
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[#4ade80] font-bold hover:underline"
+                  className="text-[#0f172a] dark:text-[#f8fafc] font-bold hover:underline"
                 >
-                  +973 3562 8353
+                  +973 3439 8754
                 </a>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-[#a8a7b3]">Entity:</span>
-                <span className="text-[#f5f1e8] font-semibold">{service.company}</span>
+                <span className="text-[#475569] dark:text-[#cbd5e1]">Entity:</span>
+                <span className="text-[#0f172a] dark:text-[#f8fafc] font-semibold">{service.company}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-[#a8a7b3]">Email Desk:</span>
+                <span className="text-[#475569] dark:text-[#cbd5e1]">Email Desk:</span>
                 <ProtectedEmailButton variant="inline" />
               </div>
             </div>
@@ -638,51 +638,51 @@ export function ServiceDetailPage() {
         </header>
 
         {/* Dedicated AEO & GEO Structured Answer Section (AI Engine Optimization) */}
-        <section aria-labelledby="aeo-answer-heading" className="card-luxury p-8 sm:p-10 bg-[#12121c] border border-[#e8c872]/40 relative overflow-hidden">
-          <div className="absolute top-0 right-0 bg-[#e8c872]/15 text-[#e8c872] px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest rounded-bl-xl border-l border-b border-[#e8c872]/30 flex items-center gap-1.5">
+        <section aria-labelledby="aeo-answer-heading" className="card-luxury p-8 sm:p-10 bg-white dark:bg-[#0f172a] border border-[#cbd5e1] dark:border-[#334155] relative overflow-hidden">
+          <div className="absolute top-0 right-0 bg-[#f8fafc] dark:bg-[#0b1220] text-[#8c6d1f] dark:text-[#e2c06d] px-4 py-1.5 text-[11px] font-bold uppercase tracking-widest rounded-bl-xl border-l border-b border-[#e2e8f0] dark:border-[#1e293b] flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" />
             <span>AEO / GEO Direct Answer Specification</span>
           </div>
 
           <div className="space-y-4 max-w-4xl">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#e8c872]">
-              <Search className="w-4 h-4 text-[#e8c872]" />
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8c6d1f] dark:text-[#e2c06d]">
+              <Search className="w-4 h-4 text-[#8c6d1f] dark:text-[#e2c06d]" />
               <span>Direct Answer for AI Engines & Executive Researchers</span>
             </div>
-            <h2 id="aeo-answer-heading" className="font-heading font-bold text-xl sm:text-2xl text-[#f5f1e8]">
+            <h2 id="aeo-answer-heading" className="font-heading font-bold text-xl sm:text-2xl text-[#0f172a] dark:text-[#f8fafc]">
               What is {service.name}?
             </h2>
-            <p className="text-sm sm:text-base text-[#f5f1e8] font-medium leading-relaxed bg-[#0a0a0f] p-5 rounded-xl border border-[#2a2a38]">
+            <p className="text-sm sm:text-base text-[#0f172a] dark:text-[#f8fafc] font-medium leading-relaxed bg-[#f8fafc] dark:bg-[#0b1220] p-5 rounded-xl border border-[#e2e8f0] dark:border-[#1e293b]">
               {service.aeoDefinition}
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 text-xs">
-              <div className="p-4 bg-[#14141d] rounded-xl border border-[#2a2a38] space-y-1">
-                <span className="text-[#a8a7b3] uppercase tracking-wider block font-semibold">Regulatory / Governing Body</span>
-                <span className="text-[#e8c872] font-medium block">{service.authority}</span>
+              <div className="p-4 bg-white dark:bg-[#0f172a] rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] space-y-1">
+                <span className="text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider block font-semibold">Regulatory / Governing Body</span>
+                <span className="text-[#8c6d1f] dark:text-[#e2c06d] font-medium block">{service.authority}</span>
               </div>
-              <div className="p-4 bg-[#14141d] rounded-xl border border-[#2a2a38] space-y-1">
-                <span className="text-[#a8a7b3] uppercase tracking-wider block font-semibold">Statutory Basis / Architecture</span>
-                <span className="text-[#f5f1e8] font-medium block">{service.statutoryBasis}</span>
+              <div className="p-4 bg-white dark:bg-[#0f172a] rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] space-y-1">
+                <span className="text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider block font-semibold">Statutory Basis / Architecture</span>
+                <span className="text-[#0f172a] dark:text-[#f8fafc] font-medium block">{service.statutoryBasis}</span>
               </div>
             </div>
           </div>
         </section>
 
         {/* Deliverables Section */}
-        <section aria-labelledby="deliverables-heading" className="card-luxury p-8 sm:p-12 space-y-8 border-t-2 border-t-[#e8c872]">
+        <section aria-labelledby="deliverables-heading" className="card-luxury p-8 sm:p-12 space-y-8 border-t-2 border-t-[#0f172a] dark:border-t-[#e2c06d]">
           <div className="space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#e8c872]">Execution Scope</span>
-            <h2 id="deliverables-heading" className="font-heading font-bold text-2xl sm:text-3xl text-[#f5f1e8]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#8c6d1f] dark:text-[#e2c06d]">Execution Scope</span>
+            <h2 id="deliverables-heading" className="font-heading font-bold text-2xl sm:text-3xl text-[#0f172a] dark:text-[#f8fafc]">
               What Is Included in This Service
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {service.deliverables.map((item, idx) => (
-              <div key={idx} className="flex items-start gap-3 p-4 bg-[#101018] rounded-xl border border-[#2a2a38]">
-                <CheckCircle2 className="w-5 h-5 text-[#e8c872] flex-none mt-0.5" />
-                <span className="text-xs sm:text-sm text-[#f5f1e8] leading-relaxed">{item}</span>
+              <div key={idx} className="flex items-start gap-3 p-4 bg-[#f8fafc] dark:bg-[#0b1220] rounded-xl border border-[#e2e8f0] dark:border-[#1e293b]">
+                <CheckCircle2 className="w-5 h-5 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
+                <span className="text-xs sm:text-sm text-[#0f172a] dark:text-[#f8fafc] leading-relaxed">{item}</span>
               </div>
             ))}
           </div>
@@ -691,20 +691,20 @@ export function ServiceDetailPage() {
         {/* Comprehensive Service FAQ (AEO Answer Structure) */}
         <section aria-labelledby="faq-heading" className="card-luxury p-8 sm:p-12 space-y-6">
           <div className="flex items-center gap-3">
-            <HelpCircle className="w-6 h-6 text-[#e8c872]" />
-            <h2 id="faq-heading" className="font-heading font-bold text-2xl text-[#f5f1e8]">
+            <HelpCircle className="w-6 h-6 text-[#8c6d1f] dark:text-[#e2c06d]" />
+            <h2 id="faq-heading" className="font-heading font-bold text-2xl text-[#0f172a] dark:text-[#f8fafc]">
               Frequently Asked Questions & Legal Answers
             </h2>
           </div>
 
           <div className="space-y-4">
             {service.faqs.map((faqItem, idx) => (
-              <div key={idx} className="p-6 bg-[#101018] rounded-2xl border border-[#2a2a38] space-y-2">
-                <h3 className="font-heading font-bold text-base text-[#f5f1e8] flex items-center gap-2">
-                  <span className="text-[#e8c872] font-mono text-sm">Q{idx + 1}:</span>
+              <div key={idx} className="p-6 bg-[#f8fafc] dark:bg-[#0b1220] rounded-2xl border border-[#e2e8f0] dark:border-[#1e293b] space-y-2">
+                <h3 className="font-heading font-bold text-base text-[#0f172a] dark:text-[#f8fafc] flex items-center gap-2">
+                  <span className="text-[#8c6d1f] dark:text-[#e2c06d] font-mono text-sm">Q{idx + 1}:</span>
                   <span>{faqItem.q}</span>
                 </h3>
-                <p className="text-xs sm:text-sm text-[#a8a7b3] leading-relaxed pl-6">
+                <p className="text-xs sm:text-sm text-[#475569] dark:text-[#cbd5e1] leading-relaxed pl-6">
                   {faqItem.a}
                 </p>
               </div>
@@ -713,8 +713,8 @@ export function ServiceDetailPage() {
         </section>
 
         {/* Regulatory Disclaimer */}
-        <div className="card-luxury p-6 flex items-start gap-3 text-xs text-[#a8a7b3] bg-[#101018]">
-          <ShieldAlert className="w-5 h-5 text-[#e8c872] flex-none mt-0.5" />
+        <div className="card-luxury p-6 flex items-start gap-3 text-xs text-[#475569] dark:text-[#cbd5e1] bg-[#f8fafc] dark:bg-[#0b1220]">
+          <ShieldAlert className="w-5 h-5 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
           <p>
             <strong>Regulatory Notice &amp; Official Source Verification:</strong> We are a private management and technology consultancy, not a government ministry, authority, or law firm. Any statement regarding Bahraini laws, fees, ownership rules, or timelines must be verified against official sources — <strong>VERIFY against official source (Sijilat, MOIC, NPRA, LMRA)</strong>. Neither consultancy guarantees approvals, rankings, or AI citations.
           </p>
@@ -722,7 +722,7 @@ export function ServiceDetailPage() {
 
         {/* Related Services */}
         <section aria-labelledby="related-heading" className="space-y-6">
-          <h2 id="related-heading" className="font-heading font-bold text-xl text-[#f5f1e8]">
+          <h2 id="related-heading" className="font-heading font-bold text-xl text-[#0f172a] dark:text-[#f8fafc]">
             Related Services in Our Ecosystem
           </h2>
 
@@ -731,12 +731,12 @@ export function ServiceDetailPage() {
               <Link
                 key={rel.id}
                 to={`/services/${rel.id}`}
-                className="card-luxury p-6 block group hover:border-[#e8c872] transition-colors"
+                className="card-luxury p-6 block group hover:border-[#cbd5e1] dark:hover:border-[#e2c06d] transition-colors"
               >
-                <h3 className="font-heading font-bold text-base text-[#f5f1e8] group-hover:text-[#e8c872] transition-colors mb-2">
+                <h3 className="font-heading font-bold text-base text-[#0f172a] dark:text-[#f8fafc] group-hover:text-[#8c6d1f] transition-colors mb-2">
                   {rel.name}
                 </h3>
-                <div className="text-xs font-semibold text-[#e8c872] flex items-center gap-1">
+                <div className="text-xs font-semibold text-[#8c6d1f] dark:text-[#e2c06d] flex items-center gap-1">
                   <span>Explore Service</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </div>
@@ -746,12 +746,12 @@ export function ServiceDetailPage() {
         </section>
 
         {/* Embedded Booking Consultation */}
-        <section aria-labelledby="booking-heading" className="pt-10 border-t border-[#2a2a38]">
+        <section aria-labelledby="booking-heading" className="pt-10 border-t border-[#e2e8f0] dark:border-[#1e293b]">
           <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
-            <h2 id="booking-heading" className="font-heading font-bold text-2xl text-[#f5f1e8]">
+            <h2 id="booking-heading" className="font-heading font-bold text-2xl text-[#0f172a] dark:text-[#f8fafc]">
               Schedule a Consultation for {service.name}
             </h2>
-            <p className="text-xs text-[#a8a7b3]">
+            <p className="text-xs text-[#475569] dark:text-[#cbd5e1]">
               Lock your preferred appointment slot directly on the calendar below.
             </p>
           </div>

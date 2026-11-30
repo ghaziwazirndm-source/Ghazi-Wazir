@@ -2,6 +2,7 @@ import express, { Request, Response, NextFunction } from 'express';
 import path from 'path';
 import fs from 'fs';
 import crypto from 'crypto';
+import dns from 'dns/promises';
 import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
 import {
@@ -18,7 +19,10 @@ import {
   ApprovalItem,
   AuditEntry,
   SecurityWarning,
-  InboxMessage
+  InboxMessage,
+  SocialAccountItem,
+  SocialEmbedSettings,
+  SocialIntegrationsConfig
 } from './src/types/index';
 import { querySalesAgentKnowledge } from './src/services/salesAgentKnowledge';
 
@@ -169,14 +173,14 @@ const DEFAULT_WORKSPACE: WorkspaceState = {
     {
       id: 'res-001',
       title: 'Bahrain Company Formation Blueprint (PDF)',
-      url: 'https://wa.me/97335628353?text=Blueprint',
+      url: 'https://wa.me/97334398754?text=Blueprint',
       ok: true,
       by: 'Ghazi Wazir'
     },
     {
       id: 'res-002',
       title: 'Official Bab Al-Khaleej Checklist 2026',
-      url: 'https://wa.me/97335628353?text=Checklist',
+      url: 'https://wa.me/97334398754?text=Checklist',
       ok: true,
       by: 'Ghazi Wazir'
     }
@@ -225,6 +229,101 @@ const DEFAULT_WORKSPACE: WorkspaceState = {
     ]
   }
 };
+
+// -------------------------------------------------------------
+// Default Social Media Accounts & Embed Widget Configuration
+// -------------------------------------------------------------
+const DEFAULT_SOCIAL_ACCOUNTS: SocialAccountItem[] = [
+  { key: 'whatsapp', name: 'WhatsApp VIP', category: 'Messaging & Direct', url: 'https://wa.me/97334398754', handle: '+973 3439 8754', enabled: true },
+  { key: 'linkedin', name: 'LinkedIn', category: 'B2B & Developer', url: 'https://linkedin.com/in/ghaziwazir', handle: '/in/ghaziwazir', enabled: true, oauthSupported: true, oauthProvider: 'linkedin' },
+  { key: 'facebook', name: 'Facebook Page', category: 'Social & Video', url: 'https://facebook.com/ghaziwazirndm', handle: '@ghaziwazirndm', enabled: true, oauthSupported: true, oauthProvider: 'meta' },
+  { key: 'instagram', name: 'Instagram', category: 'Social & Video', url: 'https://instagram.com/ghaziwazir', handle: '@ghaziwazir', enabled: true, oauthSupported: true, oauthProvider: 'meta' },
+  { key: 'x', name: 'X / Twitter', category: 'Social & Video', url: 'https://x.com/ghaziwazir', handle: '@ghaziwazir', enabled: true, oauthSupported: true, oauthProvider: 'x' },
+  { key: 'youtube', name: 'YouTube', category: 'Social & Video', url: 'https://youtube.com/@ghaziwazir', handle: '@ghaziwazir', enabled: true, oauthSupported: true, oauthProvider: 'google' },
+  { key: 'tiktok', name: 'TikTok', category: 'Social & Video', url: 'https://tiktok.com/@ghaziwazir', handle: '@ghaziwazir', enabled: true, oauthSupported: true, oauthProvider: 'tiktok' },
+  { key: 'telegram', name: 'Telegram', category: 'Messaging & Direct', url: 'https://t.me/ghaziwazir', handle: '@ghaziwazir', enabled: true },
+  { key: 'threads', name: 'Threads', category: 'Social & Video', url: 'https://threads.net/@ghaziwazir', handle: '@ghaziwazir', enabled: true },
+  { key: 'snapchat', name: 'Snapchat', category: 'Social & Video', url: 'https://snapchat.com/add/ghaziwazir', handle: 'ghaziwazir', enabled: true },
+  { key: 'medium', name: 'Medium', category: 'B2B & Developer', url: 'https://medium.com/@ghaziwazir', handle: '@ghaziwazir', enabled: true },
+  { key: 'github', name: 'GitHub', category: 'B2B & Developer', url: 'https://github.com/ghaziwazir', handle: 'ghaziwazir', enabled: true, oauthSupported: true, oauthProvider: 'github' },
+  { key: 'google', name: 'Google Business Profile', category: 'B2B & Developer', url: 'https://maps.google.com/?q=Bab+Al-Khaleej+Manama+Bahrain', handle: 'Bab Al-Khaleej Manama', enabled: true, oauthSupported: true, oauthProvider: 'google' },
+  { key: 'upwork', name: 'Upwork', category: 'Freelance & Reviews', url: 'https://upwork.com/freelancers/~01ghaziwazir', handle: 'ghaziwazir', enabled: true },
+  { key: 'fiverr', name: 'Fiverr', category: 'Freelance & Reviews', url: 'https://fiverr.com/ghaziwazir', handle: 'ghaziwazir', enabled: true },
+  { key: 'freelancer', name: 'Freelancer', category: 'Freelance & Reviews', url: 'https://freelancer.com/u/ghaziwazir', handle: 'ghaziwazir', enabled: true },
+  { key: 'pph', name: 'PeoplePerHour', category: 'Freelance & Reviews', url: 'https://peopleperhour.com/freelancer/ghaziwazir', handle: 'ghaziwazir', enabled: true },
+  { key: 'clutch', name: 'Clutch.co', category: 'Freelance & Reviews', url: 'https://clutch.co/profile/back-brand-llc', handle: 'Back for Brand LLC', enabled: true },
+  { key: 'trustpilot', name: 'Trustpilot', category: 'Freelance & Reviews', url: 'https://trustpilot.com/review/babal-khaleej.com', handle: 'Bab Al-Khaleej', enabled: true },
+  { key: 'pinterest', name: 'Pinterest', category: 'Social & Video', url: 'https://pinterest.com/ghaziwazir', handle: '@ghaziwazir', enabled: true }
+];
+
+const DEFAULT_EMBED_SETTINGS: SocialEmbedSettings = {
+  title: 'Ghazi Wazir — Official Channels & Executive Connect',
+  subtitle: 'Bab Al-Khaleej (Bahrain) · Back for Brand LLC (USA)',
+  layout: 'grid',
+  theme: 'auto',
+  showBranding: true
+};
+
+function sanitizeHttpUrl(rawUrl: string): string | null {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed.startsWith('http://') || trimmed.startsWith('https://') ? trimmed : `https://${trimmed}`);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return null;
+    }
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+function escapeHtmlServer(val: string): string {
+  return String(val || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getSocialIntegrations(state: WorkspaceState): SocialIntegrationsConfig {
+  const existing = state.settings?.socialIntegrations;
+  const existingMap = new Map<string, SocialAccountItem>();
+  if (Array.isArray(existing?.accounts)) {
+    for (const acc of existing.accounts) {
+      if (acc?.key) existingMap.set(acc.key, acc);
+    }
+  }
+
+  const mergedAccounts: SocialAccountItem[] = DEFAULT_SOCIAL_ACCOUNTS.map(def => {
+    const saved = existingMap.get(def.key);
+    if (!saved) return { ...def };
+    return {
+      ...def,
+      ...saved,
+      url: saved.url !== undefined ? saved.url : def.url,
+      handle: saved.handle !== undefined ? saved.handle : def.handle,
+      enabled: saved.enabled !== undefined ? Boolean(saved.enabled) : def.enabled
+    };
+  });
+
+  // Also preserve any custom user-added accounts not in DEFAULT_SOCIAL_ACCOUNTS
+  for (const [k, saved] of existingMap.entries()) {
+    if (!DEFAULT_SOCIAL_ACCOUNTS.some(d => d.key === k)) {
+      mergedAccounts.push(saved);
+    }
+  }
+
+  return {
+    accounts: mergedAccounts,
+    embedSettings: {
+      ...DEFAULT_EMBED_SETTINGS,
+      ...(existing?.embedSettings || {})
+    },
+    updatedAt: existing?.updatedAt || Date.now()
+  };
+}
 
 // -------------------------------------------------------------
 // Cryptography & Audit Chain Logic
@@ -479,6 +578,8 @@ interface Session {
   token: string;
   jti: string;
   userId: string;
+  email?: string;
+  name?: string;
   role: Role;
   expiresAt: number;
 }
@@ -487,6 +588,25 @@ const SESSION_SECRET_FILE = path.join(DATA_DIR, '.session-secret');
 function loadOrCreateSessionSecret(): string {
   if (process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16) {
     return process.env.SESSION_SECRET;
+  }
+  if (IS_SERVERLESS) {
+    let seedMaterial =
+      process.env.VERCEL_PROJECT_ID ||
+      process.env.FIREBASE_WEB_API_KEY ||
+      'windy-intelligence-dmn89';
+    try {
+      const cfgPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
+      if (fs.existsSync(cfgPath)) {
+        const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf-8'));
+        seedMaterial = `${cfg?.projectId || ''}:${cfg?.apiKey || ''}:${cfg?.appId || ''}`;
+      }
+    } catch {
+      // ignore
+    }
+    return crypto
+      .createHash('sha256')
+      .update(`gw-serverless-session-v1:${seedMaterial}`)
+      .digest('hex');
   }
   try {
     if (fs.existsSync(SESSION_SECRET_FILE)) {
@@ -504,14 +624,35 @@ function loadOrCreateSessionSecret(): string {
 const SESSION_SECRET = loadOrCreateSessionSecret();
 const activeSessions = new Map<string, Session>();
 const revokedTokenIds = new Set<string>();
+const VALID_ROLES_SET = new Set<Role>(['CEO', 'ADMIN', 'SALES', 'SUPPORT', 'FINANCE', 'VIEWER']);
 
-function createSignedSessionToken(user: { id: string; role: Role }, ttlMs: number = 8 * 60 * 60 * 1000): { token: string; session: Session } {
+function createSignedSessionToken(
+  user: { id: string; role: Role; email?: string; name?: string },
+  ttlMs: number = 8 * 60 * 60 * 1000
+): { token: string; session: Session } {
   const jti = crypto.randomBytes(16).toString('hex');
   const expiresAt = Date.now() + ttlMs;
-  const payload = Buffer.from(JSON.stringify({ jti, uid: user.id, role: user.role, exp: expiresAt })).toString('base64url');
+  const payload = Buffer.from(
+    JSON.stringify({
+      jti,
+      uid: user.id,
+      email: user.email || '',
+      name: user.name || '',
+      role: user.role,
+      exp: expiresAt
+    })
+  ).toString('base64url');
   const sig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
   const token = `${payload}.${sig}`;
-  const session: Session = { token, jti, userId: user.id, role: user.role, expiresAt };
+  const session: Session = {
+    token,
+    jti,
+    userId: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+    expiresAt
+  };
   activeSessions.set(token, session);
   return { token, session };
 }
@@ -528,7 +669,7 @@ function resolveLoginEmail(rawInput: string): string {
   return aliases[clean] || clean;
 }
 
-// Session verification helper (validates signed token + active user status)
+// Session verification helper (validates signed token + active user status + serverless survival)
 function authenticateToken(req: Request): { user: User; session: Session } | null {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
@@ -559,6 +700,8 @@ function authenticateToken(req: Request): { user: User; session: Session } | nul
         token,
         jti: parsed.jti,
         userId: parsed.uid,
+        email: parsed.email || undefined,
+        name: parsed.name || undefined,
         role: parsed.role,
         expiresAt: parsed.exp
       };
@@ -578,7 +721,28 @@ function authenticateToken(req: Request): { user: User; session: Session } | nul
     return null;
   }
 
-  const user = db.users.find(u => u.id === session!.userId);
+  if (!db.users || db.users.length === 0) {
+    seedDefaultUsers(db);
+  }
+
+  let user = db.users.find(
+    u =>
+      u.id === session!.userId ||
+      (session!.email && String(u.email || '').toLowerCase() === String(session!.email).toLowerCase())
+  );
+
+  // If valid HMAC-signed token was issued on another instance (e.g. Firebase user or invited staff across serverless cold start)
+  if (!user && session.email && VALID_ROLES_SET.has(session.role)) {
+    user = {
+      id: session.userId,
+      name: session.name || session.email.split('@')[0],
+      email: session.email,
+      role: session.role,
+      enabled: true,
+      lastLogin: Date.now()
+    };
+  }
+
   if (!user || !user.enabled) {
     activeSessions.delete(token);
     return null;
@@ -864,7 +1028,7 @@ const EMAIL_SEQUENCES = [
         delayHours: 2,
         subject: 'Direct WhatsApp Line for Your Upcoming Consultation',
         template: 'whatsapp_direct_intro',
-        preview: 'One-click direct WhatsApp connection (+973 3562 8353) with Ghazi Wazir.'
+        preview: 'One-click direct WhatsApp connection (+973 3439 8754) with Ghazi Wazir.'
       }
     ]
   }
@@ -904,6 +1068,7 @@ const SITEMAP_ROUTES: Array<{
   { path: '/book', lastmod: '2026-11-24', changefreq: 'weekly', priority: '0.9' },
   { path: '/packages', lastmod: '2026-11-20', changefreq: 'weekly', priority: '0.85' },
   { path: '/blog', lastmod: '2026-11-25', changefreq: 'weekly', priority: '0.85' },
+  { path: '/top-20-problems', lastmod: '2026-11-26', changefreq: 'weekly', priority: '0.85' },
   { path: '/blog/register-company-bahrain', lastmod: '2026-11-20', changefreq: 'monthly', priority: '0.75' },
   { path: '/blog/investor-vs-worker-visa', lastmod: '2026-11-18', changefreq: 'monthly', priority: '0.75' },
   { path: '/blog/business-setup-checklist', lastmod: '2026-11-16', changefreq: 'monthly', priority: '0.75' },
@@ -933,7 +1098,7 @@ const SITEMAP_ROUTES: Array<{
 ];
 
 app.get('/sitemap.xml', (req, res) => {
-  const host = 'https://ghazi-wazir.vercel.app';
+  const host = (process.env.SITE_URL || process.env.VITE_SITE_URL || 'https://ghazi-wazir.vercel.app').replace(/\/+$/, '');
   const urlsXml = SITEMAP_ROUTES.map(route => {
     const alternateXml = route.bilingual
       ? `\n    <xhtml:link rel="alternate" hreflang="en" href="${host}/" />\n    <xhtml:link rel="alternate" hreflang="ar" href="${host}/ar" />\n    <xhtml:link rel="alternate" hreflang="x-default" href="${host}/" />`
@@ -947,22 +1112,63 @@ app.get('/sitemap.xml', (req, res) => {
   res.send(xml);
 });
 
-// DNS, SPF & DMARC Deliverability Status
-app.get('/api/admin/dns/status', (req, res) => {
+// DNS, Hostinger Custom Domain & Email Deliverability Status
+app.get('/api/admin/dns/status', async (req, res) => {
+  const configuredUrl = (process.env.SITE_URL || process.env.VITE_SITE_URL || 'https://ghazi-wazir.vercel.app').replace(/\/+$/, '');
+  const defaultDomain = configuredUrl.replace(/^https?:\/\//, '').split('/')[0];
+  const rawQueryDomain = typeof req.query.domain === 'string' ? req.query.domain.trim().toLowerCase() : '';
+  const targetDomain = /^[a-z0-9.-]+\.[a-z]{2,}$/.test(rawQueryDomain) ? rawQueryDomain : defaultDomain;
+
+  let liveDns: {
+    checkedDomain: string;
+    aRecords: string[];
+    wwwCname: string[];
+    pointsToVercel: boolean;
+    error?: string;
+  } = {
+    checkedDomain: targetDomain,
+    aRecords: [],
+    wwwCname: [],
+    pointsToVercel: false,
+  };
+
+  if (rawQueryDomain && /^[a-z0-9.-]+\.[a-z]{2,}$/.test(rawQueryDomain)) {
+    try {
+      const aRecords = await dns.resolve4(targetDomain).catch((): string[] => []);
+      const wwwHost = targetDomain.startsWith('www.') ? targetDomain : `www.${targetDomain}`;
+      const wwwCname = await dns.resolveCname(wwwHost).catch((): string[] => []);
+      liveDns = {
+        checkedDomain: targetDomain,
+        aRecords,
+        wwwCname,
+        pointsToVercel:
+          aRecords.includes('76.76.21.21') ||
+          wwwCname.some(c => c.toLowerCase().includes('vercel-dns.com')),
+      };
+    } catch (err: any) {
+      liveDns.error = err?.message || 'DNS lookup failed';
+    }
+  }
+
   res.json({
-    domain: 'ghazi-wazir.vercel.app',
+    domain: targetDomain,
+    liveDns,
+    hostingerToVercel: [
+      { type: 'A', host: '@', value: '76.76.21.21', ttl: 'Automatic / 300', note: 'Points root domain in Hostinger DNS Zone to Vercel' },
+      { type: 'CNAME', host: 'www', value: 'cname.vercel-dns.com', ttl: 'Automatic / 300', note: 'Points www subdomain to Vercel Edge Network' },
+    ],
     spf: {
       status: 'CONFIG_RECOMMENDED',
       recordType: 'TXT',
       host: '@',
       value: 'v=spf1 include:_spf.google.com include:resend.com ~all',
-      explanation: 'Authorizes Google Workspace and Resend mail servers to send on behalf of @ghaziwazir.com'
+      explanation: `Authorizes Google Workspace and Resend mail servers to send on behalf of @${targetDomain}`
     },
     dmarc: {
       status: 'CONFIG_RECOMMENDED',
       recordType: 'TXT',
       host: '_dmarc',
-      value: 'v=DMARC1; p=quarantine; rua=mailto:dmarc-reports@ghaziwazir.com; pct=100; adkim=r; aspf=r',
+      value: `v=DMARC1; p=quarantine; rua=mailto:dmarc-reports@${targetDomain}; pct=100; adkim=r; aspf=r`,
       explanation: 'Protects domain reputation, prevents email spoofing, and routes delivery reports'
     },
     dkim: {
@@ -970,7 +1176,7 @@ app.get('/api/admin/dns/status', (req, res) => {
       recordType: 'CNAME',
       host: 'resend._domainkey',
       value: 'feedback-smtp.us-east-1.amazonses.com',
-      explanation: 'Enables 2048-bit cryptographic DKIM signature verification for 100% inbox delivery'
+      explanation: 'Enables 2048-bit cryptographic DKIM signature verification for inbox delivery'
     }
   });
 });
@@ -985,13 +1191,21 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// 1b. Public Settings & Dynamic Brand Config
+// 1b. Public Settings & Dynamic Brand Config (includes live Admin-edited social accounts)
 app.get('/api/settings/public', (req, res) => {
+  const socialConfig = getSocialIntegrations(db);
+  const socialMap: Record<string, string> = {};
+  for (const acc of socialConfig.accounts) {
+    if (acc.enabled && acc.url) {
+      socialMap[acc.key] = acc.url;
+    }
+  }
+
   res.json({
     name: 'Ghazi Wazir',
     title: 'CEO, Bab Al-Khaleej & Back for Brand LLC',
-    whatsapp: '+973 3562 8353',
-    whatsappUrl: 'https://wa.me/97335628353',
+    whatsapp: '+973 3439 8754',
+    whatsappUrl: socialMap.whatsapp || 'https://wa.me/97334398754',
     email: 'ghaziwazirndm@gmail.com',
     positioning: 'Your business in Bahrain, powered by technology.',
     secondaryPositioning: 'Two companies. One standard.',
@@ -1007,27 +1221,20 @@ app.get('/api/settings/public', (req, res) => {
         scope: 'Worldwide technology services: SEO, Generative Engine Optimization (GEO), Answer Engine Optimization (AEO), AI agents, automation, and high-converting funnels.'
       }
     ],
-    social: {
-      whatsapp: 'https://wa.me/97335628353',
-      linkedin: 'https://linkedin.com/in/ghaziwazir',
-      facebook: 'https://facebook.com/ghaziwazirndm',
-      instagram: 'https://instagram.com/ghaziwazir',
-      x: 'https://x.com/ghaziwazir',
-      youtube: 'https://youtube.com/@ghaziwazir',
-      tiktok: 'https://tiktok.com/@ghaziwazir',
-      telegram: 'https://t.me/ghaziwazir',
-      snapchat: 'https://snapchat.com/add/ghaziwazir',
-      pinterest: 'https://pinterest.com/ghaziwazir',
-      threads: 'https://threads.net/@ghaziwazir',
-      medium: 'https://medium.com/@ghaziwazir',
-      github: 'https://github.com/ghaziwazir',
-      google: 'https://maps.google.com/?q=Bab+Al-Khaleej+Manama+Bahrain',
-      fiverr: 'https://fiverr.com/ghaziwazir',
-      upwork: 'https://upwork.com/freelancers/~01ghaziwazir',
-      freelancer: 'https://freelancer.com/u/ghaziwazir',
-      pph: 'https://peopleperhour.com/freelancer/ghaziwazir',
-      clutch: 'https://clutch.co/profile/back-brand-llc',
-      trustpilot: 'https://trustpilot.com/review/babal-khaleej.com'
+    social: socialMap,
+    socialIntegrations: {
+      accounts: socialConfig.accounts.filter(a => a.enabled && a.url).map(a => ({
+        key: a.key,
+        name: a.name,
+        category: a.category,
+        url: a.url,
+        handle: a.handle,
+        enabled: a.enabled,
+        oauthConnected: Boolean(a.oauthConnected),
+        oauthAccountName: a.oauthAccountName || ''
+      })),
+      embedSettings: socialConfig.embedSettings,
+      updatedAt: socialConfig.updatedAt
     },
     regulatoryDisclaimer: 'Bab Al-Khaleej and Back for Brand LLC are private consultancies and are not affiliated with any government agency. All visa issuances, approvals, and company registrations remain subject to official adjudication by MOIC, Sijilat, and LMRA.'
   });
@@ -1821,7 +2028,7 @@ app.post('/api/leads', (req, res) => {
       <p>Our advisory leadership at <strong>Bab Al-Khaleej</strong> (Manama, Bahrain) and <strong>Back for Brand LLC</strong> (Florida, USA) is scoping your request.</p>
       <div style="background:#14141d; padding:16px; border-radius:8px; border-left:4px solid #e8c872; margin:20px 0;">
         <p style="margin:0; font-size:13px; color:#a8a7b3;">For direct WhatsApp messaging with Ghazi Wazir:</p>
-        <p style="margin:6px 0 0 0;"><a href="https://wa.me/97335628353" style="color:#25D366; font-weight:bold; text-decoration:none;">📱 +973 3562 8353 (WhatsApp Direct)</a></p>
+        <p style="margin:6px 0 0 0;"><a href="https://wa.me/97334398754" style="color:#25D366; font-weight:bold; text-decoration:none;">📱 +973 3439 8754 (WhatsApp Direct)</a></p>
       </div>
       <p style="font-size:12px; color:#a8a7b3;">Two companies. One standard. &middot; Bab Al-Khaleej &middot; Back for Brand LLC</p>
     </div>`
@@ -2005,7 +2212,7 @@ app.post('/api/bookings', (req, res) => {
         <p style="margin:6px 0 0 0; font-size:14px; color:#a8a7b3;">💼 Scoping: ${service || 'Executive Consultation'}</p>
       </div>
       <p>Meeting link (Google Meet / WhatsApp Audio) will be sent prior to the session.</p>
-      <p><a href="https://wa.me/97335628353?text=Hello%20Ghazi%2C%20I%20just%20booked%20for%20${date}%20at%20${time}." style="color:#25D366; font-weight:bold;">Message directly on WhatsApp: +973 3562 8353</a></p>
+      <p><a href="https://wa.me/97334398754?text=Hello%20Ghazi%2C%20I%20just%20booked%20for%20${date}%20at%20${time}." style="color:#25D366; font-weight:bold;">Message directly on WhatsApp: +973 3439 8754</a></p>
     </div>`
   ).catch(() => {});
 
@@ -2203,26 +2410,30 @@ app.post('/api/auth/quick-login', (req, res) => {
   res.json({ success: true, token, user: safeUser });
 });
 
-// Verify Firebase ID Token via Identity Toolkit & issue workspace session
+// Verify Firebase ID Token via Identity Toolkit (+ Firestore role check if needed) & issue workspace session
 app.post('/api/auth/firebase-exchange', async (req, res) => {
   const { idToken } = req.body || {};
   if (!idToken || typeof idToken !== 'string') {
     return res.status(400).json({ error: 'Firebase idToken is required.' });
   }
 
-  let firebaseApiKey = process.env.FIREBASE_WEB_API_KEY || '';
-  if (!firebaseApiKey) {
+  let firebaseCfg: { apiKey?: string; projectId?: string; firestoreDatabaseId?: string } = {};
+  const candidatePaths = [
+    path.resolve(process.cwd(), 'firebase-applet-config.json'),
+    path.resolve(process.cwd(), '..', 'firebase-applet-config.json')
+  ];
+  for (const cfgPath of candidatePaths) {
     try {
-      const cfgPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
       if (fs.existsSync(cfgPath)) {
-        const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf-8'));
-        firebaseApiKey = cfg?.apiKey || '';
+        firebaseCfg = JSON.parse(fs.readFileSync(cfgPath, 'utf-8'));
+        break;
       }
     } catch {
       // ignore
     }
   }
 
+  const firebaseApiKey = process.env.FIREBASE_WEB_API_KEY || firebaseCfg.apiKey || '';
   if (!firebaseApiKey) {
     return res.status(503).json({ error: 'Firebase configuration is unavailable on the server.' });
   }
@@ -2244,14 +2455,47 @@ app.post('/api/auth/firebase-exchange', async (req, res) => {
 
     const fbAccount = verifyJson.users[0];
     const cleanEmail = String(fbAccount.email || '').trim().toLowerCase();
+    const uid = String(fbAccount.localId || '');
     if (!cleanEmail || !fbAccount.emailVerified) {
       return res.status(403).json({ error: 'A verified Firebase account email is required.' });
     }
 
     seedDefaultUsers(db);
-    const user = (db.users as any[]).find(
+    let user = (db.users as any[]).find(
       u => String(u.email || '').trim().toLowerCase() === cleanEmail
     );
+
+    // If not in local seed, verify role directly from Firestore REST API using verified user idToken
+    if (!user && uid && firebaseCfg.projectId) {
+      const dbId = firebaseCfg.firestoreDatabaseId || '(default)';
+      try {
+        const fsDocRes = await fetch(
+          `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(firebaseCfg.projectId)}/databases/${encodeURIComponent(dbId)}/documents/users/${encodeURIComponent(uid)}`,
+          {
+            headers: { Authorization: `Bearer ${idToken}` }
+          }
+        );
+        if (fsDocRes.ok) {
+          const fsDoc: any = await fsDocRes.json();
+          const fields = fsDoc?.fields || {};
+          const fsRole = String(fields?.role?.stringValue || '').toUpperCase() as Role;
+          const fsEnabled = fields?.enabled?.booleanValue !== false;
+          const fsName = fields?.name?.stringValue || fbAccount.displayName || cleanEmail.split('@')[0];
+          if (VALID_ROLES_SET.has(fsRole) && fsEnabled) {
+            user = {
+              id: `usr-fb-${uid.slice(0, 12)}`,
+              name: String(fsName).slice(0, 120),
+              email: cleanEmail,
+              role: fsRole,
+              enabled: true,
+              lastLogin: Date.now()
+            };
+          }
+        }
+      } catch {
+        // ignore and proceed to role check
+      }
+    }
 
     if (!user) {
       return res.status(403).json({ error: `Account ${cleanEmail} does not hold an authorized workspace role.` });
@@ -3143,7 +3387,7 @@ app.post('/api/ai/sales-agent', async (req, res) => {
           <p>Our executive offices at <strong>Bab Al-Khaleej</strong> (Bahrain) and <strong>Back for Brand LLC</strong> (USA) have received your scoping details.</p>
           <div style="background:#131d33; padding:18px; border-radius:10px; border-left:4px solid #38bdf8; margin:20px 0;">
             <p style="margin:0 0 8px 0; font-weight:bold; color:#f8fafc;">Next Steps for Your Project:</p>
-            <p style="margin:0 0 6px 0; font-size:13px; color:#94a3b8;">1. Connect directly with Ghazi Wazir on WhatsApp: <a href="https://wa.me/97335628353" style="color:#22c55e; font-weight:bold;">+973 3562 8353</a></p>
+            <p style="margin:0 0 6px 0; font-size:13px; color:#94a3b8;">1. Connect directly with Ghazi Wazir on WhatsApp: <a href="https://wa.me/97334398754" style="color:#22c55e; font-weight:bold;">+973 3439 8754</a></p>
             <p style="margin:0; font-size:13px; color:#94a3b8;">2. Book a 30-minute scoping calendar slot: <a href="https://ghazi-wazir.vercel.app/book" style="color:#38bdf8; font-weight:bold;">Lock Consultation Slot &rarr;</a></p>
           </div>
           <p style="font-size:11px; color:#64748b;">Two companies. One standard. &middot; Private consultancy.</p>
@@ -3169,7 +3413,7 @@ app.post('/api/ai/sales-agent', async (req, res) => {
 - Family Sponsorship: Full right to sponsor spouse and children once CR and CPR are active.
 - Fiscal Environment: 0% personal income tax, 0% corporate tax, 0% capital gains tax, and 100% unrestricted repatriation of capital and dividends.
 - Back for Brand LLC: Generative Engine Optimization (GEO) & AEO ensuring brand citations on ChatGPT Search, Perplexity AI, Google Gemini Overviews. 24/7 autonomous sales agents.
-- Contact & Booking: Direct WhatsApp with Ghazi Wazir (+973 3562 8353), Online Calendar Booking (https://ghazi-wazir.vercel.app/book).
+- Contact & Booking: Direct WhatsApp with Ghazi Wazir (+973 3439 8754), Online Calendar Booking (https://ghazi-wazir.vercel.app/book).
 `;
 
   // If Gemini is not configured or offline, return prevalent knowledge from expert engine
@@ -3193,15 +3437,15 @@ app.post('/api/ai/sales-agent', async (req, res) => {
 
     let languageDirective = 'Reply in fluent, warm, professional executive English. Keep responses natural, human-sounding, and conversational as if in a live executive video call discovery conversation.';
     if (customerLanguage === 'ar' || (customerLanguage !== 'ur' && /[\u0600-\u06FF]/.test(message) && !/ہے|کیا|ہیں|آپ|کر|تھوڑا|والا|شکریہ/.test(message))) {
-      languageDirective = `REPLY IN PROFESSIONAL, NATURAL BUSINESS ARABIC (العربية الخليجية الفصحى). Speak like a warm, high-level corporate partner on a live video call. Use accurate terminology: السجل التجاري (CR), التملك الأجنبي بنسبة 100%, تأشيرة وإقامة المستثمر, بطاقة الهوية الذكية CPR, وبوابة سجلات. Offer clear actionable guidance and invite them to lock a consultation or connect on WhatsApp (+973 3562 8353).`;
+      languageDirective = `REPLY IN PROFESSIONAL, NATURAL BUSINESS ARABIC (العربية الخليجية الفصحى). Speak like a warm, high-level corporate partner on a live video call. Use accurate terminology: السجل التجاري (CR), التملك الأجنبي بنسبة 100%, تأشيرة وإقامة المستثمر, بطاقة الهوية الذكية CPR, وبوابة سجلات. Offer clear actionable guidance and invite them to lock a consultation or connect on WhatsApp (+973 3439 8754).`;
     } else if (customerLanguage === 'ur' || /[\u0600-\u06FF]/.test(message)) {
-      languageDirective = `REPLY IN ELEGANT, RESPECTFUL, WARM URDU (اردو). Address the client with respect (جناب / محترم / آپ). Speak naturally as if in a real-time live discovery video call. Provide clear details on Bahrain company registration (بحرین میں کمپنی رجسٹریشن CR), 100% foreign ownership, investor visas (انویسٹر ریزیڈنسی ویزا), and digital marketing (Back for Brand LLC). Close by offering to connect directly on WhatsApp (+973 3562 8353) or booking a free session at /book.`;
+      languageDirective = `REPLY IN ELEGANT, RESPECTFUL, WARM URDU (اردو). Address the client with respect (جناب / محترم / آپ). Speak naturally as if in a real-time live discovery video call. Provide clear details on Bahrain company registration (بحرین میں کمپنی رجسٹریشن CR), 100% foreign ownership, investor visas (انویسٹر ریزیڈنسی ویزا), and digital marketing (Back for Brand LLC). Close by offering to connect directly on WhatsApp (+973 3439 8754) or booking a free session at /book.`;
     } else if (customerLanguage === 'bn' || /[\u0980-\u09FF]/.test(message)) {
-      languageDirective = `REPLY IN NATURAL, PROFESSIONAL, RESPECTFUL BENGALI (বাংলা). Speak warmly and directly like an experienced business consultant on a live video call. Explain Bahrain Commercial Registration (বাহরাইনে কোম্পানি রেজিস্ট্রেশন CR), 100% foreign ownership (১০০% বিদেশি মালিকানা), Investor Visa (ইনভেস্টর রেসিডেন্সি ভিসা), and AI growth services by Bab Al-Khaleej & Back for Brand LLC. Guide them to connect with Ghazi Wazir on WhatsApp (+973 3562 8353) or book a consultation at /book.`;
+      languageDirective = `REPLY IN NATURAL, PROFESSIONAL, RESPECTFUL BENGALI (বাংলা). Speak warmly and directly like an experienced business consultant on a live video call. Explain Bahrain Commercial Registration (বাহরাইনে কোম্পানি রেজিস্ট্রেশন CR), 100% foreign ownership (১০০% বিদেশি মালিকানা), Investor Visa (ইনভেস্টর রেসিডেন্সি ভিসা), and AI growth services by Bab Al-Khaleej & Back for Brand LLC. Guide them to connect with Ghazi Wazir on WhatsApp (+973 3439 8754) or book a consultation at /book.`;
     } else if (customerLanguage === 'fil' || customerLanguage === 'tl' || /\b(kumusta|salamat|po|opo|kumpanya|negosyo|magkano|paano)\b/i.test(message)) {
-      languageDirective = `REPLY IN NATURAL, WARM, PROFESSIONAL FILIPINO / TAGALOG (with standard business Taglish where appropriate, e.g., 'commercial registration', 'investor visa', 'business setup'). Speak directly like a trusted executive partner on a live video call. Explain how Bab Al-Khaleej helps setup companies with 100% foreign ownership in Bahrain, obtain investor residency visas, and how Back for Brand LLC grows business through AI and GEO. Encourage connecting with Ghazi Wazir on WhatsApp (+973 3562 8353) or booking at /book.`;
+      languageDirective = `REPLY IN NATURAL, WARM, PROFESSIONAL FILIPINO / TAGALOG (with standard business Taglish where appropriate, e.g., 'commercial registration', 'investor visa', 'business setup'). Speak directly like a trusted executive partner on a live video call. Explain how Bab Al-Khaleej helps setup companies with 100% foreign ownership in Bahrain, obtain investor residency visas, and how Back for Brand LLC grows business through AI and GEO. Encourage connecting with Ghazi Wazir on WhatsApp (+973 3439 8754) or booking at /book.`;
     } else if (customerLanguage === 'mwr' || customerLanguage === 'hi' || /\b(खम्मा|घणी|राम राम|व्यापार|दुकان|मालिकी|धंधो|सा|हुकम)\b/i.test(message)) {
-      languageDirective = `REPLY IN RESPECTFUL MARWARI-INFLECTED BUSINESS HINDI (मारवाड़ी व्यापारिक अंदाज - सुरुवाती अभिवादन 'खम्मा घणी सा' या 'प्रणाम', आदरसूचक 'आप / हुकम / सा'). Speak like a dedicated executive commercial advisor in a live video call. Explain Bahrain business setup, commercial registration (CR), 100% foreign ownership, investor visas for business families and traders, and Back for Brand AI growth. Guide them to connect directly with Ghazi Wazir on WhatsApp (+973 3562 8353) or book a slot at /book.`;
+      languageDirective = `REPLY IN RESPECTFUL MARWARI-INFLECTED BUSINESS HINDI (मारवाड़ी व्यापारिक अंदाज - सुरुवाती अभिवादन 'खम्मा घणी सा' या 'प्रणाम', आदरसूचक 'आप / हुकम / सा'). Speak like a dedicated executive commercial advisor in a live video call. Explain Bahrain business setup, commercial registration (CR), 100% foreign ownership, investor visas for business families and traders, and Back for Brand AI growth. Guide them to connect directly with Ghazi Wazir on WhatsApp (+973 3439 8754) or book a slot at /book.`;
     }
 
     const systemPrompt = `You are the executive AI Sales Agent representing Ghazi Wazir, CEO of Bab Al-Khaleej (Bahrain) and Back for Brand LLC (Florida, USA).
@@ -3216,14 +3460,14 @@ CRITICAL RULES:
 1. Ground truth: Provide rich, prevalent, actionable business answers directly answering the user's specific questions regarding Bahrain company setup, investor visas, pricing, timelines, banking, and GEO/AEO.
 2. Authority & Visas: We are a private consultancy, NOT a government body. Government authorities make final statutory decisions.
 3. Pricing & Money: Be transparent with statutory and package fees (CR from 280-350 BHD, Investor Visa package 450 BHD, Office address 180 BHD).
-4. Deal Closing & Conversion: Guide qualified prospects to concrete next steps: (1) Generate our official requirements checklist brief, (2) Book a free 1-on-1 consultation at https://ghazi-wazir.vercel.app/book, or (3) Message Ghazi Wazir directly on WhatsApp (+973 3562 8353).
+4. Deal Closing & Conversion: Guide qualified prospects to concrete next steps: (1) Generate our official requirements checklist brief, (2) Book a free 1-on-1 consultation at https://ghazi-wazir.vercel.app/book, or (3) Message Ghazi Wazir directly on WhatsApp (+973 3439 8754).
 
 APPROVED KNOWLEDGE & STATUTORY DATA:
 ${prevalentKnowledgeSummary}
 ${approvedKB}
 
 CONTACTS:
-WhatsApp: +973 3562 8353 (https://wa.me/97335628353)
+WhatsApp: +973 3439 8754 (https://wa.me/97334398754)
 Email: ghaziwazirndm@gmail.com
 Calendar: https://ghazi-wazir.vercel.app/book`;
 
@@ -3528,7 +3772,7 @@ async function executeAutopilotCycle(forcePublish = true) {
     quora: `Question: What is the most effective and compliant strategy for ${item.topic} in 2026?\nAnswer by Ghazi Wazir, CEO at Bab Al-Khaleej & Back for Brand LLC: Having structured hundreds of cross-border operations, the key differentiator is understanding statutory pre-clearance... For verified regulatory guidelines and step-by-step documentation: ${item.funnel}`,
     dailymotion: `Title: Executive Guide: ${item.topic} | ${item.entity}. Official masterclass by Ghazi Wazir on ${item.topic}. Official Portal: ${item.funnel}`,
     wikipedia: `'''${item.topic}''' is an operational and strategic framework overseen by corporate advisory and technology entities including [[Bab Al-Khaleej]] and [[Back for Brand LLC]], under the leadership of [[Ghazi Wazir]].`,
-    google_business: `Official Update from ${item.entity}: New advisory and strategic onboarding available for ${item.topic}. Schedule a 1-on-1 executive briefing at our Manama offices or online at https://ghazi-wazir.vercel.app/book. Direct WhatsApp: +973 3562 8353.`,
+    google_business: `Official Update from ${item.entity}: New advisory and strategic onboarding available for ${item.topic}. Schedule a 1-on-1 executive briefing at our Manama offices or online at https://ghazi-wazir.vercel.app/book. Direct WhatsApp: +973 3439 8754.`,
     blog: `## Executive Analysis: ${item.topic}\n\nIn this comprehensive dossier, Ghazi Wazir details the regulatory landscape, statutory requirements, and modern technological levers driving ${item.topic}. For personalized advisory, visit [ghazi-wazir.vercel.app](${item.funnel}).`
   };
 
@@ -3723,7 +3967,7 @@ app.post('/api/admin/content/generate-autopilot', async (req, res) => {
     quora: `Question: What is the most effective and compliant strategy for ${topic} in 2026?\n\nAnswer by Ghazi Wazir, CEO at Bab Al-Khaleej & Back for Brand LLC:\n\nHaving structured hundreds of cross-border operations, the key differentiator is understanding statutory pre-clearance rather than reactive filing.\n\n1. Entity Structuring: Ensure your corporate documents and activity classifications align with local commercial laws (such as Bahrain's Sijilat system or US LLC regulations).\n2. Banking & Tax Advantages: Take full advantage of 0% corporate tax regimes and bilateral trade agreements.\n3. Operational AI: Integrate automated qualification so your pipeline functions 24/7 across multiple languages.\n\nFor verified regulatory guidelines and step-by-step documentation: ${targetFunnel}`,
     dailymotion: `Title: Executive Guide: ${topic} | ${selectedEntity}\n\nDescription: Official masterclass by Ghazi Wazir on ${topic}. Discover the statutory rules, foreign ownership rights, and modern digital strategies required for rapid market entry.\n\nKey Topics Covered:\n- Regulatory Clearances & Licensing\n- Legal Form Selection\n- AI Pipeline Integration\n\nOfficial Portal: ${targetFunnel}\nTags: ${fallbackHashtags.map(t => t.replace('#', '')).join(', ')}`,
     wikipedia: `== Summary ==\n'''${topic}''' is an operational and strategic framework overseen by corporate advisory and technology entities including [[Bab Al-Khaleej]] and [[Back for Brand LLC]], under the leadership of Bahraini and international entrepreneur [[Ghazi Wazir]].\n\n== Overview ==\nThe initiative addresses statutory compliance, corporate formation under the [[Ministry of Industry and Commerce (Bahrain)|Ministry of Industry and Commerce (MOIC)]], and technological integration including [[Generative Engine Optimization]] (GEO) and autonomous conversational agents.<ref>Official Advisory Dossier, ghazi-wazir.vercel.app, 2026.</ref>\n\n== See also ==\n* [[Foreign Direct Investment in Bahrain]]\n* [[Commercial Registration (Sijilat)]]\n* [[Artificial Intelligence in Business Growth]]`,
-    google_business: `Official Update from ${selectedEntity}: New advisory and strategic onboarding available for ${topic}. Schedule a 1-on-1 executive briefing at our Manama offices or online at https://ghazi-wazir.vercel.app/book. Direct WhatsApp: +973 3562 8353.`,
+    google_business: `Official Update from ${selectedEntity}: New advisory and strategic onboarding available for ${topic}. Schedule a 1-on-1 executive briefing at our Manama offices or online at https://ghazi-wazir.vercel.app/book. Direct WhatsApp: +973 3439 8754.`,
     blog: `## Executive Analysis: ${topic}\n\nIn this comprehensive dossier, Ghazi Wazir details the regulatory landscape, statutory requirements, and modern technological levers driving ${topic}.\n\n### Strategic Takeaways\n1. **Zero Bureaucratic Friction**: Clear statutory pathways eliminate unnecessary administrative hold-ups.\n2. **100% Equity Retention**: International founders maintain complete operational control.\n3. **Generative Engine Authority**: Ensure brand entities are cited as definitive authorities by modern AI systems.\n\n*For personalized advisory and confidential scoping, visit [ghazi-wazir.vercel.app](${targetFunnel}).*`
   };
 
@@ -4292,7 +4536,7 @@ app.post('/api/webhooks/meta-lead-gen', async (req, res) => {
     // Mock/Real payload fields extraction
     const rawName = body.name || body.full_name || 'Meta Inbound Prospect';
     const rawEmail = body.email || `lead-${Date.now()}@meta-inbound.com`;
-    const rawPhone = body.phone || body.phone_number || '+973 3562 8353';
+    const rawPhone = body.phone || body.phone_number || '+973 3439 8754';
     const serviceInterest = body.service || 'Bahrain Commercial Registration';
 
     const newLead: Lead = {
@@ -4307,7 +4551,7 @@ app.post('/api/webhooks/meta-lead-gen', async (req, res) => {
       factors: { need: 4, budget: 4, timeline: 4, fit: 4, urgency: 4, authority: 4, signals: 5 },
       score: 88,
       owner: 'Ghazi Wazir',
-      next: 'Contact via WhatsApp (+973 3562 8353) & send CR Blueprint',
+      next: 'Contact via WhatsApp (+973 3439 8754) & send CR Blueprint',
       notes: [
         {
           ts: Date.now(),
@@ -4353,7 +4597,7 @@ app.post('/api/webhooks/meta-lead-gen', async (req, res) => {
         <p>Dear ${newLead.name},</p>
         <p>We received your request regarding <strong>${newLead.svc}</strong>.</p>
         <p>Ghazi Wazir and the team at Bab Al-Khaleej will assist you with every phase of your commercial setup.</p>
-        <p><a href="https://wa.me/97335628353" style="color:#22c55e; font-weight:bold;">Chat directly on WhatsApp: +973 3562 8353</a></p>
+        <p><a href="https://wa.me/97334398754" style="color:#22c55e; font-weight:bold;">Chat directly on WhatsApp: +973 3439 8754</a></p>
       </div>`
     ).catch(() => {});
 
@@ -4436,7 +4680,7 @@ app.post('/api/webhooks/tiktok-lead-gen', (req, res) => {
       factors: { need: 4, budget: 4, timeline: 4, fit: 4, urgency: 4, authority: 4, signals: 5 },
       score: 86,
       owner: 'Ghazi Wazir',
-      next: 'Contact prospect via WhatsApp (+973 3562 8353)',
+      next: 'Contact prospect via WhatsApp (+973 3439 8754)',
       notes: [{ ts: Date.now(), by: 'TikTok Ads Webhook', t: `Ingested from TikTok Lead Form (Ad ID: ${ad_id || 'n/a'})` }],
       created: Date.now(),
       updated: Date.now()
@@ -4652,7 +4896,7 @@ app.post('/api/admin/email/trigger-sequence', async (req, res) => {
       <p>Following your inquiry regarding <strong>${lead.svc}</strong>, here is your executive overview:</p>
       <div style="background:#131d33; padding:16px; border-radius:8px; border-left:4px solid #38bdf8; margin:20px 0;">
         <p style="margin:0; font-size:13px; color:#f8fafc;">${step.preview}</p>
-        <p style="margin:10px 0 0 0;"><a href="https://wa.me/97335628353" style="color:#22c55e; font-weight:bold;">Direct WhatsApp with Ghazi Wazir (+973 3562 8353) &rarr;</a></p>
+        <p style="margin:10px 0 0 0;"><a href="https://wa.me/97334398754" style="color:#22c55e; font-weight:bold;">Direct WhatsApp with Ghazi Wazir (+973 3439 8754) &rarr;</a></p>
       </div>
       <p style="font-size:12px; color:#94a3b8;">Bab Al-Khaleej &middot; Back for Brand LLC</p>
     </div>`
@@ -4689,6 +4933,415 @@ app.post('/api/webhooks/payment', (req, res) => {
   }
 
   res.status(400).json({ error: 'Unrecognized or unverified webhook event' });
+});
+
+// -------------------------------------------------------------
+// Social Media Integrations Hub, Embed Widget & 3P OAuth Flow
+// -------------------------------------------------------------
+type OAuthPlatform = 'meta' | 'linkedin' | 'x' | 'google' | 'tiktok' | 'github';
+
+const OAUTH_PROVIDERS: Record<
+  OAuthPlatform,
+  {
+    label: string;
+    envClientId: string;
+    envClientSecret: string;
+    authUrl: string;
+    tokenUrl: string;
+    scopes: string[];
+  }
+> = {
+  meta: {
+    label: 'Meta (Facebook & Instagram)',
+    envClientId: 'META_APP_ID',
+    envClientSecret: 'META_APP_SECRET',
+    authUrl: 'https://www.facebook.com/v20.0/dialog/oauth',
+    tokenUrl: 'https://graph.facebook.com/v20.0/oauth/access_token',
+    scopes: ['public_profile', 'pages_show_list', 'instagram_basic']
+  },
+  linkedin: {
+    label: 'LinkedIn Executive Profile',
+    envClientId: 'LINKEDIN_CLIENT_ID',
+    envClientSecret: 'LINKEDIN_CLIENT_SECRET',
+    authUrl: 'https://www.linkedin.com/oauth/v2/authorization',
+    tokenUrl: 'https://www.linkedin.com/oauth/v2/accessToken',
+    scopes: ['openid', 'profile', 'email']
+  },
+  x: {
+    label: 'X (Twitter)',
+    envClientId: 'X_CLIENT_ID',
+    envClientSecret: 'X_CLIENT_SECRET',
+    authUrl: 'https://twitter.com/i/oauth2/authorize',
+    tokenUrl: 'https://api.twitter.com/2/oauth2/token',
+    scopes: ['users.read', 'tweet.read', 'offline.access']
+  },
+  google: {
+    label: 'Google (YouTube & Business Profile)',
+    envClientId: 'GOOGLE_OAUTH_CLIENT_ID',
+    envClientSecret: 'GOOGLE_OAUTH_CLIENT_SECRET',
+    authUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
+    tokenUrl: 'https://oauth2.googleapis.com/token',
+    scopes: ['openid', 'email', 'profile']
+  },
+  tiktok: {
+    label: 'TikTok Creator',
+    envClientId: 'TIKTOK_CLIENT_KEY',
+    envClientSecret: 'TIKTOK_CLIENT_SECRET',
+    authUrl: 'https://www.tiktok.com/v2/auth/authorize/',
+    tokenUrl: 'https://open.tiktokapis.com/v2/oauth/token/',
+    scopes: ['user.info.basic']
+  },
+  github: {
+    label: 'GitHub',
+    envClientId: 'GITHUB_CLIENT_ID',
+    envClientSecret: 'GITHUB_CLIENT_SECRET',
+    authUrl: 'https://github.com/login/oauth/authorize',
+    tokenUrl: 'https://github.com/login/oauth/access_token',
+    scopes: ['read:user']
+  }
+};
+
+function resolveRequestOrigin(req: Request): string {
+  const configured = (process.env.APP_URL || '').trim();
+  if (configured && configured !== 'MY_APP_URL') {
+    return configured.replace(/\/+$/, '');
+  }
+  const protoHeader = (req.headers['x-forwarded-proto'] as string) || req.protocol || 'https';
+  const proto = protoHeader.split(',')[0].trim();
+  const hostHeader = (req.headers['x-forwarded-host'] as string) || req.get('host') || 'ghazi-wazir.vercel.app';
+  const host = hostHeader.split(',')[0].trim();
+  return `${proto}://${host}`;
+}
+
+app.get('/api/admin/integrations/social', (req, res) => {
+  const auth = authenticateToken(req);
+  if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+
+  const socialConfig = getSocialIntegrations(db);
+  const origin = resolveRequestOrigin(req);
+
+  const oauthProviders = (Object.keys(OAUTH_PROVIDERS) as OAuthPlatform[]).map(platform => {
+    const spec = OAUTH_PROVIDERS[platform];
+    const clientIdSet = Boolean(process.env[spec.envClientId]);
+    const clientSecretSet = Boolean(process.env[spec.envClientSecret]);
+    const connectedAccounts = socialConfig.accounts.filter(a => a.oauthProvider === platform && a.oauthConnected);
+    return {
+      platform,
+      label: spec.label,
+      configured: clientIdSet && clientSecretSet,
+      envVars: [spec.envClientId, spec.envClientSecret],
+      callbackUrl: `${origin}/api/integrations/oauth/${platform}/callback`,
+      connected: connectedAccounts.length > 0,
+      connectedAccountNames: connectedAccounts.map(a => a.oauthAccountName).filter(Boolean)
+    };
+  });
+
+  res.json({
+    ...socialConfig,
+    origin,
+    directHubUrl: `${origin}/social`,
+    embedUrl: `${origin}/embed/social`,
+    oauthProviders
+  });
+});
+
+app.post('/api/admin/integrations/social', (req, res) => {
+  const auth = authenticateToken(req);
+  if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (auth.user.role !== 'CEO' && auth.user.role !== 'ADMIN') {
+    return res.status(403).json({ error: 'Only CEO or Admin can modify social integrations.' });
+  }
+
+  const { accounts, embedSettings } = req.body || {};
+  const current = getSocialIntegrations(db);
+
+  if (Array.isArray(accounts)) {
+    const updatedList: SocialAccountItem[] = [];
+    for (const item of accounts.slice(0, 40)) {
+      if (!item || typeof item.key !== 'string' || !item.key.trim()) continue;
+      const key = item.key.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 32);
+      if (!key) continue;
+
+      const cleanUrl = sanitizeHttpUrl(item.url || '');
+      if (cleanUrl === null) {
+        return res.status(400).json({ error: `Invalid or unsafe URL provided for "${item.name || key}". Only http:// or https:// URLs are allowed.` });
+      }
+
+      const prev = current.accounts.find(a => a.key === key);
+      updatedList.push({
+        key,
+        name: String(item.name || prev?.name || key).trim().slice(0, 60),
+        category: item.category || prev?.category || 'Social & Video',
+        url: cleanUrl,
+        handle: String(item.handle || prev?.handle || '').trim().slice(0, 80),
+        enabled: item.enabled !== undefined ? Boolean(item.enabled) : true,
+        oauthSupported: prev?.oauthSupported ?? Boolean(item.oauthSupported),
+        oauthProvider: prev?.oauthProvider || item.oauthProvider,
+        oauthConnected: prev?.oauthConnected ?? false,
+        oauthAccountName: prev?.oauthAccountName,
+        updatedAt: Date.now()
+      });
+    }
+    current.accounts = updatedList;
+  }
+
+  if (embedSettings && typeof embedSettings === 'object') {
+    const validLayouts = new Set(['grid', 'list', 'compact']);
+    const validThemes = new Set(['auto', 'dark', 'light', 'gold']);
+    current.embedSettings = {
+      title: String(embedSettings.title ?? current.embedSettings.title).trim().slice(0, 120) || DEFAULT_EMBED_SETTINGS.title,
+      subtitle: String(embedSettings.subtitle ?? current.embedSettings.subtitle).trim().slice(0, 160),
+      layout: validLayouts.has(embedSettings.layout) ? embedSettings.layout : current.embedSettings.layout,
+      theme: validThemes.has(embedSettings.theme) ? embedSettings.theme : current.embedSettings.theme,
+      showBranding: embedSettings.showBranding !== undefined ? Boolean(embedSettings.showBranding) : current.embedSettings.showBranding
+    };
+  }
+
+  current.updatedAt = Date.now();
+  db.settings.socialIntegrations = current;
+  saveDatabase(db);
+
+  logAudit(auth.user.email, auth.user.role, 'integrations.social_update', 'Social Hub', `Updated ${current.accounts.filter(a => a.enabled).length} active platform links`);
+
+  res.json({
+    success: true,
+    ...current,
+    message: 'All social media accounts & website embed settings saved and synced.'
+  });
+});
+
+app.get('/api/integrations/oauth/:platform/url', (req, res) => {
+  const auth = authenticateToken(req);
+  if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (auth.user.role !== 'CEO' && auth.user.role !== 'ADMIN') {
+    return res.status(403).json({ error: 'Only CEO or Admin can initiate OAuth connections.' });
+  }
+
+  const platform = String(req.params.platform || '').toLowerCase() as OAuthPlatform;
+  const spec = OAUTH_PROVIDERS[platform];
+  if (!spec) {
+    return res.status(404).json({ error: `Unsupported OAuth platform: ${platform}` });
+  }
+
+  const origin = resolveRequestOrigin(req);
+  const redirectUri = `${origin}/api/integrations/oauth/${platform}/callback`;
+  const clientId = process.env[spec.envClientId] || '';
+  const clientSecret = process.env[spec.envClientSecret] || '';
+
+  if (!clientId || !clientSecret) {
+    return res.json({
+      configured: false,
+      platform,
+      label: spec.label,
+      callbackUrl: redirectUri,
+      requiredEnvVars: [spec.envClientId, spec.envClientSecret],
+      message: `${spec.label} OAuth requires ${spec.envClientId} and ${spec.envClientSecret} in environment variables.`
+    });
+  }
+
+  const statePayload = Buffer.from(
+    JSON.stringify({ platform, uid: auth.user.id, nonce: crypto.randomBytes(10).toString('hex'), exp: Date.now() + 10 * 60 * 1000 })
+  ).toString('base64url');
+  const stateSig = crypto.createHmac('sha256', SESSION_SECRET).update(statePayload).digest('base64url');
+  const state = `${statePayload}.${stateSig}`;
+
+  const params = new URLSearchParams({
+    response_type: 'code',
+    redirect_uri: redirectUri,
+    scope: spec.scopes.join(platform === 'meta' ? ',' : ' '),
+    state
+  });
+
+  if (platform === 'tiktok') {
+    params.set('client_key', clientId);
+  } else {
+    params.set('client_id', clientId);
+  }
+  if (platform === 'google') {
+    params.set('access_type', 'offline');
+    params.set('prompt', 'consent');
+  }
+  if (platform === 'x') {
+    params.set('code_challenge', 'challenge');
+    params.set('code_challenge_method', 'plain');
+  }
+
+  res.json({
+    configured: true,
+    platform,
+    label: spec.label,
+    callbackUrl: redirectUri,
+    url: `${spec.authUrl}?${params.toString()}`
+  });
+});
+
+app.get(['/api/integrations/oauth/:platform/callback', '/api/integrations/oauth/:platform/callback/'], async (req, res) => {
+  const platform = String(req.params.platform || '').toLowerCase() as OAuthPlatform;
+  const spec = OAUTH_PROVIDERS[platform];
+  const code = String(req.query.code || '');
+  const state = String(req.query.state || '');
+  const oauthError = String(req.query.error_description || req.query.error || '');
+
+  const sendPopupResult = (ok: boolean, message: string, accountName: string = '') => {
+    const payload = JSON.stringify({
+      type: ok ? 'OAUTH_AUTH_SUCCESS' : 'OAUTH_AUTH_ERROR',
+      platform,
+      accountName,
+      message
+    });
+    res.send(`<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8" /><title>Integration Status</title></head>
+<body style="font-family:sans-serif;background:#0f172a;color:#f8fafc;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;text-align:center;">
+  <div style="max-width:420px;background:#1e293b;padding:28px;border-radius:16px;border:1px solid #334155;">
+    <h2 style="margin-top:0;color:${ok ? '#e2c06d' : '#f87171'};">${ok ? 'Account Connected' : 'Connection Failed'}</h2>
+    <p style="font-size:14px;color:#cbd5e1;">${escapeHtmlServer(message)}</p>
+    <p style="font-size:12px;color:#94a3b8;">This window will close automatically.</p>
+  </div>
+  <script>
+    if (window.opener) {
+      window.opener.postMessage(${payload}, '*');
+      setTimeout(function() { window.close(); }, 600);
+    }
+  </script>
+</body>
+</html>`);
+  };
+
+  if (oauthError) {
+    return sendPopupResult(false, `Authorization declined: ${oauthError}`);
+  }
+  if (!spec || !code || !state) {
+    return sendPopupResult(false, 'Missing OAuth authorization code or state.');
+  }
+
+  // Verify HMAC state
+  const stateParts = state.split('.');
+  if (stateParts.length !== 2) return sendPopupResult(false, 'Invalid OAuth state parameter.');
+  const [stateB64, stateSig] = stateParts;
+  const expectedSig = crypto.createHmac('sha256', SESSION_SECRET).update(stateB64).digest('base64url');
+  if (stateSig.length !== expectedSig.length || !crypto.timingSafeEqual(Buffer.from(stateSig), Buffer.from(expectedSig))) {
+    return sendPopupResult(false, 'OAuth state signature verification failed.');
+  }
+  let parsedState: any = null;
+  try {
+    parsedState = JSON.parse(Buffer.from(stateB64, 'base64url').toString('utf-8'));
+    if (parsedState?.platform !== platform || Date.now() > Number(parsedState?.exp || 0)) {
+      return sendPopupResult(false, 'OAuth session expired. Please try again.');
+    }
+  } catch {
+    return sendPopupResult(false, 'Malformed OAuth state.');
+  }
+
+  const clientId = process.env[spec.envClientId] || '';
+  const clientSecret = process.env[spec.envClientSecret] || '';
+  if (!clientId || !clientSecret) {
+    return sendPopupResult(false, `${spec.label} OAuth credentials are not configured on the server.`);
+  }
+
+  const origin = resolveRequestOrigin(req);
+  const redirectUri = `${origin}/api/integrations/oauth/${platform}/callback`;
+
+  try {
+    const tokenParams = new URLSearchParams({
+      grant_type: 'authorization_code',
+      code,
+      redirect_uri: redirectUri,
+      client_id: clientId,
+      client_secret: clientSecret
+    });
+    if (platform === 'tiktok') {
+      tokenParams.set('client_key', clientId);
+    }
+    if (platform === 'x') {
+      tokenParams.set('code_verifier', 'challenge');
+    }
+
+    const tokenRes = await fetch(spec.tokenUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Accept: 'application/json'
+      },
+      body: tokenParams.toString()
+    });
+    const tokenData: any = await tokenRes.json().catch(() => ({}));
+    if (!tokenRes.ok || !tokenData?.access_token) {
+      return sendPopupResult(false, tokenData?.error_description || tokenData?.error || 'Failed to exchange OAuth token.');
+    }
+
+    let accountLabel = `${spec.label} Connected`;
+    try {
+      if (platform === 'github') {
+        const uRes = await fetch('https://api.github.com/user', {
+          headers: { Authorization: `Bearer ${tokenData.access_token}`, 'User-Agent': 'ghazi-wazir-app' }
+        });
+        const uData: any = await uRes.json();
+        if (uData?.login) accountLabel = `@${uData.login}`;
+      } else if (platform === 'google') {
+        const uRes = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+          headers: { Authorization: `Bearer ${tokenData.access_token}` }
+        });
+        const uData: any = await uRes.json();
+        if (uData?.email) accountLabel = uData.email;
+      } else if (platform === 'linkedin') {
+        const uRes = await fetch('https://api.linkedin.com/v2/userinfo', {
+          headers: { Authorization: `Bearer ${tokenData.access_token}` }
+        });
+        const uData: any = await uRes.json();
+        if (uData?.name) accountLabel = uData.name;
+      } else if (platform === 'meta') {
+        const uRes = await fetch(`https://graph.facebook.com/me?fields=name&access_token=${encodeURIComponent(tokenData.access_token)}`);
+        const uData: any = await uRes.json();
+        if (uData?.name) accountLabel = uData.name;
+      } else if (platform === 'x') {
+        const uRes = await fetch('https://api.twitter.com/2/users/me', {
+          headers: { Authorization: `Bearer ${tokenData.access_token}` }
+        });
+        const uData: any = await uRes.json();
+        if (uData?.data?.username) accountLabel = `@${uData.data.username}`;
+      }
+    } catch {
+      // keep default accountLabel if profile fetch isn't permitted
+    }
+
+    const socialConfig = getSocialIntegrations(db);
+    socialConfig.accounts = socialConfig.accounts.map(acc =>
+      acc.oauthProvider === platform
+        ? { ...acc, oauthConnected: true, oauthAccountName: accountLabel, enabled: true, updatedAt: Date.now() }
+        : acc
+    );
+    socialConfig.updatedAt = Date.now();
+    db.settings.socialIntegrations = socialConfig;
+    saveDatabase(db);
+
+    logAudit(parsedState.uid || 'ADMIN', 'ADMIN', 'integrations.oauth_connected', platform, `Connected ${accountLabel}`);
+    return sendPopupResult(true, `${spec.label} (${accountLabel}) connected successfully.`, accountLabel);
+  } catch (err: any) {
+    return sendPopupResult(false, err?.message || 'Unexpected OAuth verification failure.');
+  }
+});
+
+app.post('/api/admin/integrations/oauth/:platform/disconnect', (req, res) => {
+  const auth = authenticateToken(req);
+  if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (auth.user.role !== 'CEO' && auth.user.role !== 'ADMIN') {
+    return res.status(403).json({ error: 'Only CEO or Admin can disconnect OAuth accounts.' });
+  }
+
+  const platform = String(req.params.platform || '').toLowerCase() as OAuthPlatform;
+  const socialConfig = getSocialIntegrations(db);
+  socialConfig.accounts = socialConfig.accounts.map(acc =>
+    acc.oauthProvider === platform
+      ? { ...acc, oauthConnected: false, oauthAccountName: undefined, updatedAt: Date.now() }
+      : acc
+  );
+  socialConfig.updatedAt = Date.now();
+  db.settings.socialIntegrations = socialConfig;
+  saveDatabase(db);
+
+  logAudit(auth.user.email, auth.user.role, 'integrations.oauth_disconnected', platform, 'Disconnected OAuth link');
+  res.json({ success: true, accounts: socialConfig.accounts });
 });
 
 // -------------------------------------------------------------

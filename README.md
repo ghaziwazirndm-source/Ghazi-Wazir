@@ -45,7 +45,7 @@ A high-performance, production-grade web application and enterprise command cent
 │   │   ├── ProgressBar.tsx   # Subtle gold scroll progress indicator
 │   │   ├── SEOHead.tsx       # Dynamic JSON-LD, OpenGraph & meta controller
 │   │   ├── SocialLinks.tsx   # Verified links across 20 professional platforms
-│   │   └── WhatsAppButton.tsx# Pulsing WhatsApp float to +973 3562 8353
+│   │   └── WhatsAppButton.tsx# Pulsing WhatsApp float to +973 3439 8754
 │   ├── pages/
 │   │   ├── HomePage.tsx      # Flagship home (portrait, 2 companies, 12 services)
 │   │   ├── CompaniesPage.tsx # Detailed dual-entity executive ecosystem

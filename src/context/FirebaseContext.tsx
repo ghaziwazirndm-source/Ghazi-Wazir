@@ -94,15 +94,25 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
           handleFirestoreError(err, OperationType.WRITE, userPath);
         }
 
+        let adminExists = false;
         try {
-          await setDoc(doc(db, 'admins', fbUser.uid), {
-            uid: fbUser.uid,
-            role: 'CEO',
-            grantedBy: fbUser.uid,
-            createdAt: serverTimestamp(),
-          });
+          const existingAdminSnap = await getDoc(doc(db, 'admins', fbUser.uid));
+          adminExists = existingAdminSnap.exists();
         } catch (err) {
-          handleFirestoreError(err, OperationType.WRITE, adminPath);
+          handleFirestoreError(err, OperationType.GET, adminPath);
+        }
+
+        if (!adminExists) {
+          try {
+            await setDoc(doc(db, 'admins', fbUser.uid), {
+              uid: fbUser.uid,
+              role: 'CEO',
+              grantedBy: fbUser.uid,
+              createdAt: serverTimestamp(),
+            });
+          } catch (err) {
+            handleFirestoreError(err, OperationType.WRITE, adminPath);
+          }
         }
 
         userData = { role: 'CEO', enabled: true };
@@ -211,16 +221,21 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
       );
       return { user: result.user, role: verifiedRole };
     } catch (err: any) {
+      const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
       const msg =
         err?.code === 'auth/popup-closed-by-user'
           ? 'Sign-in popup was closed before completing authentication.'
           : err?.code === 'auth/popup-blocked'
-          ? 'Sign-in popup was blocked by your browser. Please allow popups for this site.'
+          ? 'Sign-in popup was blocked by your browser. Please allow popups or sign in with your Corporate Email & Password below.'
+          : err?.code === 'auth/unauthorized-domain'
+          ? `Google Sign-In is not yet authorized on "${host}". Add it in Firebase Console → Authentication → Authorized domains, or sign in with your Corporate Email & Password below.`
+          : err?.code === 'auth/operation-not-allowed'
+          ? 'Google Sign-In provider is not enabled in Firebase Console. Use Corporate Email & Password login below.'
           : err?.message || 'Firebase authentication failed.';
       setAuthError(msg);
       errorToast('Authentication Failed', msg);
       setVerifying(false);
-      throw err instanceof Error ? err : new Error(msg);
+      throw new Error(msg);
     }
   }, [verifyFirebaseUserRole, errorToast, successToast]);
 

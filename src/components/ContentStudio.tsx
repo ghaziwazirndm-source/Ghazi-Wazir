@@ -101,7 +101,7 @@ export const ALL_PLATFORM_CONFIG: Record<
     name: 'Facebook',
     icon: '📘',
     color: '#1877f2',
-    badgeColor: 'bg-[#1877f2]/15 text-[#60a5fa] border-[#1877f2]/40',
+    badgeColor: 'bg-[#1877f2]/15 text-[#1e293b] dark:text-[#e2e8f0] border-[#1877f2]/40',
     limit: 10000,
     category: 'Social & Visual',
     guidance: 'Long-form Facebook post for Pages & Communities with emotional hook, bulleted takeaways, relatable entrepreneur storytelling, and link CTA.'
@@ -110,7 +110,7 @@ export const ALL_PLATFORM_CONFIG: Record<
     name: 'X (formerly Twitter)',
     icon: '𝕏',
     color: '#ffffff',
-    badgeColor: 'bg-white/10 text-[#f8fafc] border-white/30',
+    badgeColor: 'bg-white/10 dark:bg-[#0f172a]/10 text-[#0f172a] dark:text-[#f8fafc] border-white/30',
     limit: 280,
     category: 'Social & Visual',
     guidance: 'High-engagement viral contrarian hook on line 1, followed by a 4-part value thread (🧵 1/4, 2/4...) and conversion CTA.'
@@ -119,7 +119,7 @@ export const ALL_PLATFORM_CONFIG: Record<
     name: 'LinkedIn',
     icon: '💼',
     color: '#0a66c2',
-    badgeColor: 'bg-[#0a66c2]/15 text-[#38bdf8] border-[#0a66c2]/40',
+    badgeColor: 'bg-[#0a66c2]/15 text-[#0f172a] dark:text-[#f8fafc] border-[#0a66c2]/40',
     limit: 3000,
     category: 'Executive & B2B',
     guidance: 'High-authority B2B thought leadership with line breaks, bulleted statutory/growth points, and 3-5 tags.'
@@ -128,7 +128,7 @@ export const ALL_PLATFORM_CONFIG: Record<
     name: 'Meta Ads & Groups',
     icon: '👥',
     color: '#1877f2',
-    badgeColor: 'bg-[#1877f2]/15 text-[#60a5fa] border-[#1877f2]/40',
+    badgeColor: 'bg-[#1877f2]/15 text-[#1e293b] dark:text-[#e2e8f0] border-[#1877f2]/40',
     limit: 5000,
     category: 'Executive & B2B',
     guidance: 'High-converting storytelling format for Facebook Pages & Groups with value checklist and link CTA.'
@@ -137,7 +137,7 @@ export const ALL_PLATFORM_CONFIG: Record<
     name: 'Twitter (Legacy)',
     icon: '🐦',
     color: '#1da1f2',
-    badgeColor: 'bg-[#1da1f2]/15 text-[#38bdf8] border-[#1da1f2]/40',
+    badgeColor: 'bg-[#1da1f2]/15 text-[#0f172a] dark:text-[#f8fafc] border-[#1da1f2]/40',
     limit: 280,
     category: 'Social & Visual',
     guidance: 'Ultra-punchy 280-char hook, bold contrast statement, funnel link, and 2 tags.'
@@ -164,7 +164,7 @@ export const ALL_PLATFORM_CONFIG: Record<
     name: 'TikTok & Reels',
     icon: '🎵',
     color: '#00f2fe',
-    badgeColor: 'bg-[#00f2fe]/15 text-[#38bdf8] border-[#00f2fe]/40',
+    badgeColor: 'bg-[#0f172a]/15 text-[#0f172a] dark:text-[#f8fafc] border-[#cbd5e1]/40 dark:border-[#334155]/40',
     limit: 2200,
     category: 'Video & Streaming',
     guidance: 'Timed vertical video script: [Hook 0-3s], [Problem 3-15s], [Solution 15-30s], [CTA 30-45s].'
@@ -191,7 +191,7 @@ export const ALL_PLATFORM_CONFIG: Record<
     name: 'Dailymotion Video',
     icon: '🎬',
     color: '#0066dc',
-    badgeColor: 'bg-[#0066dc]/15 text-[#60a5fa] border-[#0066dc]/40',
+    badgeColor: 'bg-[#0066dc]/15 text-[#1e293b] dark:text-[#e2e8f0] border-[#0066dc]/40',
     limit: 3000,
     category: 'Video & Streaming',
     guidance: 'Video title, synopsis, chapters, and keywords optimized for European & global syndication.'
@@ -200,7 +200,7 @@ export const ALL_PLATFORM_CONFIG: Record<
     name: 'Wikipedia Reference',
     icon: '🌐',
     color: '#8b5cf6',
-    badgeColor: 'bg-[#8b5cf6]/15 text-[#c084fc] border-[#8b5cf6]/40',
+    badgeColor: 'bg-[#8b5cf6]/15 text-[#7e22ce] border-[#8b5cf6]/40',
     limit: 4000,
     category: 'Knowledge & Search',
     guidance: 'Neutral point of view summary formatted in Wikitext (== Sections ==, bulleted milestones, <ref> citations).'
@@ -209,7 +209,7 @@ export const ALL_PLATFORM_CONFIG: Record<
     name: 'Google Business Profile',
     icon: '📍',
     color: '#34a853',
-    badgeColor: 'bg-[#34a853]/15 text-[#4ade80] border-[#34a853]/40',
+    badgeColor: 'bg-[#34a853]/15 text-[#0f172a] dark:text-[#f8fafc] border-[#34a853]/40',
     limit: 1500,
     category: 'Knowledge & Search',
     guidance: 'Local update for Manama, Bahrain office or USA branch with Map Pack keywords and Book Appointment CTA.'
@@ -218,7 +218,7 @@ export const ALL_PLATFORM_CONFIG: Record<
     name: 'GEO / AEO Blog Guides',
     icon: '📝',
     color: '#eab308',
-    badgeColor: 'bg-[#eab308]/15 text-[#facc15] border-[#eab308]/40',
+    badgeColor: 'bg-[#8c6d1f]/15 text-[#8c6d1f] dark:text-[#e2c06d] border-[#cbd5e1]/40 dark:border-[#334155]/40',
     limit: 8000,
     category: 'Knowledge & Search',
     guidance: 'Executive Markdown guide with H2/H3 headers structured for Perplexity & Gemini citations.'
@@ -1589,8 +1589,8 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
   if (loading && !data) {
     return (
       <div className="p-12 text-center space-y-3">
-        <RefreshCw className="w-8 h-8 animate-spin mx-auto text-[#38bdf8]" />
-        <p className="text-sm text-[#94a3b8]">Loading All-Platform Content Studio, AI Shorts Simulator & Graphic Engine...</p>
+        <RefreshCw className="w-8 h-8 animate-spin mx-auto text-[#0f172a] dark:text-[#f8fafc]" />
+        <p className="text-sm text-[#475569] dark:text-[#cbd5e1]">Loading All-Platform Content Studio, AI Shorts Simulator & Graphic Engine...</p>
       </div>
     );
   }
@@ -1619,26 +1619,26 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
   return (
     <div className="space-y-8">
       {/* Top Header Banner */}
-      <div className="p-6 bg-gradient-to-r from-[#131d33] via-[#0f172a] to-[#131d33] border border-[#1e2d4d] rounded-2xl shadow-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+      <div className="p-6 bg-gradient-to-r from-[#f8fafc] dark:from-[#0b1220] via-[#0f172a] to-[#f1f5f9] dark:to-[#1e293b] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl shadow-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2.5">
-            <span className="p-2 rounded-xl bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/30 shadow-[0_0_15px_rgba(56,189,248,0.2)]">
+            <span className="p-2 rounded-xl bg-[#0f172a]/15 text-[#0f172a] dark:text-[#f8fafc] border border-[#cbd5e1]/30 dark:border-[#334155]/30 shadow-[0_0_15px_rgba(56,189,248,0.2)]">
               <Share2 className="w-5 h-5" />
             </span>
-            <h2 className="text-2xl font-black font-heading text-[#f8fafc]">
+            <h2 className="text-2xl font-black font-heading text-[#0f172a] dark:text-[#f8fafc]">
               All-Platform Content Studio & AI Autopilot
             </h2>
           </div>
-          <p className="text-xs text-[#94a3b8] max-w-3xl leading-relaxed">
+          <p className="text-xs text-[#475569] dark:text-[#cbd5e1] max-w-3xl leading-relaxed">
             Multi-network content generation, verified hashtag optimization, <strong>interactive AI Shorts video generation</strong> with kinetic captions, and <strong>brand-guided visual graphics</strong> across Facebook, X, LinkedIn, Meta, YouTube, TikTok, and all major channels.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           {/* Autopilot Switch */}
-          <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#090d16] border border-[#1e2d4d]">
-            <span className={`w-2.5 h-2.5 rounded-full ${autopilot.enabled ? 'bg-[#22c55e] animate-pulse' : 'bg-[#64748b]'}`} />
-            <span className="text-xs font-bold text-[#f8fafc]">
+          <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b]">
+            <span className={`w-2.5 h-2.5 rounded-full ${autopilot.enabled ? 'bg-[#0f172a] animate-pulse' : 'bg-[#64748b]'}`} />
+            <span className="text-xs font-bold text-[#0f172a] dark:text-[#f8fafc]">
               Autopilot 24/7:
             </span>
             <button
@@ -1646,8 +1646,8 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
               onClick={() => handleToggleAutopilot(!autopilot.enabled)}
               className={`px-2.5 py-1 rounded-lg text-[11px] font-black uppercase transition-all ${
                 autopilot.enabled
-                  ? 'bg-[#22c55e] text-[#090d16]'
-                  : 'bg-[#1e2d4d] text-[#94a3b8] hover:text-[#f8fafc]'
+                  ? 'bg-[#0f172a] text-white'
+                  : 'bg-[#f1f5f9] dark:bg-[#1e293b] text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white'
               }`}
             >
               {autopilot.enabled ? 'ACTIVE' : 'PAUSED'}
@@ -1659,7 +1659,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
             type="button"
             onClick={handleRunAutopilotCycle}
             disabled={runningAutopilot}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#22c55e] to-[#16a34a] hover:from-[#16a34a] hover:to-[#15803d] text-[#090d16] font-black text-xs uppercase tracking-wider shadow-[0_0_15px_rgba(34,197,94,0.3)] transition-all disabled:opacity-50"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#22c55e] to-[#16a34a] hover:from-[#16a34a] hover:to-[#15803d] text-white font-black text-xs uppercase tracking-wider shadow-[0_0_15px_rgba(34,197,94,0.3)] transition-all disabled:opacity-50"
           >
             <Zap className={`w-3.5 h-3.5 ${runningAutopilot ? 'animate-spin' : ''}`} />
             <span>{runningAutopilot ? 'Running Autopilot...' : '⚡ Run Autopilot Cycle Now'}</span>
@@ -1668,9 +1668,9 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
           <button
             onClick={() => fetchStudioData(true)}
             disabled={refreshing}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1e2d4d] hover:bg-[#2a3f6d] text-xs font-semibold text-[#f8fafc] border border-[#38bdf8]/20 transition-all disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#f1f5f9] dark:bg-[#1e293b] hover:bg-[#e2e8f0] dark:hover:bg-[#334155] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] border border-[#cbd5e1]/20 dark:border-[#334155]/20 transition-all disabled:opacity-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#38bdf8]' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#0f172a] dark:text-[#f8fafc]' : ''}`} />
             <span>{refreshing ? 'Syncing...' : 'Sync Queue'}</span>
           </button>
         </div>
@@ -1678,51 +1678,51 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
 
       {/* KPI Stats Row */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-        <div className="p-4 bg-[#131d33] border border-[#1e2d4d] rounded-xl space-y-1">
-          <span className="text-[11px] font-semibold text-[#94a3b8] uppercase tracking-wider block">Total Posts</span>
-          <div className="text-2xl font-black text-[#f8fafc]">{stats.totalPosts}</div>
-          <span className="text-[10px] text-[#38bdf8]">Facebook, X & All</span>
+        <div className="p-4 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-xl space-y-1">
+          <span className="text-[11px] font-semibold text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider block">Total Posts</span>
+          <div className="text-2xl font-black text-[#0f172a] dark:text-[#f8fafc]">{stats.totalPosts}</div>
+          <span className="text-[10px] text-[#0f172a] dark:text-[#f8fafc]">Facebook, X & All</span>
         </div>
 
-        <div className="p-4 bg-[#131d33] border border-[#1e2d4d] rounded-xl space-y-1">
-          <span className="text-[11px] font-semibold text-[#94a3b8] uppercase tracking-wider block">Live Published</span>
-          <div className="text-2xl font-black text-[#22c55e]">{stats.publishedCount}</div>
-          <span className="text-[10px] text-[#94a3b8]">Verified Syndicated</span>
+        <div className="p-4 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-xl space-y-1">
+          <span className="text-[11px] font-semibold text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider block">Live Published</span>
+          <div className="text-2xl font-black text-[#0f172a] dark:text-[#f8fafc]">{stats.publishedCount}</div>
+          <span className="text-[10px] text-[#475569] dark:text-[#cbd5e1]">Verified Syndicated</span>
         </div>
 
-        <div className="p-4 bg-[#131d33] border border-[#1e2d4d] rounded-xl space-y-1">
-          <span className="text-[11px] font-semibold text-[#94a3b8] uppercase tracking-wider block">Scheduled / Queue</span>
-          <div className="text-2xl font-black text-[#38bdf8]">{stats.scheduledCount}</div>
-          <span className="text-[10px] text-[#94a3b8]">Cadence: {autopilot.frequency}</span>
+        <div className="p-4 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-xl space-y-1">
+          <span className="text-[11px] font-semibold text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider block">Scheduled / Queue</span>
+          <div className="text-2xl font-black text-[#0f172a] dark:text-[#f8fafc]">{stats.scheduledCount}</div>
+          <span className="text-[10px] text-[#475569] dark:text-[#cbd5e1]">Cadence: {autopilot.frequency}</span>
         </div>
 
-        <div className="p-4 bg-[#131d33] border border-[#1e2d4d] rounded-xl space-y-1">
-          <span className="text-[11px] font-semibold text-[#94a3b8] uppercase tracking-wider block">Total Reach / Imp</span>
-          <div className="text-2xl font-black text-[#f8fafc]">{stats.totalImpressions.toLocaleString()}</div>
-          <span className="text-[10px] text-[#22c55e]">Organic & Syndicated</span>
+        <div className="p-4 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-xl space-y-1">
+          <span className="text-[11px] font-semibold text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider block">Total Reach / Imp</span>
+          <div className="text-2xl font-black text-[#0f172a] dark:text-[#f8fafc]">{stats.totalImpressions.toLocaleString()}</div>
+          <span className="text-[10px] text-[#0f172a] dark:text-[#f8fafc]">Organic & Syndicated</span>
         </div>
 
-        <div className="p-4 bg-[#131d33] border border-[#1e2d4d] rounded-xl space-y-1">
-          <span className="text-[11px] font-semibold text-[#94a3b8] uppercase tracking-wider block">Inbound Clicks</span>
+        <div className="p-4 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-xl space-y-1">
+          <span className="text-[11px] font-semibold text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider block">Inbound Clicks</span>
           <div className="text-2xl font-black text-[#a855f7]">{stats.totalClicks.toLocaleString()}</div>
-          <span className="text-[10px] text-[#94a3b8]">Funnel Traffic</span>
+          <span className="text-[10px] text-[#475569] dark:text-[#cbd5e1]">Funnel Traffic</span>
         </div>
 
-        <div className="p-4 bg-[#131d33] border border-[#1e2d4d] rounded-xl space-y-1">
-          <span className="text-[11px] font-semibold text-[#94a3b8] uppercase tracking-wider block">Attributed Leads</span>
-          <div className="text-2xl font-black text-[#eab308]">{stats.totalLeads.toLocaleString()}</div>
-          <span className="text-[10px] text-[#22c55e]">Social Inquiries</span>
+        <div className="p-4 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-xl space-y-1">
+          <span className="text-[11px] font-semibold text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider block">Attributed Leads</span>
+          <div className="text-2xl font-black text-[#8c6d1f] dark:text-[#e2c06d]">{stats.totalLeads.toLocaleString()}</div>
+          <span className="text-[10px] text-[#0f172a] dark:text-[#f8fafc]">Social Inquiries</span>
         </div>
       </div>
 
       {/* Main Studio Navigation Tabs */}
-      <div className="flex border-b border-[#1e2d4d] gap-2 overflow-x-auto no-scrollbar">
+      <div className="flex border-b border-[#e2e8f0] dark:border-[#1e293b] gap-2 overflow-x-auto no-scrollbar">
         <button
           onClick={() => setActiveTab('create')}
           className={`flex items-center gap-2 px-5 py-3 border-b-2 font-heading font-bold text-xs uppercase tracking-wider whitespace-nowrap transition-all ${
             activeTab === 'create'
-              ? 'border-[#38bdf8] text-[#38bdf8] bg-[#131d33]/40'
-              : 'border-transparent text-[#94a3b8] hover:text-[#f8fafc]'
+              ? 'border-[#cbd5e1] dark:border-[#334155] text-[#0f172a] dark:text-[#f8fafc] bg-white/40 dark:bg-[#0f172a]/40'
+              : 'border-transparent text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white'
           }`}
         >
           <Sparkles className="w-4 h-4" />
@@ -1733,13 +1733,13 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
           onClick={() => setActiveTab('shorts')}
           className={`flex items-center gap-2 px-5 py-3 border-b-2 font-heading font-bold text-xs uppercase tracking-wider whitespace-nowrap transition-all ${
             activeTab === 'shorts'
-              ? 'border-[#00f2fe] text-[#00f2fe] bg-[#131d33]/40'
-              : 'border-transparent text-[#94a3b8] hover:text-[#f8fafc]'
+              ? 'border-[#cbd5e1] dark:border-[#334155] text-[#1e293b] dark:text-[#e2e8f0] bg-white/40 dark:bg-[#0f172a]/40'
+              : 'border-transparent text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white'
           }`}
         >
-          <Film className="w-4 h-4 text-[#00f2fe]" />
+          <Film className="w-4 h-4 text-[#1e293b] dark:text-[#e2e8f0]" />
           <span>AI Shorts & Reels Video Studio</span>
-          <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-[#00f2fe]/20 text-[#00f2fe] border border-[#00f2fe]/40">
+          <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-[#0f172a]/20 text-[#1e293b] dark:text-[#e2e8f0] border border-[#cbd5e1]/40 dark:border-[#334155]/40">
             9:16 Kinetic
           </span>
         </button>
@@ -1748,8 +1748,8 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
           onClick={() => setActiveTab('youtube')}
           className={`flex items-center gap-2 px-5 py-3 border-b-2 font-heading font-bold text-xs uppercase tracking-wider whitespace-nowrap transition-all ${
             activeTab === 'youtube'
-              ? 'border-[#ff0000] text-[#ff4444] bg-[#131d33]/40'
-              : 'border-transparent text-[#94a3b8] hover:text-[#f8fafc]'
+              ? 'border-[#ff0000] text-[#ff4444] bg-white/40 dark:bg-[#0f172a]/40'
+              : 'border-transparent text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white'
           }`}
         >
           <Tv className="w-4 h-4 text-[#ff0000]" />
@@ -1763,13 +1763,13 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
           onClick={() => setActiveTab('graphics')}
           className={`flex items-center gap-2 px-5 py-3 border-b-2 font-heading font-bold text-xs uppercase tracking-wider whitespace-nowrap transition-all ${
             activeTab === 'graphics'
-              ? 'border-[#38bdf8] text-[#38bdf8] bg-[#131d33]/40'
-              : 'border-transparent text-[#94a3b8] hover:text-[#f8fafc]'
+              ? 'border-[#cbd5e1] dark:border-[#334155] text-[#0f172a] dark:text-[#f8fafc] bg-white/40 dark:bg-[#0f172a]/40'
+              : 'border-transparent text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white'
           }`}
         >
           <ImageIcon className="w-4 h-4" />
           <span>Brand Graphic & Image Studio</span>
-          <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-[#d4af37]/20 text-[#e8c872] border border-[#d4af37]/40">
+          <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-[#9a7422]/20 text-[#8c6d1f] dark:text-[#e2c06d] border border-[#cbd5e1]/40 dark:border-[#334155]/40">
             Brand Guidelines
           </span>
         </button>
@@ -1778,8 +1778,8 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
           onClick={() => setActiveTab('hashtags')}
           className={`flex items-center gap-2 px-5 py-3 border-b-2 font-heading font-bold text-xs uppercase tracking-wider whitespace-nowrap transition-all ${
             activeTab === 'hashtags'
-              ? 'border-[#38bdf8] text-[#38bdf8] bg-[#131d33]/40'
-              : 'border-transparent text-[#94a3b8] hover:text-[#f8fafc]'
+              ? 'border-[#cbd5e1] dark:border-[#334155] text-[#0f172a] dark:text-[#f8fafc] bg-white/40 dark:bg-[#0f172a]/40'
+              : 'border-transparent text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white'
           }`}
         >
           <Hash className="w-4 h-4" />
@@ -1790,8 +1790,8 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
           onClick={() => setActiveTab('queue')}
           className={`flex items-center gap-2 px-5 py-3 border-b-2 font-heading font-bold text-xs uppercase tracking-wider whitespace-nowrap transition-all ${
             activeTab === 'queue'
-              ? 'border-[#38bdf8] text-[#38bdf8] bg-[#131d33]/40'
-              : 'border-transparent text-[#94a3b8] hover:text-[#f8fafc]'
+              ? 'border-[#cbd5e1] dark:border-[#334155] text-[#0f172a] dark:text-[#f8fafc] bg-white/40 dark:bg-[#0f172a]/40'
+              : 'border-transparent text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white'
           }`}
         >
           <Calendar className="w-4 h-4" />
@@ -1802,14 +1802,14 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
           onClick={() => setActiveTab('autopilot')}
           className={`flex items-center gap-2 px-5 py-3 border-b-2 font-heading font-bold text-xs uppercase tracking-wider whitespace-nowrap transition-all ${
             activeTab === 'autopilot'
-              ? 'border-[#22c55e] text-[#22c55e] bg-[#131d33]/40'
-              : 'border-transparent text-[#94a3b8] hover:text-[#f8fafc]'
+              ? 'border-[#cbd5e1] dark:border-[#334155] text-[#0f172a] dark:text-[#f8fafc] bg-white/40 dark:bg-[#0f172a]/40'
+              : 'border-transparent text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white'
           }`}
         >
-          <Cpu className="w-4 h-4 text-[#22c55e]" />
+          <Cpu className="w-4 h-4 text-[#0f172a] dark:text-[#f8fafc]" />
           <span>🤖 24/7 Autopilot Hub & Integration</span>
-          <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-[#22c55e]/20 text-[#22c55e] border border-[#22c55e]/40 flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e] animate-pulse" />
+          <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-[#0f172a]/20 text-[#0f172a] dark:text-[#f8fafc] border border-[#cbd5e1]/40 dark:border-[#334155]/40 flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#0f172a] animate-pulse" />
             {autopilot.enabled ? 'Live Active' : 'Paused'}
           </span>
         </button>
@@ -1819,22 +1819,22 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
       {activeTab === 'create' && (
         <div className="space-y-8">
           {/* Generator Inputs Form */}
-          <div className="p-6 bg-[#131d33] border border-[#1e2d4d] rounded-2xl shadow-xl space-y-5">
-            <div className="flex items-center justify-between border-b border-[#1e2d4d] pb-3">
+          <div className="p-6 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl shadow-xl space-y-5">
+            <div className="flex items-center justify-between border-b border-[#e2e8f0] dark:border-[#1e293b] pb-3">
               <div className="flex items-center gap-2">
-                <Bot className="w-4 h-4 text-[#38bdf8]" />
-                <h3 className="font-heading font-bold text-sm text-[#f8fafc]">
+                <Bot className="w-4 h-4 text-[#0f172a] dark:text-[#f8fafc]" />
+                <h3 className="font-heading font-bold text-sm text-[#0f172a] dark:text-[#f8fafc]">
                   Multi-Network Campaign Setup & Generator
                 </h3>
               </div>
-              <span className="text-[11px] text-[#38bdf8] font-mono">
+              <span className="text-[11px] text-[#0f172a] dark:text-[#f8fafc] font-mono">
                 Model: Gemini 3.8 Flash • Facebook, X, LinkedIn & All Channels
               </span>
             </div>
 
             {/* Topic Input */}
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-[#f8fafc] block">
+              <label className="text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] block">
                 Campaign Subject / Authority Topic:
               </label>
               <div className="flex gap-2">
@@ -1843,13 +1843,13 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                   value={topic}
                   onChange={e => setTopic(e.target.value)}
                   placeholder="e.g. 100% Foreign Ownership in Bahrain: Sijilat Commercial Registration (CR)..."
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-[#090d16] border border-[#1e2d4d] text-xs sm:text-sm text-[#f8fafc] placeholder-[#64748b] focus:border-[#38bdf8] focus:outline-none"
+                  className="flex-1 px-4 py-2.5 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-xs sm:text-sm text-[#0f172a] dark:text-[#f8fafc] placeholder-[#94a3b8] dark:placeholder-[#64748b] focus:border-[#cbd5e1] dark:focus:border-[#e2c06d] focus:outline-none"
                 />
               </div>
 
               {/* Suggested Topics Pills */}
               <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                <span className="text-[11px] text-[#94a3b8] mr-1">Recommended:</span>
+                <span className="text-[11px] text-[#475569] dark:text-[#cbd5e1] mr-1">Recommended:</span>
                 {SUGGESTED_TOPICS.map((sTopic, idx) => (
                   <button
                     key={idx}
@@ -1858,7 +1858,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                       setTopic(sTopic);
                       handleGenerateAutopilot(sTopic);
                     }}
-                    className="px-2.5 py-1 rounded-lg text-[11px] bg-[#090d16] hover:bg-[#1e2d4d] text-[#38bdf8] border border-[#1e2d4d] transition-colors"
+                    className="px-2.5 py-1 rounded-lg text-[11px] bg-white dark:bg-[#0f172a] hover:bg-[#f1f5f9] dark:hover:bg-[#1e293b] text-[#0f172a] dark:text-[#f8fafc] border border-[#e2e8f0] dark:border-[#1e293b] transition-colors"
                   >
                     {sTopic.slice(0, 38)}...
                   </button>
@@ -1870,13 +1870,13 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
               {/* Entity Picker */}
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-[#f8fafc] block">
+                <label className="text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] block">
                   Operating Brand Entity
                 </label>
                 <select
                   value={entity}
                   onChange={e => setEntity(e.target.value as any)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#090d16] border border-[#1e2d4d] text-xs text-[#f8fafc] focus:border-[#38bdf8] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-xs text-[#0f172a] dark:text-[#f8fafc] focus:border-[#cbd5e1] dark:focus:border-[#e2c06d] focus:outline-none"
                 >
                   <option value="Bab Al-Khaleej">Bab Al-Khaleej (Bahrain CR & Visas)</option>
                   <option value="Back for Brand LLC">Back for Brand LLC (GEO, AEO, AI)</option>
@@ -1886,13 +1886,13 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
 
               {/* Target Funnel */}
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-[#f8fafc] block">
+                <label className="text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] block">
                   Target Funnel Link
                 </label>
                 <select
                   value={funnelTarget}
                   onChange={e => setFunnelTarget(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#090d16] border border-[#1e2d4d] text-xs text-[#f8fafc] focus:border-[#38bdf8] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-xs text-[#0f172a] dark:text-[#f8fafc] focus:border-[#cbd5e1] dark:focus:border-[#e2c06d] focus:outline-none"
                 >
                   <option value="/formation">/formation — Bahrain CR Blueprint</option>
                   <option value="/funnels/business-registration">/funnels/business-registration — Sijilat CR VSL</option>
@@ -1905,14 +1905,14 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
 
               {/* Tone & Language */}
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-[#f8fafc] block">
+                <label className="text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] block">
                   Tone & Language
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <select
                     value={language}
                     onChange={e => setLanguage(e.target.value as any)}
-                    className="w-full px-2.5 py-2 rounded-xl bg-[#090d16] border border-[#1e2d4d] text-xs text-[#f8fafc] focus:border-[#38bdf8] focus:outline-none"
+                    className="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-xs text-[#0f172a] dark:text-[#f8fafc] focus:border-[#cbd5e1] dark:focus:border-[#e2c06d] focus:outline-none"
                   >
                     <option value="en">English (B2B)</option>
                     <option value="ar">العربية (Gulf)</option>
@@ -1922,7 +1922,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                   <select
                     value={tone}
                     onChange={e => setTone(e.target.value)}
-                    className="w-full px-2.5 py-2 rounded-xl bg-[#090d16] border border-[#1e2d4d] text-xs text-[#f8fafc] focus:border-[#38bdf8] focus:outline-none"
+                    className="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-xs text-[#0f172a] dark:text-[#f8fafc] focus:border-[#cbd5e1] dark:focus:border-[#e2c06d] focus:outline-none"
                   >
                     <option value="Executive Authority & High Conversion">Executive Authority</option>
                     <option value="Direct Response & Call to Action">Direct Response</option>
@@ -1938,7 +1938,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                 type="button"
                 onClick={() => handleGenerateAutopilot()}
                 disabled={generating}
-                className="w-full sm:w-auto px-7 py-3 rounded-xl bg-[#38bdf8] hover:bg-[#0ea5e9] text-[#090d16] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(56,189,248,0.3)] transition-all hover:scale-[1.02] disabled:opacity-50"
+                className="w-full sm:w-auto px-7 py-3 rounded-xl bg-[#0f172a] hover:bg-[#0f172a] text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_10px_25px_rgba(15,23,42,0.22)] transition-all hover:scale-[1.02] disabled:opacity-50"
               >
                 {generating ? (
                   <>
@@ -1960,7 +1960,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
             {/* Left Column: Platform Selector */}
             <div className="lg:col-span-4 space-y-3">
               <div className="flex items-center justify-between px-1">
-                <span className="text-[11px] font-semibold text-[#94a3b8] uppercase tracking-wider">
+                <span className="text-[11px] font-semibold text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider">
                   Active Channels ({selectedPlatforms.length}/14):
                 </span>
                 <button
@@ -1972,7 +1972,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                         : (Object.keys(ALL_PLATFORM_CONFIG) as SocialPlatform[])
                     )
                   }
-                  className="text-[10px] text-[#38bdf8] hover:underline font-semibold"
+                  className="text-[10px] text-[#0f172a] dark:text-[#f8fafc] hover:underline font-semibold"
                 >
                   {selectedPlatforms.length === Object.keys(ALL_PLATFORM_CONFIG).length ? 'Deselect Extra' : 'Select All'}
                 </button>
@@ -1992,32 +1992,32 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                       onClick={() => setSelectedPreviewPlatform(pKey)}
                       className={`p-3 rounded-xl border cursor-pointer transition-all flex items-center justify-between ${
                         isSelected
-                          ? 'bg-[#1e2d4d] border-[#38bdf8] shadow-md'
-                          : 'bg-[#131d33] border-[#1e2d4d] hover:border-[#38bdf8]/40'
+                          ? 'bg-[#f1f5f9] dark:bg-[#1e293b] border-[#cbd5e1] dark:border-[#334155] shadow-md'
+                          : 'bg-white dark:bg-[#0f172a] border-[#e2e8f0] dark:border-[#1e293b] hover:border-[#cbd5e1] dark:hover:border-[#e2c06d]'
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
                         <span className="text-lg">{cfg.icon}</span>
                         <div>
                           <div className="flex items-center gap-1.5">
-                            <span className="text-xs font-bold text-[#f8fafc]">{cfg.name}</span>
+                            <span className="text-xs font-bold text-[#0f172a] dark:text-[#f8fafc]">{cfg.name}</span>
                             {hasContent && (
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e]" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#0f172a]" />
                             )}
                           </div>
-                          <span className="text-[10px] text-[#94a3b8]">
+                          <span className="text-[10px] text-[#475569] dark:text-[#cbd5e1]">
                             {cfg.category} • Max {cfg.limit}c
                           </span>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-2" onClick={e => e.stopPropagation()}>
-                        <label className="flex items-center gap-1 text-[10px] text-[#94a3b8] cursor-pointer">
+                        <label className="flex items-center gap-1 text-[10px] text-[#475569] dark:text-[#cbd5e1] cursor-pointer">
                           <input
                             type="checkbox"
                             checked={isTargeted}
                             onChange={() => togglePlatform(pKey)}
-                            className="rounded border-[#1e2d4d] text-[#38bdf8] focus:ring-0"
+                            className="rounded border-[#e2e8f0] dark:border-[#1e293b] text-[#0f172a] dark:text-[#f8fafc] focus:ring-0"
                           />
                           <span>Post</span>
                         </label>
@@ -2028,11 +2028,11 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
               </div>
 
               {/* Dispatch Action Box */}
-              <div className="p-4 bg-[#131d33] border border-[#1e2d4d] rounded-2xl space-y-3">
-                <span className="text-xs font-bold text-[#f8fafc] block">
+              <div className="p-4 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl space-y-3">
+                <span className="text-xs font-bold text-[#0f172a] dark:text-[#f8fafc] block">
                   Autopilot Dispatch Actions
                 </span>
-                <p className="text-[11px] text-[#94a3b8] leading-relaxed">
+                <p className="text-[11px] text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
                   Post immediately or schedule across the {selectedPlatforms.length} selected networks.
                 </p>
 
@@ -2041,7 +2041,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                     type="button"
                     onClick={() => handleSaveToQueue('PUBLISHED')}
                     disabled={savingPost}
-                    className="w-full py-2.5 rounded-xl bg-[#22c55e] hover:bg-[#16a34a] text-[#090d16] font-bold text-xs flex items-center justify-center gap-2 shadow-md transition-all"
+                    className="w-full py-2.5 rounded-xl bg-[#0f172a] hover:bg-[#0f172a] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md transition-all"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>Publish to All Platforms Now</span>
@@ -2051,7 +2051,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                     type="button"
                     onClick={() => handleSaveToQueue('SCHEDULED')}
                     disabled={savingPost}
-                    className="w-full py-2.5 rounded-xl bg-[#1e2d4d] hover:bg-[#2a3f6d] text-[#38bdf8] font-bold text-xs border border-[#38bdf8]/30 flex items-center justify-center gap-2 transition-all"
+                    className="w-full py-2.5 rounded-xl bg-[#f1f5f9] dark:bg-[#1e293b] hover:bg-[#e2e8f0] dark:hover:bg-[#334155] text-[#0f172a] dark:text-[#f8fafc] font-bold text-xs border border-[#cbd5e1]/30 dark:border-[#334155]/30 flex items-center justify-center gap-2 transition-all"
                   >
                     <Clock className="w-3.5 h-3.5" />
                     <span>Schedule into Autopilot Queue</span>
@@ -2061,7 +2061,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                     type="button"
                     onClick={() => handleSaveToQueue('DRAFT')}
                     disabled={savingPost}
-                    className="w-full py-2 rounded-xl bg-[#090d16] text-[#94a3b8] hover:text-[#f8fafc] font-semibold text-xs border border-[#1e2d4d] flex items-center justify-center gap-1.5 transition-all"
+                    className="w-full py-2 rounded-xl bg-white dark:bg-[#0f172a] text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white font-semibold text-xs border border-[#e2e8f0] dark:border-[#1e293b] flex items-center justify-center gap-1.5 transition-all"
                   >
                     <FileText className="w-3.5 h-3.5" />
                     <span>Save Draft</span>
@@ -2072,15 +2072,15 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
 
             {/* Right Column: Live Platform Preview & Editor */}
             <div className="lg:col-span-8 space-y-4">
-              <div className="p-6 bg-[#131d33] border border-[#1e2d4d] rounded-2xl shadow-xl space-y-4">
-                <div className="flex items-center justify-between border-b border-[#1e2d4d] pb-3">
+              <div className="p-6 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl shadow-xl space-y-4">
+                <div className="flex items-center justify-between border-b border-[#e2e8f0] dark:border-[#1e293b] pb-3">
                   <div className="flex items-center gap-2.5">
                     <span className="text-2xl">{ALL_PLATFORM_CONFIG[selectedPreviewPlatform].icon}</span>
                     <div>
-                      <h4 className="font-heading font-bold text-sm text-[#f8fafc]">
+                      <h4 className="font-heading font-bold text-sm text-[#0f172a] dark:text-[#f8fafc]">
                         {ALL_PLATFORM_CONFIG[selectedPreviewPlatform].name} Native Format
                       </h4>
-                      <span className="text-[10px] text-[#94a3b8]">
+                      <span className="text-[10px] text-[#475569] dark:text-[#cbd5e1]">
                         Length: {generatedDrafts[selectedPreviewPlatform]?.length || 0} / {ALL_PLATFORM_CONFIG[selectedPreviewPlatform].limit} characters
                       </span>
                     </div>
@@ -2090,9 +2090,9 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                     <button
                       type="button"
                       onClick={() => handleCopy(generatedDrafts[selectedPreviewPlatform], selectedPreviewPlatform)}
-                      className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#090d16] hover:bg-[#1e2d4d] text-xs font-semibold text-[#f8fafc] border border-[#1e2d4d] transition-all"
+                      className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white dark:bg-[#0f172a] hover:bg-[#f1f5f9] dark:hover:bg-[#1e293b] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] border border-[#e2e8f0] dark:border-[#1e293b] transition-all"
                     >
-                      <Copy className="w-3.5 h-3.5 text-[#38bdf8]" />
+                      <Copy className="w-3.5 h-3.5 text-[#0f172a] dark:text-[#f8fafc]" />
                       <span>{copiedKey === selectedPreviewPlatform ? 'Copied!' : 'Copy Formatted'}</span>
                     </button>
                   </div>
@@ -2105,21 +2105,21 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                     value={generatedDrafts[selectedPreviewPlatform]}
                     onChange={e => setGeneratedDrafts(prev => ({ ...prev, [selectedPreviewPlatform]: e.target.value }))}
                     placeholder={`Click 'Generate for Facebook, X & All Platforms' above, or type custom copy for ${ALL_PLATFORM_CONFIG[selectedPreviewPlatform].name}...`}
-                    className="w-full p-4 rounded-xl bg-[#090d16] border border-[#1e2d4d] text-xs sm:text-sm text-[#f8fafc] placeholder-[#64748b] leading-relaxed font-sans focus:border-[#38bdf8] focus:outline-none"
+                    className="w-full p-4 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-xs sm:text-sm text-[#0f172a] dark:text-[#f8fafc] placeholder-[#94a3b8] dark:placeholder-[#64748b] leading-relaxed font-sans focus:border-[#cbd5e1] dark:focus:border-[#e2c06d] focus:outline-none"
                   />
                 </div>
 
                 {/* Quick Hashtags Strip */}
-                <div className="p-3 bg-[#090d16] rounded-xl border border-[#1e2d4d] space-y-2">
+                <div className="p-3 bg-white dark:bg-[#0f172a] rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold text-[#94a3b8] flex items-center gap-1">
-                      <Hash className="w-3 h-3 text-[#38bdf8]" />
+                    <span className="text-[11px] font-semibold text-[#475569] dark:text-[#cbd5e1] flex items-center gap-1">
+                      <Hash className="w-3 h-3 text-[#0f172a] dark:text-[#f8fafc]" />
                       <span>Quick-Insert Hashtags:</span>
                     </span>
                     <button
                       type="button"
                       onClick={insertTagsIntoCurrentDraft}
-                      className="text-[11px] font-bold text-[#38bdf8] hover:underline"
+                      className="text-[11px] font-bold text-[#0f172a] dark:text-[#f8fafc] hover:underline"
                     >
                       + Insert All Selected Tags ({selectedHashtags.length})
                     </button>
@@ -2135,7 +2135,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                             [selectedPreviewPlatform]: (prev[selectedPreviewPlatform] || '') + ' ' + tag
                           }));
                         }}
-                        className="px-2 py-0.5 rounded text-[10px] bg-[#131d33] hover:bg-[#1e2d4d] text-[#38bdf8] border border-[#1e2d4d] cursor-pointer transition-colors"
+                        className="px-2 py-0.5 rounded text-[10px] bg-white dark:bg-[#0f172a] hover:bg-[#f1f5f9] dark:hover:bg-[#1e293b] text-[#0f172a] dark:text-[#f8fafc] border border-[#e2e8f0] dark:border-[#1e293b] cursor-pointer transition-colors"
                         title="Click to insert into post"
                       >
                         {tag}
@@ -2145,10 +2145,10 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                 </div>
 
                 {/* Free Media Quick Actions */}
-                <div className="p-3 bg-gradient-to-r from-[#1e2d4d]/60 via-[#131d33] to-[#1e2d4d]/60 rounded-xl border border-[#38bdf8]/30 flex flex-wrap items-center justify-between gap-2">
+                <div className="p-3 bg-gradient-to-r from-[#1e2d4d]/60 via-[#131d33] to-[#1e2d4d]/60 rounded-xl border border-[#cbd5e1]/30 dark:border-[#334155]/30 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-[#38bdf8]" />
-                    <span className="text-xs font-bold text-[#f8fafc]">
+                    <Sparkles className="w-4 h-4 text-[#0f172a] dark:text-[#f8fafc]" />
+                    <span className="text-xs font-bold text-[#0f172a] dark:text-[#f8fafc]">
                       Free AI Media for {ALL_PLATFORM_CONFIG[selectedPreviewPlatform].name}:
                     </span>
                   </div>
@@ -2159,7 +2159,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                         setActiveTab('graphics');
                         handleGenerateFreeImage();
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-[#38bdf8] text-[#090d16] text-xs font-bold flex items-center gap-1.5 hover:bg-[#0ea5e9] transition-all"
+                      className="px-3 py-1.5 rounded-lg bg-[#0f172a] text-white text-xs font-bold flex items-center gap-1.5 hover:bg-[#0f172a] transition-all"
                     >
                       <ImageIcon className="w-3.5 h-3.5" />
                       <span>Generate Free AI Image</span>
@@ -2167,7 +2167,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                     <button
                       type="button"
                       onClick={() => setActiveTab('shorts')}
-                      className="px-3 py-1.5 rounded-lg bg-[#00f2fe]/20 text-[#00f2fe] border border-[#00f2fe]/40 text-xs font-bold flex items-center gap-1.5 hover:bg-[#00f2fe]/30 transition-all"
+                      className="px-3 py-1.5 rounded-lg bg-[#0f172a]/20 text-[#1e293b] dark:text-[#e2e8f0] border border-[#cbd5e1]/40 dark:border-[#334155]/40 text-xs font-bold flex items-center gap-1.5 hover:bg-[#0f172a]/30 transition-all"
                     >
                       <Film className="w-3.5 h-3.5" />
                       <span>Select Free HD Video Clip</span>
@@ -2176,7 +2176,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                 </div>
 
                 {/* Platform Specific Guidance Note */}
-                <div className="p-3 bg-[#090d16] rounded-xl border border-[#1e2d4d] text-[11px] text-[#94a3b8] flex flex-wrap items-center justify-between gap-2">
+                <div className="p-3 bg-white dark:bg-[#0f172a] rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] text-[11px] text-[#475569] dark:text-[#cbd5e1] flex flex-wrap items-center justify-between gap-2">
                   <span>
                     <strong>Guideline:</strong> {ALL_PLATFORM_CONFIG[selectedPreviewPlatform].guidance}
                   </span>
@@ -2184,7 +2184,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                     <button
                       type="button"
                       onClick={() => setActiveTab('shorts')}
-                      className="text-[11px] text-[#00f2fe] hover:underline font-semibold flex items-center gap-1 whitespace-nowrap"
+                      className="text-[11px] text-[#1e293b] dark:text-[#e2e8f0] hover:underline font-semibold flex items-center gap-1 whitespace-nowrap"
                     >
                       <Film className="w-3 h-3" />
                       <span>Open in Shorts Studio &rarr;</span>
@@ -2192,7 +2192,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                     <button
                       type="button"
                       onClick={() => setActiveTab('graphics')}
-                      className="text-[11px] text-[#e8c872] hover:underline font-semibold flex items-center gap-1 whitespace-nowrap"
+                      className="text-[11px] text-[#8c6d1f] dark:text-[#e2c06d] hover:underline font-semibold flex items-center gap-1 whitespace-nowrap"
                     >
                       <ImageIcon className="w-3 h-3" />
                       <span>Open in Graphic Studio &rarr;</span>
@@ -2208,16 +2208,16 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
       {/* TAB 2: AI Shorts & Reels Video Studio (9:16 Interactive Simulator) */}
       {activeTab === 'shorts' && (
         <div className="space-y-8">
-          <div className="p-6 bg-[#131d33] border border-[#1e2d4d] rounded-2xl shadow-xl space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1e2d4d] pb-4">
+          <div className="p-6 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl shadow-xl space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e2e8f0] dark:border-[#1e293b] pb-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <Film className="w-5 h-5 text-[#00f2fe]" />
-                  <h3 className="font-heading font-bold text-base text-[#f8fafc]">
+                  <Film className="w-5 h-5 text-[#1e293b] dark:text-[#e2e8f0]" />
+                  <h3 className="font-heading font-bold text-base text-[#0f172a] dark:text-[#f8fafc]">
                     AI Shorts & Reels Video Studio (9:16 Kinetic Simulator)
                   </h3>
                 </div>
-                <p className="text-xs text-[#94a3b8]">
+                <p className="text-xs text-[#475569] dark:text-[#cbd5e1]">
                   Generate viral 30–45s vertical video storyboards with kinetic subtitles, audio voiceover preview, and teleprompter recording.
                 </p>
               </div>
@@ -2228,20 +2228,20 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                   type="button"
                   onClick={handleExportRealVideo}
                   disabled={renderingVideo}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#eab308] via-[#f59e0b] to-[#d4af37] hover:from-[#facc15] hover:to-[#eab308] text-[#090d16] text-xs font-black flex items-center gap-2 shadow-[0_0_20px_rgba(234,179,8,0.4)] transition-all disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#eab308] via-[#f59e0b] to-[#d4af37] hover:from-[#facc15] hover:to-[#eab308] text-white text-xs font-black flex items-center gap-2 shadow-[0_0_20px_rgba(234,179,8,0.4)] transition-all disabled:opacity-50"
                 >
                   <Film className={`w-4 h-4 ${renderingVideo ? 'animate-spin' : ''}`} />
                   <span>{renderingVideo ? `Rendering Video (${renderProgress}%)` : '🎬 Render & Download Real HD Video (MP4/WebM)'}</span>
                 </button>
 
-                <div className="flex items-center gap-1 bg-[#090d16] p-1 rounded-xl border border-[#1e2d4d]">
+                <div className="flex items-center gap-1 bg-white dark:bg-[#0f172a] p-1 rounded-xl border border-[#e2e8f0] dark:border-[#1e293b]">
                   <button
                     type="button"
                     onClick={() => setVideoRenderRatio('9:16')}
                     className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all ${
                       videoRenderRatio === '9:16'
-                        ? 'bg-[#00f2fe]/20 text-[#00f2fe] border border-[#00f2fe]'
-                        : 'text-[#64748b] hover:text-[#94a3b8]'
+                        ? 'bg-[#0f172a]/20 text-[#1e293b] dark:text-[#e2e8f0] border border-[#cbd5e1] dark:border-[#334155]'
+                        : 'text-[#64748b] dark:text-[#94a3b8] hover:text-[#475569]'
                     }`}
                   >
                     9:16 Shorts
@@ -2252,7 +2252,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                     className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all ${
                       videoRenderRatio === '16:9'
                         ? 'bg-[#ff0000]/20 text-[#ff4444] border border-[#ff0000]'
-                        : 'text-[#64748b] hover:text-[#94a3b8]'
+                        : 'text-[#64748b] dark:text-[#94a3b8] hover:text-[#475569]'
                     }`}
                   >
                     16:9 YouTube
@@ -2262,7 +2262,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                 <button
                   type="button"
                   onClick={downloadSRT}
-                  className="px-3.5 py-2 rounded-xl bg-[#00f2fe] hover:bg-[#00c8d6] text-[#090d16] text-xs font-bold flex items-center gap-1.5 shadow-md transition-all"
+                  className="px-3.5 py-2 rounded-xl bg-[#0f172a] hover:bg-[#00c8d6] text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition-all"
                 >
                   <FileCode className="w-3.5 h-3.5" />
                   <span>Download .SRT</span>
@@ -2271,18 +2271,18 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                 <button
                   type="button"
                   onClick={() => setShowTeleprompter(true)}
-                  className="px-3.5 py-2 rounded-xl bg-[#1e2d4d] hover:bg-[#2a3f6d] text-xs font-semibold text-[#f8fafc] border border-[#00f2fe]/40 flex items-center gap-1.5 transition-all"
+                  className="px-3.5 py-2 rounded-xl bg-[#f1f5f9] dark:bg-[#1e293b] hover:bg-[#e2e8f0] dark:hover:bg-[#334155] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] border border-[#cbd5e1]/40 dark:border-[#334155]/40 flex items-center gap-1.5 transition-all"
                 >
-                  <Tv className="w-3.5 h-3.5 text-[#00f2fe]" />
+                  <Tv className="w-3.5 h-3.5 text-[#1e293b] dark:text-[#e2e8f0]" />
                   <span>Teleprompter</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleCopy(JSON.stringify(storyboard, null, 2), 'storyboard')}
-                  className="px-3.5 py-2 rounded-xl bg-[#090d16] hover:bg-[#1e2d4d] text-xs font-semibold text-[#f8fafc] border border-[#1e2d4d] flex items-center gap-1.5 transition-all"
+                  className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#0f172a] hover:bg-[#f1f5f9] dark:hover:bg-[#1e293b] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] border border-[#e2e8f0] dark:border-[#1e293b] flex items-center gap-1.5 transition-all"
                 >
-                  <Copy className="w-3.5 h-3.5 text-[#38bdf8]" />
+                  <Copy className="w-3.5 h-3.5 text-[#0f172a] dark:text-[#f8fafc]" />
                   <span>{copiedKey === 'storyboard' ? 'Copied Storyboard!' : 'Copy for CapCut'}</span>
                 </button>
               </div>
@@ -2290,28 +2290,28 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
 
             {/* Video Render Live Progress Banner */}
             {renderingVideo && (
-              <div className="p-4 bg-[#090d16] border border-[#eab308]/60 rounded-2xl shadow-2xl space-y-2.5">
+              <div className="p-4 bg-white dark:bg-[#0f172a] border border-[#cbd5e1]/60 dark:border-[#334155]/60 rounded-2xl shadow-2xl space-y-2.5">
                 <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-[#eab308] flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 animate-spin text-[#eab308]" />
+                  <span className="text-[#8c6d1f] dark:text-[#e2c06d] flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 animate-spin text-[#8c6d1f] dark:text-[#e2c06d]" />
                     <span>Real-Time Video Render Engine Active (Canvas 30fps + Synth Audio Stream)</span>
                   </span>
-                  <span className="text-[#f8fafc] font-mono text-sm">{renderProgress}%</span>
+                  <span className="text-[#0f172a] dark:text-[#f8fafc] font-mono text-sm">{renderProgress}%</span>
                 </div>
-                <div className="w-full bg-[#1e2d4d] h-3.5 rounded-full overflow-hidden p-0.5 border border-[#1e2d4d]">
+                <div className="w-full bg-[#f1f5f9] dark:bg-[#1e293b] h-3.5 rounded-full overflow-hidden p-0.5 border border-[#e2e8f0] dark:border-[#1e293b]">
                   <div
                     className="bg-gradient-to-r from-[#eab308] via-[#f59e0b] to-[#22c55e] h-full rounded-full transition-all duration-200"
                     style={{ width: `${renderProgress}%` }}
                   />
                 </div>
-                <p className="text-[11px] text-[#38bdf8] font-mono truncate">{renderStatus}</p>
+                <p className="text-[11px] text-[#0f172a] dark:text-[#f8fafc] font-mono truncate">{renderStatus}</p>
               </div>
             )}
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* Left Column: 9:16 Interactive Smartphone Simulator */}
               <div className="lg:col-span-5 flex flex-col items-center justify-center space-y-4">
-                <div className="relative w-[280px] sm:w-[310px] h-[580px] bg-[#050811] rounded-[44px] border-[5px] border-[#1e2d4d] shadow-[0_0_40px_rgba(0,242,254,0.15)] overflow-hidden flex flex-col justify-between p-4 select-none">
+                <div className="relative w-[280px] sm:w-[310px] h-[580px] bg-white dark:bg-[#0f172a] rounded-[44px] border-[5px] border-[#e2e8f0] dark:border-[#1e293b] shadow-[0_0_40px_rgba(0,242,254,0.15)] overflow-hidden flex flex-col justify-between p-4 select-none">
                   {/* Dynamic Island / Notch */}
                   <div className="absolute top-2 left-1/2 -translate-x-1/2 w-28 h-4 bg-black rounded-full z-30" />
 
@@ -2381,9 +2381,9 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
 
                   {/* Top Progress Bar */}
                   <div className="relative z-20 pt-4 px-2">
-                    <div className="w-full h-1 bg-white/20 rounded-full overflow-hidden">
+                    <div className="w-full h-1 bg-white/20 dark:bg-[#0f172a]/20 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-[#00f2fe] transition-all duration-300"
+                        className="h-full bg-[#0f172a] transition-all duration-300"
                         style={{
                           width: `${(videoPlaybackSec / storyboard.totalDurationSec) * 100}%`
                         }}
@@ -2399,7 +2399,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                   <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center p-3">
                     {/* Scene Badge */}
                     <div className="mb-4">
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-black/60 text-[#00f2fe] border border-[#00f2fe]/40 backdrop-blur-md">
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-black/60 text-[#1e293b] dark:text-[#e2e8f0] border border-[#cbd5e1]/40 dark:border-[#334155]/40 backdrop-blur-md">
                         {currentScene.title}
                       </span>
                     </div>
@@ -2411,13 +2411,13 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                       </div>
 
                       {/* Animated Highlight Banner */}
-                      <div className="inline-block px-3 py-1.5 rounded-lg bg-[#eab308] text-[#090d16] font-black text-sm uppercase tracking-wide shadow-lg transform -rotate-1 animate-pulse">
+                      <div className="inline-block px-3 py-1.5 rounded-lg bg-[#0f172a] text-white font-black text-sm uppercase tracking-wide shadow-lg transform -rotate-1 animate-pulse">
                         🔥 {currentScene.captionHighlight}
                       </div>
                     </div>
 
                     {/* Visual Cue Pill */}
-                    <div className="mt-6 px-3 py-1.5 rounded-xl bg-black/60 border border-white/10 backdrop-blur-md text-[11px] text-[#94a3b8] max-w-[240px]">
+                    <div className="mt-6 px-3 py-1.5 rounded-xl bg-black/60 border border-white/10 backdrop-blur-md text-[11px] text-[#475569] dark:text-[#cbd5e1] max-w-[240px]">
                       🎥 <em>{currentScene.visualCue}</em>
                     </div>
                   </div>
@@ -2426,16 +2426,16 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                   <div className="relative z-20 flex items-end justify-between pt-2 border-t border-white/10">
                     <div className="space-y-1 text-left max-w-[190px]">
                       <div className="flex items-center gap-1.5">
-                        <span className="w-5 h-5 rounded-full bg-[#38bdf8] text-[#090d16] text-[10px] font-bold flex items-center justify-center">
+                        <span className="w-5 h-5 rounded-full bg-[#0f172a] text-white text-[10px] font-bold flex items-center justify-center">
                           GW
                         </span>
                         <span className="text-xs font-bold text-white">@ghaziwazir</span>
-                        <CheckCircle2 className="w-3 h-3 text-[#38bdf8]" />
+                        <CheckCircle2 className="w-3 h-3 text-[#0f172a] dark:text-[#f8fafc]" />
                       </div>
                       <p className="text-[10px] text-white/80 line-clamp-2">
                         {topic || 'Bahrain Corporate Formation & AI Growth Blueprint'} #BahrainBusiness #Shorts
                       </p>
-                      <div className="text-[9px] text-[#00f2fe] flex items-center gap-1">
+                      <div className="text-[9px] text-[#1e293b] dark:text-[#e2e8f0] flex items-center gap-1">
                         <span>🎵</span>
                         <span className="truncate">{storyboard.soundtrackMood}</span>
                       </div>
@@ -2460,11 +2460,11 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                 </div>
 
                 {/* Player Controls Bar */}
-                <div className="flex items-center gap-3 bg-[#090d16] p-2.5 rounded-2xl border border-[#1e2d4d]">
+                <div className="flex items-center gap-3 bg-white dark:bg-[#0f172a] p-2.5 rounded-2xl border border-[#e2e8f0] dark:border-[#1e293b]">
                   <button
                     type="button"
                     onClick={() => setIsPlayingVideo(!isPlayingVideo)}
-                    className="p-2.5 rounded-xl bg-[#00f2fe] text-[#090d16] font-bold hover:bg-[#00c8d6] transition-all"
+                    className="p-2.5 rounded-xl bg-[#0f172a] text-white font-bold hover:bg-[#00c8d6] transition-all"
                     title={isPlayingVideo ? 'Pause Video' : 'Play Video'}
                   >
                     {isPlayingVideo ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
@@ -2477,7 +2477,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                       setVideoPlaybackSec(0);
                       setActiveSceneIndex(0);
                     }}
-                    className="p-2.5 rounded-xl bg-[#1e2d4d] text-[#f8fafc] hover:bg-[#2a3f6d] transition-all"
+                    className="p-2.5 rounded-xl bg-[#f1f5f9] dark:bg-[#1e293b] text-[#0f172a] dark:text-[#f8fafc] hover:bg-[#e2e8f0] dark:hover:bg-[#334155] transition-all"
                     title="Restart Video"
                   >
                     <RotateCcw className="w-4 h-4" />
@@ -2491,8 +2491,8 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                     }}
                     className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
                       isPlayingAudio
-                        ? 'bg-[#22c55e] text-[#090d16]'
-                        : 'bg-[#1e2d4d] text-[#38bdf8] hover:bg-[#2a3f6d]'
+                        ? 'bg-[#0f172a] text-white'
+                        : 'bg-[#f1f5f9] dark:bg-[#1e293b] text-[#0f172a] dark:text-[#f8fafc] hover:bg-[#e2e8f0] dark:hover:bg-[#334155]'
                     }`}
                   >
                     {isPlayingAudio ? (
@@ -2510,18 +2510,18 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                 </div>
 
                 {/* Free Video Clips API Selector */}
-                <div className="w-full max-w-[310px] p-3.5 bg-[#0d1527] border border-[#1e2d4d] rounded-2xl space-y-3">
+                <div className="w-full max-w-[310px] p-3.5 bg-[#0d1527] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-[#00f2fe] uppercase tracking-wider flex items-center gap-1.5">
+                    <span className="text-[11px] font-bold text-[#1e293b] dark:text-[#e2e8f0] uppercase tracking-wider flex items-center gap-1.5">
                       <Film className="w-3.5 h-3.5" />
                       Free HD Video Clips API
                     </span>
-                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#00f2fe]/20 text-[#00f2fe] font-mono">
+                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#0f172a]/20 text-[#1e293b] dark:text-[#e2e8f0] font-mono">
                       No Watermark
                     </span>
                   </div>
 
-                  <p className="text-[10px] text-[#94a3b8] leading-tight">
+                  <p className="text-[10px] text-[#475569] dark:text-[#cbd5e1] leading-tight">
                     Select a free high-resolution background video loop for your 9:16 Shorts & Reels:
                   </p>
 
@@ -2533,22 +2533,22 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                         onClick={() => handleSelectFreeVideo(clip)}
                         className={`p-2 rounded-xl text-left border transition-all ${
                           videoPresetId === clip.id
-                            ? 'bg-[#1e2d4d] border-[#00f2fe] text-[#00f2fe] shadow-[0_0_12px_rgba(0,242,254,0.2)]'
-                            : 'bg-[#090d16] border-[#1e2d4d] text-[#94a3b8] hover:text-[#f8fafc]'
+                            ? 'bg-[#f1f5f9] dark:bg-[#1e293b] border-[#cbd5e1] dark:border-[#334155] text-[#1e293b] dark:text-[#e2e8f0] shadow-[0_0_12px_rgba(0,242,254,0.2)]'
+                            : 'bg-white dark:bg-[#0f172a] border-[#e2e8f0] dark:border-[#1e293b] text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white'
                         }`}
                       >
                         <span className="text-[10px] font-bold block truncate">{clip.shortName}</span>
-                        <span className="text-[8px] text-[#64748b] block">{clip.tag}</span>
+                        <span className="text-[8px] text-[#64748b] dark:text-[#94a3b8] block">{clip.tag}</span>
                       </button>
                     ))}
                   </div>
 
-                  <div className="pt-2 border-t border-[#1e2d4d]">
+                  <div className="pt-2 border-t border-[#e2e8f0] dark:border-[#1e293b]">
                     <button
                       type="button"
                       onClick={() => handleGenerateFreeImage(`Visual for ${currentScene.title}: ${currentScene.visualCue}`)}
                       disabled={generatingAiImage}
-                      className="w-full py-2 px-2.5 rounded-xl bg-gradient-to-r from-[#00f2fe]/20 to-[#38bdf8]/20 hover:from-[#00f2fe]/30 hover:to-[#38bdf8]/30 border border-[#00f2fe]/40 text-[#00f2fe] text-[10px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all disabled:opacity-50"
+                      className="w-full py-2 px-2.5 rounded-xl bg-gradient-to-r from-[#f1f5f9] dark:from-[#1e293b] to-[#f1f5f9] dark:to-[#1e293b] hover:from-[#e2e8f0] hover:to-[#cbd5e1] border border-[#cbd5e1]/40 dark:border-[#334155]/40 text-[#1e293b] dark:text-[#e2e8f0] text-[10px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all disabled:opacity-50"
                     >
                       <Sparkles className={`w-3.5 h-3.5 ${generatingAiImage ? 'animate-spin' : ''}`} />
                       <span>{generatingAiImage ? 'Generating AI Visual...' : '✨ Generate AI Scene Visual'}</span>
@@ -2560,11 +2560,11 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
               {/* Right Column: Scene-by-Scene Storyboard & Director's Breakdown */}
               <div className="lg:col-span-7 space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#f8fafc] flex items-center gap-1.5">
-                    <SlidersHorizontal className="w-4 h-4 text-[#00f2fe]" />
+                  <span className="text-xs font-bold text-[#0f172a] dark:text-[#f8fafc] flex items-center gap-1.5">
+                    <SlidersHorizontal className="w-4 h-4 text-[#1e293b] dark:text-[#e2e8f0]" />
                     <span>Scene Breakdown & Director's Script ({storyboard.scenes.length} Scenes)</span>
                   </span>
-                  <span className="text-[11px] text-[#94a3b8] font-mono">
+                  <span className="text-[11px] text-[#475569] dark:text-[#cbd5e1] font-mono">
                     Total Duration: {storyboard.totalDurationSec}s • 155 WPM
                   </span>
                 </div>
@@ -2583,8 +2583,8 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                       }}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all border ${
                         activeSceneIndex === idx
-                          ? 'bg-[#00f2fe]/20 text-[#00f2fe] border-[#00f2fe]'
-                          : 'bg-[#090d16] text-[#94a3b8] border-[#1e2d4d] hover:text-[#f8fafc]'
+                          ? 'bg-[#0f172a]/20 text-[#1e293b] dark:text-[#e2e8f0] border-[#cbd5e1] dark:border-[#334155]'
+                          : 'bg-white dark:bg-[#0f172a] text-[#475569] dark:text-[#cbd5e1] border-[#e2e8f0] dark:border-[#1e293b] hover:text-[#0f172a] dark:hover:text-white'
                       }`}
                     >
                       {s.title} ({s.durationSec}s)
@@ -2593,20 +2593,20 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                 </div>
 
                 {/* Active Scene Editor Box */}
-                <div className="p-5 bg-[#090d16] border border-[#1e2d4d] rounded-2xl space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#1e2d4d] pb-2.5">
+                <div className="p-5 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#e2e8f0] dark:border-[#1e293b] pb-2.5">
                     <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-[#00f2fe]/20 text-[#00f2fe] text-xs font-bold flex items-center justify-center">
+                      <span className="w-6 h-6 rounded-lg bg-[#0f172a]/20 text-[#1e293b] dark:text-[#e2e8f0] text-xs font-bold flex items-center justify-center">
                         {activeSceneIndex + 1}
                       </span>
-                      <h4 className="text-sm font-bold text-[#f8fafc]">{currentScene.title}</h4>
-                      <span className="text-[10px] text-[#94a3b8] font-mono">[{currentScene.timing}]</span>
+                      <h4 className="text-sm font-bold text-[#0f172a] dark:text-[#f8fafc]">{currentScene.title}</h4>
+                      <span className="text-[10px] text-[#475569] dark:text-[#cbd5e1] font-mono">[{currentScene.timing}]</span>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => playAudioVoiceover(currentScene.voiceover)}
-                      className="text-xs font-bold text-[#00f2fe] hover:underline flex items-center gap-1"
+                      className="text-xs font-bold text-[#1e293b] dark:text-[#e2e8f0] hover:underline flex items-center gap-1"
                     >
                       <Volume2 className="w-3.5 h-3.5" />
                       <span>Hear Scene Audio</span>
@@ -2615,7 +2615,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
 
                   {/* Spoken Voiceover Text */}
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-[#f8fafc] block">
+                    <label className="text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] block">
                       Spoken Narration (Voiceover Script):
                     </label>
                     <textarea
@@ -2630,14 +2630,14 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                           voiceoverFull: updated.map(s => s.voiceover).join(' ')
                         }));
                       }}
-                      className="w-full p-3 rounded-xl bg-[#131d33] border border-[#1e2d4d] text-xs sm:text-sm text-[#f8fafc] focus:border-[#00f2fe] focus:outline-none"
+                      className="w-full p-3 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-xs sm:text-sm text-[#0f172a] dark:text-[#f8fafc] focus:border-[#cbd5e1] dark:focus:border-[#e2c06d] focus:outline-none"
                     />
                   </div>
 
                   {/* Visual Cue & Caption Highlight */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-[#f8fafc] block">
+                      <label className="text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] block">
                         Visual Cue & Camera Direction:
                       </label>
                       <input
@@ -2648,12 +2648,12 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                           updated[activeSceneIndex].visualCue = e.target.value;
                           setStoryboard(prev => ({ ...prev, scenes: updated }));
                         }}
-                        className="w-full px-3 py-2 rounded-xl bg-[#131d33] border border-[#1e2d4d] text-xs text-[#f8fafc] focus:border-[#00f2fe] focus:outline-none"
+                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-xs text-[#0f172a] dark:text-[#f8fafc] focus:border-[#cbd5e1] dark:focus:border-[#e2c06d] focus:outline-none"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-[#f8fafc] block">
+                      <label className="text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] block">
                         Kinetic Subtitle Highlight (Word Pop):
                       </label>
                       <input
@@ -2664,18 +2664,18 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                           updated[activeSceneIndex].captionHighlight = e.target.value;
                           setStoryboard(prev => ({ ...prev, scenes: updated }));
                         }}
-                        className="w-full px-3 py-2 rounded-xl bg-[#131d33] border border-[#1e2d4d] text-xs font-bold text-[#eab308] focus:border-[#00f2fe] focus:outline-none"
+                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-xs font-bold text-[#8c6d1f] dark:text-[#e2c06d] focus:border-[#cbd5e1] dark:focus:border-[#e2c06d] focus:outline-none"
                       />
                     </div>
                   </div>
                 </div>
 
                 {/* Director's B-Roll Suggestions & Music Cue */}
-                <div className="p-4 bg-[#090d16] border border-[#1e2d4d] rounded-2xl space-y-2">
-                  <span className="text-xs font-bold text-[#f8fafc] block">
+                <div className="p-4 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl space-y-2">
+                  <span className="text-xs font-bold text-[#0f172a] dark:text-[#f8fafc] block">
                     🎬 Recommended B-Roll Footage & Cutaways:
                   </span>
-                  <ul className="text-xs text-[#94a3b8] space-y-1 list-disc pl-4">
+                  <ul className="text-xs text-[#475569] dark:text-[#cbd5e1] space-y-1 list-disc pl-4">
                     {storyboard.bRollSuggestions.map((bRoll, i) => (
                       <li key={i}>{bRoll}</li>
                     ))}
@@ -2690,18 +2690,18 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
       {/* TAB: YouTube Viral Suite & High-CTR 1280x720 Thumbnail Studio */}
       {activeTab === 'youtube' && (
         <div className="space-y-8">
-          <div className="p-6 bg-[#131d33] border border-[#1e2d4d] rounded-2xl shadow-xl space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1e2d4d] pb-4">
+          <div className="p-6 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl shadow-xl space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e2e8f0] dark:border-[#1e293b] pb-4">
               <div>
                 <div className="flex items-center gap-2">
                   <div className="w-7 h-7 rounded-lg bg-[#ff0000]/20 flex items-center justify-center border border-[#ff0000]/40">
                     <Tv className="w-4 h-4 text-[#ff0000]" />
                   </div>
-                  <h3 className="font-heading font-bold text-base text-[#f8fafc]">
+                  <h3 className="font-heading font-bold text-base text-[#0f172a] dark:text-[#f8fafc]">
                     YouTube Viral Suite & High-CTR 1280×720 Thumbnail Engine
                   </h3>
                 </div>
-                <p className="text-xs text-[#94a3b8]">
+                <p className="text-xs text-[#475569] dark:text-[#cbd5e1]">
                   Generate studio-grade 1280×720 YouTube Thumbnails with 14px outer text strokes, verified high-CTR titles, timestamped chapters, tags, and pinned comments.
                 </p>
               </div>
@@ -2723,9 +2723,9 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                     const fullPkg = `YOUTUBE TITLE:\n${ytThumbnailTitle} — ${ytThumbnailSubtitle}\n\nTIMESTAMPS & CHAPTERS:\n${ytChapters}\n\nPINNED COMMENT:\n${ytPinnedComment}\n\nTAGS:\n${ytTags}`;
                     handleCopy(fullPkg, 'yt-full-package');
                   }}
-                  className="px-3.5 py-2 rounded-xl bg-[#090d16] hover:bg-[#1e2d4d] text-xs font-bold text-[#f8fafc] border border-[#1e2d4d] flex items-center gap-1.5 transition-all"
+                  className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#0f172a] hover:bg-[#f1f5f9] dark:hover:bg-[#1e293b] text-xs font-bold text-[#0f172a] dark:text-[#f8fafc] border border-[#e2e8f0] dark:border-[#1e293b] flex items-center gap-1.5 transition-all"
                 >
-                  <Copy className="w-3.5 h-3.5 text-[#38bdf8]" />
+                  <Copy className="w-3.5 h-3.5 text-[#0f172a] dark:text-[#f8fafc]" />
                   <span>{copiedKey === 'yt-full-package' ? 'Copied Full Package!' : 'Copy Complete SEO Suite'}</span>
                 </button>
               </div>
@@ -2737,16 +2737,16 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                 {/* 16:9 Live Canvas Display */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs font-bold">
-                    <span className="text-[#f8fafc] flex items-center gap-1.5">
+                    <span className="text-[#0f172a] dark:text-[#f8fafc] flex items-center gap-1.5">
                       <Eye className="w-3.5 h-3.5 text-[#ff0000]" />
                       <span>Live 1280×720 HD Thumbnail Canvas (YouTube Compliant)</span>
                     </span>
-                    <span className="text-[10px] text-[#22c55e] font-mono uppercase bg-[#22c55e]/15 px-2 py-0.5 rounded border border-[#22c55e]/30">
+                    <span className="text-[10px] text-[#0f172a] dark:text-[#f8fafc] font-mono uppercase bg-[#0f172a]/15 px-2 py-0.5 rounded border border-[#cbd5e1]/30 dark:border-[#334155]/30">
                       High CTR: Outer Text Stroke Active
                     </span>
                   </div>
 
-                  <div className="relative w-full aspect-video bg-[#050811] rounded-2xl border-2 border-[#1e2d4d] shadow-[0_0_40px_rgba(255,0,0,0.12)] overflow-hidden flex items-center justify-center group">
+                  <div className="relative w-full aspect-video bg-white dark:bg-[#0f172a] rounded-2xl border-2 border-[#e2e8f0] dark:border-[#1e293b] shadow-[0_0_40px_rgba(255,0,0,0.12)] overflow-hidden flex items-center justify-center group">
                     <canvas
                       ref={ytCanvasRef}
                       className="w-full h-full object-cover"
@@ -2762,27 +2762,27 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                 </div>
 
                 {/* YouTube Mobile App Search Feed Simulator (Verifies Mobile Legibility) */}
-                <div className="p-4 bg-[#090d16] border border-[#1e2d4d] rounded-2xl space-y-2.5">
+                <div className="p-4 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl space-y-2.5">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-bold text-[#ff4444] uppercase tracking-wider flex items-center gap-1.5">
                       <Smartphone className="w-3.5 h-3.5" />
                       YouTube Mobile App Search Preview
                     </span>
-                    <span className="text-[10px] text-[#94a3b8] font-mono">
+                    <span className="text-[10px] text-[#475569] dark:text-[#cbd5e1] font-mono">
                       Scale Test: Readable at 140px
                     </span>
                   </div>
 
-                  <div className="p-3 bg-[#050811] rounded-xl border border-[#1e2d4d] flex items-start gap-3">
+                  <div className="p-3 bg-white dark:bg-[#0f172a] rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] flex items-start gap-3">
                     {/* Shrunk Down Thumbnail */}
-                    <div className="relative w-[130px] sm:w-[150px] aspect-video rounded-lg overflow-hidden bg-black shrink-0 border border-[#1e2d4d]">
+                    <div className="relative w-[130px] sm:w-[150px] aspect-video rounded-lg overflow-hidden bg-black shrink-0 border border-[#e2e8f0] dark:border-[#1e293b]">
                       <img
                         src={ytBackdropUrl}
                         alt="Mobile Thumb"
                         className="w-full h-full object-cover opacity-80"
                       />
                       <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent p-1 flex flex-col justify-between">
-                        <span className="text-[7px] font-black text-[#facc15] leading-tight line-clamp-2 uppercase">
+                        <span className="text-[7px] font-black text-[#8c6d1f] dark:text-[#e2c06d] leading-tight line-clamp-2 uppercase">
                           {ytThumbnailTitle}
                         </span>
                         <div className="flex justify-end">
@@ -2795,14 +2795,14 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
 
                     {/* Video Metadata in Search Result */}
                     <div className="space-y-1 min-w-0 flex-1">
-                      <h4 className="text-xs font-bold text-[#f8fafc] line-clamp-2 leading-snug">
+                      <h4 className="text-xs font-bold text-[#0f172a] dark:text-[#f8fafc] line-clamp-2 leading-snug">
                         {ytThumbnailTitle}: {ytThumbnailSubtitle} (2026 Masterclass)
                       </h4>
-                      <p className="text-[10px] text-[#94a3b8] flex items-center gap-1">
+                      <p className="text-[10px] text-[#475569] dark:text-[#cbd5e1] flex items-center gap-1">
                         <span>Ghazi Wazir • Bab Al-Khaleej</span>
-                        <CheckCircle2 className="w-3 h-3 text-[#38bdf8] inline" />
+                        <CheckCircle2 className="w-3 h-3 text-[#0f172a] dark:text-[#f8fafc] inline" />
                       </p>
-                      <p className="text-[9px] text-[#64748b] font-mono">
+                      <p className="text-[9px] text-[#64748b] dark:text-[#94a3b8] font-mono">
                         48K views • 2 days ago • Official Sijilat CR Blueprint
                       </p>
                     </div>
@@ -2810,8 +2810,8 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                 </div>
 
                 {/* Thumbnail Controls Form */}
-                <div className="p-5 bg-[#090d16] border border-[#1e2d4d] rounded-2xl space-y-4">
-                  <span className="text-xs font-bold text-[#f8fafc] flex items-center gap-1.5 border-b border-[#1e2d4d] pb-2">
+                <div className="p-5 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl space-y-4">
+                  <span className="text-xs font-bold text-[#0f172a] dark:text-[#f8fafc] flex items-center gap-1.5 border-b border-[#e2e8f0] dark:border-[#1e293b] pb-2">
                     <SlidersHorizontal className="w-4 h-4 text-[#ff0000]" />
                     <span>Thumbnail Typography & High-CTR Presets</span>
                   </span>
@@ -2820,33 +2820,33 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                     {/* Shock Title */}
                     <div className="space-y-1">
                       <div className="flex justify-between items-center text-xs">
-                        <label className="font-semibold text-[#f8fafc]">Main Shock Headline (Huge 84px):</label>
-                        <span className="text-[10px] text-[#94a3b8] font-mono">{ytThumbnailTitle.length} chars (Best: under 25)</span>
+                        <label className="font-semibold text-[#0f172a] dark:text-[#f8fafc]">Main Shock Headline (Huge 84px):</label>
+                        <span className="text-[10px] text-[#475569] dark:text-[#cbd5e1] font-mono">{ytThumbnailTitle.length} chars (Best: under 25)</span>
                       </div>
                       <input
                         type="text"
                         value={ytThumbnailTitle}
                         onChange={(e) => setYtThumbnailTitle(e.target.value.toUpperCase())}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#050811] border border-[#1e2d4d] text-[#facc15] font-black text-sm uppercase tracking-wide focus:border-[#ff0000] outline-none"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-[#8c6d1f] dark:text-[#e2c06d] font-black text-sm uppercase tracking-wide focus:border-[#ff0000] outline-none"
                       />
                     </div>
 
                     {/* Subtitle */}
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-[#f8fafc] block">
+                      <label className="text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] block">
                         Subtitle Context Banner:
                       </label>
                       <input
                         type="text"
                         value={ytThumbnailSubtitle}
                         onChange={(e) => setYtThumbnailSubtitle(e.target.value)}
-                        className="w-full px-3.5 py-2 rounded-xl bg-[#050811] border border-[#1e2d4d] text-[#f8fafc] text-xs font-semibold focus:border-[#ff0000] outline-none"
+                        className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-[#0f172a] dark:text-[#f8fafc] text-xs font-semibold focus:border-[#ff0000] outline-none"
                       />
                     </div>
 
                     {/* Viral Sticker Badge */}
                     <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-[#f8fafc] block">
+                      <label className="text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] block">
                         Viral Sticker Badge (Top-Left):
                       </label>
                       <div className="flex gap-2">
@@ -2854,7 +2854,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                           type="text"
                           value={ytBadgeText}
                           onChange={(e) => setYtBadgeText(e.target.value)}
-                          className="flex-1 px-3.5 py-2 rounded-xl bg-[#050811] border border-[#1e2d4d] text-[#ef4444] font-black text-xs uppercase focus:border-[#ff0000] outline-none"
+                          className="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-[#ef4444] font-black text-xs uppercase focus:border-[#ff0000] outline-none"
                         />
                         <button
                           type="button"
@@ -2866,14 +2866,14 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                         <button
                           type="button"
                           onClick={() => setYtBadgeText('⚠️ MUST WATCH')}
-                          className="px-2.5 py-1 rounded-lg bg-[#facc15]/20 text-[#facc15] text-[10px] font-bold border border-[#facc15]/40"
+                          className="px-2.5 py-1 rounded-lg bg-[#facc15]/20 text-[#8c6d1f] dark:text-[#e2c06d] text-[10px] font-bold border border-[#facc15]/40"
                         >
                           MUST WATCH
                         </button>
                         <button
                           type="button"
                           onClick={() => setYtBadgeText('⚡ 100% OWNERSHIP')}
-                          className="px-2.5 py-1 rounded-lg bg-[#00f2fe]/20 text-[#00f2fe] text-[10px] font-bold border border-[#00f2fe]/40"
+                          className="px-2.5 py-1 rounded-lg bg-[#0f172a]/20 text-[#1e293b] dark:text-[#e2e8f0] text-[10px] font-bold border border-[#cbd5e1]/40 dark:border-[#334155]/40"
                         >
                           OWNERSHIP
                         </button>
@@ -2882,22 +2882,22 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
 
                     {/* Color Theme Selector */}
                     <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-[#f8fafc] block">
+                      <label className="text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] block">
                         High-Contrast Color Theme:
                       </label>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         {[
-                          { id: 'beast_yellow', label: '🟡 MrBeast Yellow', bg: 'bg-[#facc15]/20 text-[#facc15] border-[#facc15]' },
+                          { id: 'beast_yellow', label: '🟡 MrBeast Yellow', bg: 'bg-[#facc15]/20 text-[#8c6d1f] dark:text-[#e2c06d] border-[#facc15]' },
                           { id: 'warning_red', label: '🔴 Warning Alert', bg: 'bg-[#ef4444]/20 text-[#ef4444] border-[#ef4444]' },
-                          { id: 'luxury_gold', label: '👑 Luxury Gold', bg: 'bg-[#d4af37]/20 text-[#e8c872] border-[#d4af37]' },
-                          { id: 'neon_matrix', label: '⚡ Cyber Azure', bg: 'bg-[#38bdf8]/20 text-[#38bdf8] border-[#38bdf8]' }
+                          { id: 'luxury_gold', label: '👑 Luxury Gold', bg: 'bg-[#9a7422]/20 text-[#8c6d1f] dark:text-[#e2c06d] border-[#cbd5e1] dark:border-[#334155]' },
+                          { id: 'neon_matrix', label: '⚡ Cyber Azure', bg: 'bg-[#0f172a]/20 text-[#0f172a] dark:text-[#f8fafc] border-[#cbd5e1] dark:border-[#334155]' }
                         ].map(t => (
                           <button
                             key={t.id}
                             type="button"
                             onClick={() => setYtTheme(t.id as any)}
                             className={`p-2 rounded-xl text-xs font-bold border transition-all ${
-                              ytTheme === t.id ? `${t.bg} shadow-md` : 'bg-[#050811] text-[#94a3b8] border-[#1e2d4d]'
+                              ytTheme === t.id ? `${t.bg} shadow-md` : 'bg-white dark:bg-[#0f172a] text-[#475569] dark:text-[#cbd5e1] border-[#e2e8f0] dark:border-[#1e293b]'
                             }`}
                           >
                             {t.label}
@@ -2908,7 +2908,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
 
                     {/* Photographic Backdrop Presets */}
                     <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-[#f8fafc] block">
+                      <label className="text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] block">
                         Photographic Backdrop Preset:
                       </label>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -2919,12 +2919,12 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                             onClick={() => setYtBackdropUrl(p.url)}
                             className={`p-2 rounded-xl text-left border transition-all ${
                               ytBackdropUrl === p.url
-                                ? 'bg-[#1e2d4d] border-[#ff0000] text-[#ff4444]'
-                                : 'bg-[#050811] border-[#1e2d4d] text-[#94a3b8] hover:text-[#f8fafc]'
+                                ? 'bg-[#f1f5f9] dark:bg-[#1e293b] border-[#ff0000] text-[#ff4444]'
+                                : 'bg-white dark:bg-[#0f172a] border-[#e2e8f0] dark:border-[#1e293b] text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white'
                             }`}
                           >
                             <span className="text-[10px] font-bold block truncate">{p.name}</span>
-                            <span className="text-[8px] text-[#64748b] block">{p.tag}</span>
+                            <span className="text-[8px] text-[#64748b] dark:text-[#94a3b8] block">{p.tag}</span>
                           </button>
                         ))}
                       </div>
@@ -2936,9 +2936,9 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
               {/* Right Column: High-CTR Titles, Timestamped Chapters, Tags & Pinned Comments */}
               <div className="xl:col-span-5 space-y-6">
                 {/* 1. Viral Titles Suite */}
-                <div className="p-5 bg-[#090d16] border border-[#1e2d4d] rounded-2xl space-y-3">
+                <div className="p-5 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#f8fafc] flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-[#0f172a] dark:text-[#f8fafc] flex items-center gap-1.5">
                       <Flame className="w-4 h-4 text-[#ff0000]" />
                       <span>High-CTR YouTube Title Suggestions</span>
                     </span>
@@ -2951,11 +2951,11 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                     {ytTitleSuggestions.map((title, i) => (
                       <div
                         key={i}
-                        className="p-3 rounded-xl bg-[#050811] border border-[#1e2d4d] hover:border-[#ff0000]/60 transition-all space-y-2"
+                        className="p-3 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] hover:border-[#ff0000]/60 transition-all space-y-2"
                       >
-                        <p className="text-xs font-bold text-[#f8fafc] leading-snug">{title}</p>
-                        <div className="flex items-center justify-between pt-1 border-t border-[#1e2d4d]/60">
-                          <span className="text-[10px] text-[#22c55e] font-mono">
+                        <p className="text-xs font-bold text-[#0f172a] dark:text-[#f8fafc] leading-snug">{title}</p>
+                        <div className="flex items-center justify-between pt-1 border-t border-[#e2e8f0]/60 dark:border-[#1e293b]/60">
+                          <span className="text-[10px] text-[#0f172a] dark:text-[#f8fafc] font-mono">
                             {i === 0 ? 'Curiosity Hook (Best CTR)' : i === 1 ? 'Contrarian Warning' : i === 2 ? 'Cost Comparison' : 'Step-by-Step Blueprint'}
                           </span>
                           <div className="flex items-center gap-2">
@@ -2976,7 +2976,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                             <button
                               type="button"
                               onClick={() => handleCopy(title, `yt-title-${i}`)}
-                              className="text-[10px] font-bold text-[#38bdf8] hover:underline"
+                              className="text-[10px] font-bold text-[#0f172a] dark:text-[#f8fafc] hover:underline"
                             >
                               {copiedKey === `yt-title-${i}` ? 'Copied!' : 'Copy'}
                             </button>
@@ -2988,16 +2988,16 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                 </div>
 
                 {/* 2. Timestamped Video Chapters */}
-                <div className="p-5 bg-[#090d16] border border-[#1e2d4d] rounded-2xl space-y-2.5">
+                <div className="p-5 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#f8fafc] flex items-center gap-1.5">
-                      <Clock className="w-4 h-4 text-[#38bdf8]" />
+                    <span className="text-xs font-bold text-[#0f172a] dark:text-[#f8fafc] flex items-center gap-1.5">
+                      <Clock className="w-4 h-4 text-[#0f172a] dark:text-[#f8fafc]" />
                       <span>Timestamped Chapters (Auto-Parsed by YouTube)</span>
                     </span>
                     <button
                       type="button"
                       onClick={() => handleCopy(ytChapters, 'yt-chapters')}
-                      className="text-[11px] font-bold text-[#38bdf8] hover:underline flex items-center gap-1"
+                      className="text-[11px] font-bold text-[#0f172a] dark:text-[#f8fafc] hover:underline flex items-center gap-1"
                     >
                       <Copy className="w-3 h-3" />
                       <span>{copiedKey === 'yt-chapters' ? 'Copied Chapters!' : 'Copy Chapters'}</span>
@@ -3007,21 +3007,21 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                     rows={6}
                     value={ytChapters}
                     onChange={(e) => setYtChapters(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#050811] border border-[#1e2d4d] text-xs text-[#94a3b8] font-mono leading-relaxed focus:border-[#38bdf8] outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-xs text-[#475569] dark:text-[#cbd5e1] font-mono leading-relaxed focus:border-[#cbd5e1] dark:focus:border-[#e2c06d] outline-none"
                   />
                 </div>
 
                 {/* 3. Viral Pinned Comment */}
-                <div className="p-5 bg-[#090d16] border border-[#1e2d4d] rounded-2xl space-y-2.5">
+                <div className="p-5 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#f8fafc] flex items-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4 text-[#22c55e]" />
+                    <span className="text-xs font-bold text-[#0f172a] dark:text-[#f8fafc] flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-[#0f172a] dark:text-[#f8fafc]" />
                       <span>High-Conversion Pinned Comment</span>
                     </span>
                     <button
                       type="button"
                       onClick={() => handleCopy(ytPinnedComment, 'yt-pinned')}
-                      className="text-[11px] font-bold text-[#22c55e] hover:underline flex items-center gap-1"
+                      className="text-[11px] font-bold text-[#0f172a] dark:text-[#f8fafc] hover:underline flex items-center gap-1"
                     >
                       <Copy className="w-3 h-3" />
                       <span>{copiedKey === 'yt-pinned' ? 'Copied Comment!' : 'Copy Pinned Comment'}</span>
@@ -3031,14 +3031,14 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                     rows={4}
                     value={ytPinnedComment}
                     onChange={(e) => setYtPinnedComment(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#050811] border border-[#1e2d4d] text-xs text-[#94a3b8] leading-relaxed focus:border-[#22c55e] outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed focus:border-[#cbd5e1] dark:focus:border-[#e2c06d] outline-none"
                   />
                 </div>
 
                 {/* 4. YouTube SEO Search Tags */}
-                <div className="p-5 bg-[#090d16] border border-[#1e2d4d] rounded-2xl space-y-2.5">
+                <div className="p-5 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#f8fafc] flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-[#0f172a] dark:text-[#f8fafc] flex items-center gap-1.5">
                       <Hash className="w-4 h-4 text-[#d4af37]" />
                       <span>YouTube Studio Tags (Comma-Separated)</span>
                     </span>
@@ -3055,7 +3055,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                     rows={3}
                     value={ytTags}
                     onChange={(e) => setYtTags(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#050811] border border-[#1e2d4d] text-[11px] text-[#94a3b8] font-mono leading-relaxed focus:border-[#d4af37] outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-[11px] text-[#475569] dark:text-[#cbd5e1] font-mono leading-relaxed focus:border-[#cbd5e1] dark:focus:border-[#e2c06d] outline-none"
                   />
                 </div>
               </div>
@@ -3067,16 +3067,16 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
       {/* TAB 4: Brand Graphic & Image Studio (Upgraded with 5 layout templates & stickers) */}
       {activeTab === 'graphics' && (
         <div className="space-y-8">
-          <div className="p-6 bg-[#131d33] border border-[#1e2d4d] rounded-2xl shadow-xl space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1e2d4d] pb-4">
+          <div className="p-6 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl shadow-xl space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e2e8f0] dark:border-[#1e293b] pb-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <Palette className="w-5 h-5 text-[#e8c872]" />
-                  <h3 className="font-heading font-bold text-base text-[#f8fafc]">
+                  <Palette className="w-5 h-5 text-[#8c6d1f] dark:text-[#e2c06d]" />
+                  <h3 className="font-heading font-bold text-base text-[#0f172a] dark:text-[#f8fafc]">
                     Corporate Brand Graphic & Image Studio
                   </h3>
                 </div>
-                <p className="text-xs text-[#94a3b8]">
+                <p className="text-xs text-[#475569] dark:text-[#cbd5e1]">
                   Design high-converting visual assets adhering strictly to Bab Al-Khaleej & Back for Brand LLC guidelines.
                 </p>
               </div>
@@ -3086,7 +3086,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                 <button
                   type="button"
                   onClick={downloadPNG}
-                  className="px-3.5 py-2 rounded-xl bg-[#38bdf8] hover:bg-[#0ea5e9] text-[#090d16] text-xs font-bold flex items-center gap-1.5 shadow-md transition-all"
+                  className="px-3.5 py-2 rounded-xl bg-[#0f172a] hover:bg-[#0f172a] text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition-all"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Download Ultra High-Res PNG (2x)</span>
@@ -3095,9 +3095,9 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                 <button
                   type="button"
                   onClick={downloadSVG}
-                  className="px-3.5 py-2 rounded-xl bg-[#1e2d4d] hover:bg-[#2a3f6d] text-xs font-semibold text-[#f8fafc] border border-[#38bdf8]/30 flex items-center gap-1.5 transition-all"
+                  className="px-3.5 py-2 rounded-xl bg-[#f1f5f9] dark:bg-[#1e293b] hover:bg-[#e2e8f0] dark:hover:bg-[#334155] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] border border-[#cbd5e1]/30 dark:border-[#334155]/30 flex items-center gap-1.5 transition-all"
                 >
-                  <Download className="w-3.5 h-3.5 text-[#38bdf8]" />
+                  <Download className="w-3.5 h-3.5 text-[#0f172a] dark:text-[#f8fafc]" />
                   <span>Download Vector SVG</span>
                 </button>
 
@@ -3105,7 +3105,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                   type="button"
                   onClick={() => handleGenerateFreeImage()}
                   disabled={generatingAiImage}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#d4af37] via-[#e8c872] to-[#f59e0b] hover:opacity-95 text-[#090d16] text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shadow-[0_0_20px_rgba(212,175,55,0.3)] transition-all disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#d4af37] via-[#e8c872] to-[#f59e0b] hover:opacity-95 text-white text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shadow-[0_0_20px_rgba(212,175,55,0.3)] transition-all disabled:opacity-50"
                 >
                   <Sparkles className={`w-3.5 h-3.5 ${generatingAiImage ? 'animate-spin' : ''}`} />
                   <span>{generatingAiImage ? 'Generating AI Image...' : '✨ Generate Free AI Image'}</span>
@@ -3114,7 +3114,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                 <button
                   type="button"
                   onClick={() => handleCopy(aiImagePrompt, 'ai_prompt')}
-                  className="px-3.5 py-2 rounded-xl bg-[#090d16] hover:bg-[#1e2d4d] text-xs font-semibold text-[#e8c872] border border-[#d4af37]/40 flex items-center gap-1.5 transition-all"
+                  className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#0f172a] hover:bg-[#f1f5f9] dark:hover:bg-[#1e293b] text-xs font-semibold text-[#8c6d1f] dark:text-[#e2c06d] border border-[#cbd5e1]/40 dark:border-[#334155]/40 flex items-center gap-1.5 transition-all"
                 >
                   <Sparkle className="w-3.5 h-3.5" />
                   <span>{copiedKey === 'ai_prompt' ? 'Copied Prompt!' : 'Copy AI Prompt'}</span>
@@ -3126,13 +3126,13 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
               {/* Controls Column (Left) */}
               <div className="lg:col-span-5 space-y-5">
                 {/* Free AI Image Generation Panel */}
-                <div className="p-4 bg-gradient-to-br from-[#1a233a] via-[#101728] to-[#131d33] border border-[#38bdf8]/40 rounded-2xl shadow-xl space-y-4">
+                <div className="p-4 bg-gradient-to-br from-[#1a233a] via-[#101728] to-[#f1f5f9] dark:to-[#1e293b] border border-[#cbd5e1]/40 dark:border-[#334155]/40 rounded-2xl shadow-xl space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#38bdf8] uppercase tracking-wider flex items-center gap-1.5">
-                      <Wand2 className="w-4 h-4 text-[#38bdf8]" />
+                    <span className="text-xs font-bold text-[#0f172a] dark:text-[#f8fafc] uppercase tracking-wider flex items-center gap-1.5">
+                      <Wand2 className="w-4 h-4 text-[#0f172a] dark:text-[#f8fafc]" />
                       Free AI Image Generation API
                     </span>
-                    <span className="text-[9px] px-2 py-0.5 rounded-full bg-[#22c55e]/20 text-[#4ade80] border border-[#22c55e]/40 font-bold uppercase">
+                    <span className="text-[9px] px-2 py-0.5 rounded-full bg-[#0f172a]/20 text-[#0f172a] dark:text-[#f8fafc] border border-[#cbd5e1]/40 dark:border-[#334155]/40 font-bold uppercase">
                       Free & Unlimited
                     </span>
                   </div>
@@ -3140,14 +3140,14 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                   {/* Prompt Textarea */}
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
-                      <label className="text-[11px] font-semibold text-[#f8fafc]">Image Prompt:</label>
+                      <label className="text-[11px] font-semibold text-[#0f172a] dark:text-[#f8fafc]">Image Prompt:</label>
                       <button
                         type="button"
                         onClick={() => {
                           const p = `Ultra-detailed executive graphic for ${topic || 'Bahrain Corporate Formation'}. Cinematic lighting, luxury obsidian glass office in Bahrain Financial Harbour, 8k resolution.`;
                           setAiImagePrompt(p);
                         }}
-                        className="text-[10px] text-[#38bdf8] hover:underline"
+                        className="text-[10px] text-[#0f172a] dark:text-[#f8fafc] hover:underline"
                       >
                         Craft from Topic
                       </button>
@@ -3157,13 +3157,13 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                       value={aiImagePrompt}
                       onChange={e => setAiImagePrompt(e.target.value)}
                       placeholder="Describe the image you want the AI to generate..."
-                      className="w-full p-2.5 rounded-xl bg-[#090d16] border border-[#1e2d4d] text-xs text-[#f8fafc] placeholder-[#64748b] focus:border-[#38bdf8] focus:outline-none resize-none"
+                      className="w-full p-2.5 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-xs text-[#0f172a] dark:text-[#f8fafc] placeholder-[#94a3b8] dark:placeholder-[#64748b] focus:border-[#cbd5e1] dark:focus:border-[#e2c06d] focus:outline-none resize-none"
                     />
                   </div>
 
                   {/* Style Chips */}
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-semibold text-[#f8fafc] block">Style Preset:</label>
+                    <label className="text-[11px] font-semibold text-[#0f172a] dark:text-[#f8fafc] block">Style Preset:</label>
                     <div className="grid grid-cols-2 gap-1.5">
                       {[
                         { id: 'executive_luxury', label: '👑 Luxury Executive', desc: 'Gold & Obsidian' },
@@ -3177,12 +3177,12 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                           onClick={() => setAiImageStyle(st.id as any)}
                           className={`p-2 rounded-xl text-left border transition-all ${
                             aiImageStyle === st.id
-                              ? 'bg-[#1e2d4d] border-[#38bdf8] text-[#38bdf8]'
-                              : 'bg-[#090d16] border-[#1e2d4d] text-[#94a3b8] hover:text-[#f8fafc]'
+                              ? 'bg-[#f1f5f9] dark:bg-[#1e293b] border-[#cbd5e1] dark:border-[#334155] text-[#0f172a] dark:text-[#f8fafc]'
+                              : 'bg-white dark:bg-[#0f172a] border-[#e2e8f0] dark:border-[#1e293b] text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white'
                           }`}
                         >
                           <span className="text-[11px] font-bold block">{st.label}</span>
-                          <span className="text-[9px] text-[#64748b] block">{st.desc}</span>
+                          <span className="text-[9px] text-[#64748b] dark:text-[#94a3b8] block">{st.desc}</span>
                         </button>
                       ))}
                     </div>
@@ -3191,11 +3191,11 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                   {/* Aspect Ratio & Engine */}
                   <div className="grid grid-cols-2 gap-3 pt-1">
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-[#f8fafc] block">Aspect Ratio:</label>
+                      <label className="text-[11px] font-semibold text-[#0f172a] dark:text-[#f8fafc] block">Aspect Ratio:</label>
                       <select
                         value={aiImageAspect}
                         onChange={e => setAiImageAspect(e.target.value as any)}
-                        className="w-full px-2.5 py-1.5 rounded-xl bg-[#090d16] border border-[#1e2d4d] text-xs text-[#f8fafc] focus:outline-none"
+                        className="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-xs text-[#0f172a] dark:text-[#f8fafc] focus:outline-none"
                       >
                         <option value="1:1">1:1 Square (Feed)</option>
                         <option value="16:9">16:9 Cinema (X/YouTube)</option>
@@ -3205,11 +3205,11 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-[#f8fafc] block">AI Engine:</label>
+                      <label className="text-[11px] font-semibold text-[#0f172a] dark:text-[#f8fafc] block">AI Engine:</label>
                       <select
                         value={aiImageEngine}
                         onChange={e => setAiImageEngine(e.target.value as any)}
-                        className="w-full px-2.5 py-1.5 rounded-xl bg-[#090d16] border border-[#1e2d4d] text-xs text-[#f8fafc] focus:outline-none"
+                        className="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-xs text-[#0f172a] dark:text-[#f8fafc] focus:outline-none"
                       >
                         <option value="pollinations">Pollinations FLUX (Free)</option>
                         <option value="gemini">Gemini 3.1 Image AI</option>
@@ -3222,7 +3222,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                     type="button"
                     onClick={() => handleGenerateFreeImage()}
                     disabled={generatingAiImage}
-                    className="w-full py-3 rounded-xl bg-gradient-to-r from-[#38bdf8] to-[#0ea5e9] hover:from-[#0ea5e9] hover:to-[#0284c7] text-[#090d16] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(56,189,248,0.3)] transition-all disabled:opacity-50"
+                    className="w-full py-3 rounded-xl bg-gradient-to-r from-[#0f172a] to-[#1e293b] hover:from-[#1e293b] hover:to-[#0f172a] border border-[#b48a32]/70 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-all disabled:opacity-50"
                   >
                     <Sparkles className={`w-4 h-4 ${generatingAiImage ? 'animate-spin' : ''}`} />
                     <span>{generatingAiImage ? 'Generating AI Image (FLUX)...' : '✨ Generate Free AI Image'}</span>
@@ -3230,12 +3230,12 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
 
                   {/* Last Generated Image Card */}
                   {lastGeneratedImage && (
-                    <div className="p-3 bg-[#090d16] border border-[#38bdf8]/30 rounded-xl space-y-2.5 animate-fade-in">
+                    <div className="p-3 bg-white dark:bg-[#0f172a] border border-[#cbd5e1]/30 dark:border-[#334155]/30 rounded-xl space-y-2.5 animate-fade-in">
                       <div className="flex items-center justify-between text-[10px]">
-                        <span className="font-bold text-[#38bdf8] uppercase">Generated Visual Preview</span>
-                        <span className="text-[#94a3b8] font-mono">{lastGeneratedImage.aspectRatio}</span>
+                        <span className="font-bold text-[#0f172a] dark:text-[#f8fafc] uppercase">Generated Visual Preview</span>
+                        <span className="text-[#475569] dark:text-[#cbd5e1] font-mono">{lastGeneratedImage.aspectRatio}</span>
                       </div>
-                      <div className="relative rounded-lg overflow-hidden border border-[#1e2d4d] aspect-video bg-black flex items-center justify-center">
+                      <div className="relative rounded-lg overflow-hidden border border-[#e2e8f0] dark:border-[#1e293b] aspect-video bg-black flex items-center justify-center">
                         <img
                           src={lastGeneratedImage.url}
                           alt="AI Generated Visual"
@@ -3246,14 +3246,14 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                         <button
                           type="button"
                           onClick={() => handleApplyImageToGraphic(lastGeneratedImage.url)}
-                          className="py-1.5 px-2 rounded-lg bg-[#38bdf8] text-[#090d16] text-[10px] font-bold uppercase tracking-wider hover:bg-[#0ea5e9] transition-all text-center"
+                          className="py-1.5 px-2 rounded-lg bg-[#0f172a] text-white text-[10px] font-bold uppercase tracking-wider hover:bg-[#0f172a] transition-all text-center"
                         >
                           🖼️ Apply to Graphic
                         </button>
                         <button
                           type="button"
                           onClick={() => handleApplyImageToVideo(lastGeneratedImage.url)}
-                          className="py-1.5 px-2 rounded-lg bg-[#1e2d4d] text-[#38bdf8] text-[10px] font-bold uppercase tracking-wider hover:bg-[#2a3f6d] border border-[#38bdf8]/30 transition-all text-center"
+                          className="py-1.5 px-2 rounded-lg bg-[#f1f5f9] dark:bg-[#1e293b] text-[#0f172a] dark:text-[#f8fafc] text-[10px] font-bold uppercase tracking-wider hover:bg-[#e2e8f0] dark:hover:bg-[#334155] border border-[#cbd5e1]/30 dark:border-[#334155]/30 transition-all text-center"
                         >
                           🎬 Apply to Video
                         </button>
@@ -3263,8 +3263,8 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
 
                   {/* Recent History Reel */}
                   {generatedImagesHistory.length > 1 && (
-                    <div className="space-y-1.5 pt-1 border-t border-[#1e2d4d]">
-                      <span className="text-[10px] uppercase font-bold text-[#94a3b8] block">Recent Generations:</span>
+                    <div className="space-y-1.5 pt-1 border-t border-[#e2e8f0] dark:border-[#1e293b]">
+                      <span className="text-[10px] uppercase font-bold text-[#475569] dark:text-[#cbd5e1] block">Recent Generations:</span>
                       <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
                         {generatedImagesHistory.slice(0, 6).map((img, idx) => (
                           <button
@@ -3274,7 +3274,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                               setLastGeneratedImage(img);
                               handleApplyImageToGraphic(img.url);
                             }}
-                            className="w-12 h-12 rounded-lg overflow-hidden border border-[#1e2d4d] hover:border-[#38bdf8] flex-shrink-0 transition-all hover:scale-105"
+                            className="w-12 h-12 rounded-lg overflow-hidden border border-[#e2e8f0] dark:border-[#1e293b] hover:border-[#cbd5e1] dark:hover:border-[#e2c06d] flex-shrink-0 transition-all hover:scale-105"
                             title={img.prompt}
                           >
                             <img src={img.url} alt="" className="w-full h-full object-cover" />
@@ -3286,7 +3286,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                 </div>
                 {/* Visual Layout Template Switcher */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#f8fafc] block">
+                  <label className="text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] block">
                     1. Visual Layout Template:
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -3303,12 +3303,12 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                         onClick={() => setGraphicConfig(prev => ({ ...prev, template: tpl.id as GraphicTemplate }))}
                         className={`p-2.5 rounded-xl border text-left transition-all ${
                           graphicConfig.template === tpl.id
-                            ? 'bg-[#1e2d4d] border-[#38bdf8] text-[#38bdf8]'
-                            : 'bg-[#090d16] border-[#1e2d4d] text-[#94a3b8] hover:text-[#f8fafc]'
+                            ? 'bg-[#f1f5f9] dark:bg-[#1e293b] border-[#cbd5e1] dark:border-[#334155] text-[#0f172a] dark:text-[#f8fafc]'
+                            : 'bg-white dark:bg-[#0f172a] border-[#e2e8f0] dark:border-[#1e293b] text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white'
                         }`}
                       >
                         <span className="text-xs font-bold block">{tpl.label}</span>
-                        <span className="text-[9px] text-[#64748b] block">{tpl.desc}</span>
+                        <span className="text-[9px] text-[#64748b] dark:text-[#94a3b8] block">{tpl.desc}</span>
                       </button>
                     ))}
                   </div>
@@ -3316,7 +3316,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
 
                 {/* Brand Theme Selector */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#f8fafc] block">
+                  <label className="text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] block">
                     2. Corporate Brand Theme & Palette:
                   </label>
                   <div className="grid grid-cols-3 gap-2">
@@ -3325,15 +3325,15 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                       onClick={() => setGraphicConfig(prev => ({ ...prev, theme: 'gold_luxury', authorTag: 'Ghazi Wazir | CEO Bab Al-Khaleej' }))}
                       className={`p-3 rounded-xl border text-left transition-all ${
                         graphicConfig.theme === 'gold_luxury'
-                          ? 'bg-[#1e2d4d] border-[#d4af37] shadow-[0_0_15px_rgba(212,175,55,0.2)]'
-                          : 'bg-[#090d16] border-[#1e2d4d] hover:border-[#d4af37]/40'
+                          ? 'bg-[#f1f5f9] dark:bg-[#1e293b] border-[#cbd5e1] dark:border-[#334155] shadow-[0_0_15px_rgba(212,175,55,0.2)]'
+                          : 'bg-white dark:bg-[#0f172a] border-[#e2e8f0] dark:border-[#1e293b] hover:border-[#cbd5e1] dark:hover:border-[#e2c06d]'
                       }`}
                     >
                       <div className="flex items-center gap-1.5 mb-1">
-                        <span className="w-3 h-3 rounded-full bg-[#d4af37]" />
-                        <span className="text-xs font-bold text-[#e8c872]">Bab Al-Khaleej</span>
+                        <span className="w-3 h-3 rounded-full bg-[#9a7422]" />
+                        <span className="text-xs font-bold text-[#8c6d1f] dark:text-[#e2c06d]">Bab Al-Khaleej</span>
                       </div>
-                      <span className="text-[10px] text-[#94a3b8] block">Royal Gold & Obsidian</span>
+                      <span className="text-[10px] text-[#475569] dark:text-[#cbd5e1] block">Royal Gold & Obsidian</span>
                     </button>
 
                     <button
@@ -3341,15 +3341,15 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                       onClick={() => setGraphicConfig(prev => ({ ...prev, theme: 'cyber_azure', authorTag: 'Ghazi Wazir | Back for Brand LLC' }))}
                       className={`p-3 rounded-xl border text-left transition-all ${
                         graphicConfig.theme === 'cyber_azure'
-                          ? 'bg-[#1e2d4d] border-[#38bdf8] shadow-[0_0_15px_rgba(56,189,248,0.2)]'
-                          : 'bg-[#090d16] border-[#1e2d4d] hover:border-[#38bdf8]/40'
+                          ? 'bg-[#f1f5f9] dark:bg-[#1e293b] border-[#cbd5e1] dark:border-[#334155] shadow-[0_0_15px_rgba(56,189,248,0.2)]'
+                          : 'bg-white dark:bg-[#0f172a] border-[#e2e8f0] dark:border-[#1e293b] hover:border-[#cbd5e1] dark:hover:border-[#e2c06d]'
                       }`}
                     >
                       <div className="flex items-center gap-1.5 mb-1">
-                        <span className="w-3 h-3 rounded-full bg-[#38bdf8]" />
-                        <span className="text-xs font-bold text-[#38bdf8]">Back for Brand</span>
+                        <span className="w-3 h-3 rounded-full bg-[#0f172a]" />
+                        <span className="text-xs font-bold text-[#0f172a] dark:text-[#f8fafc]">Back for Brand</span>
                       </div>
-                      <span className="text-[10px] text-[#94a3b8] block">Cyber Azure & Slate</span>
+                      <span className="text-[10px] text-[#475569] dark:text-[#cbd5e1] block">Cyber Azure & Slate</span>
                     </button>
 
                     <button
@@ -3357,22 +3357,22 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                       onClick={() => setGraphicConfig(prev => ({ ...prev, theme: 'executive_sovereign', authorTag: 'Ghazi Wazir | Executive Ecosystem' }))}
                       className={`p-3 rounded-xl border text-left transition-all ${
                         graphicConfig.theme === 'executive_sovereign'
-                          ? 'bg-[#1e2d4d] border-[#a855f7] shadow-[0_0_15px_rgba(168,85,247,0.2)]'
-                          : 'bg-[#090d16] border-[#1e2d4d] hover:border-[#a855f7]/40'
+                          ? 'bg-[#f1f5f9] dark:bg-[#1e293b] border-[#a855f7] shadow-[0_0_15px_rgba(168,85,247,0.2)]'
+                          : 'bg-white dark:bg-[#0f172a] border-[#e2e8f0] dark:border-[#1e293b] hover:border-[#a855f7]/40'
                       }`}
                     >
                       <div className="flex items-center gap-1.5 mb-1">
-                        <span className="w-3 h-3 rounded-full bg-gradient-to-r from-[#d4af37] to-[#38bdf8]" />
-                        <span className="text-xs font-bold text-[#f8fafc]">Executive Hub</span>
+                        <span className="w-3 h-3 rounded-full bg-gradient-to-r from-[#d4af37] to-[#334155]" />
+                        <span className="text-xs font-bold text-[#0f172a] dark:text-[#f8fafc]">Executive Hub</span>
                       </div>
-                      <span className="text-[10px] text-[#94a3b8] block">Dual Prestige Sovereign</span>
+                      <span className="text-[10px] text-[#475569] dark:text-[#cbd5e1] block">Dual Prestige Sovereign</span>
                     </button>
                   </div>
                 </div>
 
                 {/* Aspect Ratio Selector */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#f8fafc] block">
+                  <label className="text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] block">
                     3. Platform Canvas Dimensions:
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -3388,12 +3388,12 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                         onClick={() => setGraphicConfig(prev => ({ ...prev, aspectRatio: r.id as GraphicAspectRatio }))}
                         className={`p-2.5 rounded-xl border text-center transition-all ${
                           graphicConfig.aspectRatio === r.id
-                            ? 'bg-[#1e2d4d] border-[#38bdf8] text-[#38bdf8]'
-                            : 'bg-[#090d16] border-[#1e2d4d] text-[#94a3b8] hover:text-[#f8fafc]'
+                            ? 'bg-[#f1f5f9] dark:bg-[#1e293b] border-[#cbd5e1] dark:border-[#334155] text-[#0f172a] dark:text-[#f8fafc]'
+                            : 'bg-white dark:bg-[#0f172a] border-[#e2e8f0] dark:border-[#1e293b] text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white'
                         }`}
                       >
                         <span className="text-xs font-bold block">{r.label}</span>
-                        <span className="text-[9px] text-[#64748b] block">{r.note}</span>
+                        <span className="text-[9px] text-[#64748b] dark:text-[#94a3b8] block">{r.note}</span>
                       </button>
                     ))}
                   </div>
@@ -3402,50 +3402,50 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                 {/* Text Content Inputs */}
                 <div className="space-y-3">
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-[#f8fafc] block">Headline Text:</label>
+                    <label className="text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] block">Headline Text:</label>
                     <input
                       type="text"
                       value={graphicConfig.headline}
                       onChange={e => setGraphicConfig(prev => ({ ...prev, headline: e.target.value }))}
-                      className="w-full px-3.5 py-2 rounded-xl bg-[#090d16] border border-[#1e2d4d] text-xs font-bold text-[#f8fafc] focus:border-[#38bdf8] focus:outline-none"
+                      className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-xs font-bold text-[#0f172a] dark:text-[#f8fafc] focus:border-[#cbd5e1] dark:focus:border-[#e2c06d] focus:outline-none"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-[#f8fafc] block">Subheadline / Feature Bullet:</label>
+                    <label className="text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] block">Subheadline / Feature Bullet:</label>
                     <input
                       type="text"
                       value={graphicConfig.subheadline}
                       onChange={e => setGraphicConfig(prev => ({ ...prev, subheadline: e.target.value }))}
-                      className="w-full px-3.5 py-2 rounded-xl bg-[#090d16] border border-[#1e2d4d] text-xs text-[#f8fafc] focus:border-[#38bdf8] focus:outline-none"
+                      className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-xs text-[#0f172a] dark:text-[#f8fafc] focus:border-[#cbd5e1] dark:focus:border-[#e2c06d] focus:outline-none"
                     />
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-[#f8fafc] block">Badge Label:</label>
+                      <label className="text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] block">Badge Label:</label>
                       <input
                         type="text"
                         value={graphicConfig.badge}
                         onChange={e => setGraphicConfig(prev => ({ ...prev, badge: e.target.value }))}
-                        className="w-full px-3 py-1.5 rounded-xl bg-[#090d16] border border-[#1e2d4d] text-xs text-[#f8fafc] focus:border-[#38bdf8] focus:outline-none"
+                        className="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-xs text-[#0f172a] dark:text-[#f8fafc] focus:border-[#cbd5e1] dark:focus:border-[#e2c06d] focus:outline-none"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-[#f8fafc] block">CTA Button Label:</label>
+                      <label className="text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] block">CTA Button Label:</label>
                       <input
                         type="text"
                         value={graphicConfig.ctaText}
                         onChange={e => setGraphicConfig(prev => ({ ...prev, ctaText: e.target.value }))}
-                        className="w-full px-3 py-1.5 rounded-xl bg-[#090d16] border border-[#1e2d4d] text-xs text-[#f8fafc] focus:border-[#38bdf8] focus:outline-none"
+                        className="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-xs text-[#0f172a] dark:text-[#f8fafc] focus:border-[#cbd5e1] dark:focus:border-[#e2c06d] focus:outline-none"
                       />
                     </div>
                   </div>
 
                   {/* Trust Sticker Badges Quick Selector */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#f8fafc] block">Sticker Overlay:</label>
+                    <label className="text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] block">Sticker Overlay:</label>
                     <div className="flex flex-wrap gap-1.5">
                       {[
                         '100% FOREIGN OWNERSHIP',
@@ -3460,8 +3460,8 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                           onClick={() => setGraphicConfig(prev => ({ ...prev, stickerText: stk }))}
                           className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all ${
                             graphicConfig.stickerText === stk
-                              ? 'bg-[#eab308] text-[#090d16]'
-                              : 'bg-[#090d16] text-[#94a3b8] hover:text-[#f8fafc] border border-[#1e2d4d]'
+                              ? 'bg-[#0f172a] text-white'
+                              : 'bg-white dark:bg-[#0f172a] text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white border border-[#e2e8f0] dark:border-[#1e293b]'
                           }`}
                         >
                           {stk}
@@ -3472,23 +3472,23 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                 </div>
 
                 {/* Toggles */}
-                <div className="p-3 bg-[#090d16] rounded-xl border border-[#1e2d4d] grid grid-cols-2 gap-3">
-                  <label className="flex items-center gap-2 cursor-pointer text-xs text-[#f8fafc]">
+                <div className="p-3 bg-white dark:bg-[#0f172a] rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] grid grid-cols-2 gap-3">
+                  <label className="flex items-center gap-2 cursor-pointer text-xs text-[#0f172a] dark:text-[#f8fafc]">
                     <input
                       type="checkbox"
                       checked={graphicConfig.showPhoto}
                       onChange={e => setGraphicConfig(prev => ({ ...prev, showPhoto: e.target.checked }))}
-                      className="rounded border-[#1e2d4d] text-[#38bdf8] focus:ring-0"
+                      className="rounded border-[#e2e8f0] dark:border-[#1e293b] text-[#0f172a] dark:text-[#f8fafc] focus:ring-0"
                     />
                     <span>Show CEO Portrait</span>
                   </label>
 
-                  <label className="flex items-center gap-2 cursor-pointer text-xs text-[#f8fafc]">
+                  <label className="flex items-center gap-2 cursor-pointer text-xs text-[#0f172a] dark:text-[#f8fafc]">
                     <input
                       type="checkbox"
                       checked={graphicConfig.showWatermark}
                       onChange={e => setGraphicConfig(prev => ({ ...prev, showWatermark: e.target.checked }))}
-                      className="rounded border-[#1e2d4d] text-[#38bdf8] focus:ring-0"
+                      className="rounded border-[#e2e8f0] dark:border-[#1e293b] text-[#0f172a] dark:text-[#f8fafc] focus:ring-0"
                     />
                     <span>Show Brand Seal</span>
                   </label>
@@ -3498,21 +3498,21 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
               {/* Graphic Canvas Live Preview (Right) */}
               <div className="lg:col-span-7 space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#94a3b8] flex items-center gap-1.5">
-                    <Eye className="w-3.5 h-3.5 text-[#38bdf8]" />
+                  <span className="text-xs font-semibold text-[#475569] dark:text-[#cbd5e1] flex items-center gap-1.5">
+                    <Eye className="w-3.5 h-3.5 text-[#0f172a] dark:text-[#f8fafc]" />
                     <span>Real-Time Scaled Vector Preview ({canvasWidth} × {canvasHeight}px)</span>
                   </span>
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-[#1e2d4d] text-[#38bdf8] font-mono">
+                  <span className="text-[10px] px-2 py-0.5 rounded bg-[#f1f5f9] dark:bg-[#1e293b] text-[#0f172a] dark:text-[#f8fafc] font-mono">
                     Template: {graphicConfig.template} • {graphicConfig.aspectRatio}
                   </span>
                 </div>
 
                 {/* Container for SVG Canvas */}
-                <div className="p-4 bg-[#090d16] border border-[#1e2d4d] rounded-2xl flex items-center justify-center min-h-[460px] shadow-2xl overflow-hidden">
+                <div className="p-4 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl flex items-center justify-center min-h-[460px] shadow-2xl overflow-hidden">
                   <svg
                     ref={svgCanvasRef}
                     viewBox={`0 0 ${canvasWidth} ${canvasHeight}`}
-                    className="max-h-[520px] w-auto max-w-full drop-shadow-2xl rounded-xl border border-[#1e2d4d]/60"
+                    className="max-h-[520px] w-auto max-w-full drop-shadow-2xl rounded-xl border border-[#e2e8f0]/60 dark:border-[#1e293b]/60"
                     xmlns="http://www.w3.org/2000/svg"
                   >
                     <defs>
@@ -3790,21 +3790,21 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                 </div>
 
                 {/* AI Image Generation Prompt Card */}
-                <div className="p-4 bg-[#090d16] border border-[#1e2d4d] rounded-2xl space-y-2">
+                <div className="p-4 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#e8c872] flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-[#8c6d1f] dark:text-[#e2c06d] flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5" />
                       <span>Ready-to-Use AI Image Prompt (Midjourney / Gemini / DALL-E):</span>
                     </span>
                     <button
                       type="button"
                       onClick={() => handleCopy(aiImagePrompt, 'ai_prompt')}
-                      className="text-[11px] text-[#38bdf8] hover:underline font-semibold"
+                      className="text-[11px] text-[#0f172a] dark:text-[#f8fafc] hover:underline font-semibold"
                     >
                       {copiedKey === 'ai_prompt' ? 'Copied!' : 'Copy Prompt'}
                     </button>
                   </div>
-                  <p className="text-xs text-[#cbd5e1] font-mono leading-relaxed bg-[#131d33] p-3 rounded-xl border border-[#1e2d4d]/60 select-all">
+                  <p className="text-xs text-[#475569] dark:text-[#cbd5e1] font-mono leading-relaxed bg-white dark:bg-[#0f172a] p-3 rounded-xl border border-[#e2e8f0]/60 dark:border-[#1e293b]/60 select-all">
                     {aiImagePrompt}
                   </p>
                 </div>
@@ -3817,16 +3817,16 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
       {/* TAB 4: Hashtags & Keyword Suite */}
       {activeTab === 'hashtags' && (
         <div className="space-y-6">
-          <div className="p-6 bg-[#131d33] border border-[#1e2d4d] rounded-2xl shadow-xl space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1e2d4d] pb-4">
+          <div className="p-6 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl shadow-xl space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e2e8f0] dark:border-[#1e293b] pb-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <Hash className="w-5 h-5 text-[#38bdf8]" />
-                  <h3 className="font-heading font-bold text-base text-[#f8fafc]">
+                  <Hash className="w-5 h-5 text-[#0f172a] dark:text-[#f8fafc]" />
+                  <h3 className="font-heading font-bold text-base text-[#0f172a] dark:text-[#f8fafc]">
                     Hashtags & Keyword Authority Suite
                   </h3>
                 </div>
-                <p className="text-xs text-[#94a3b8]">
+                <p className="text-xs text-[#475569] dark:text-[#cbd5e1]">
                   Curate high-intent hashtags and append them directly to your cross-platform drafts.
                 </p>
               </div>
@@ -3835,7 +3835,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                 <button
                   type="button"
                   onClick={insertTagsIntoCurrentDraft}
-                  className="px-3.5 py-2 rounded-xl bg-[#38bdf8] hover:bg-[#0ea5e9] text-[#090d16] text-xs font-bold flex items-center gap-1.5 shadow-md transition-all"
+                  className="px-3.5 py-2 rounded-xl bg-[#0f172a] hover:bg-[#0f172a] text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition-all"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Insert into {ALL_PLATFORM_CONFIG[selectedPreviewPlatform].name}</span>
@@ -3844,18 +3844,18 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                 <button
                   type="button"
                   onClick={() => handleCopy(selectedHashtags.join(' '), 'tags')}
-                  className="px-3.5 py-2 rounded-xl bg-[#1e2d4d] hover:bg-[#2a3f6d] text-xs font-semibold text-[#f8fafc] border border-[#38bdf8]/30 flex items-center gap-1.5 transition-all"
+                  className="px-3.5 py-2 rounded-xl bg-[#f1f5f9] dark:bg-[#1e293b] hover:bg-[#e2e8f0] dark:hover:bg-[#334155] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] border border-[#cbd5e1]/30 dark:border-[#334155]/30 flex items-center gap-1.5 transition-all"
                 >
-                  <Copy className="w-3.5 h-3.5 text-[#38bdf8]" />
+                  <Copy className="w-3.5 h-3.5 text-[#0f172a] dark:text-[#f8fafc]" />
                   <span>{copiedKey === 'tags' ? 'Copied All!' : 'Copy All Selected'}</span>
                 </button>
               </div>
             </div>
 
             {/* Selected Hashtags Box */}
-            <div className="p-4 bg-[#090d16] border border-[#1e2d4d] rounded-xl space-y-2">
+            <div className="p-4 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-xl space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#f8fafc]">
+                <span className="text-xs font-bold text-[#0f172a] dark:text-[#f8fafc]">
                   Currently Selected Hashtags ({selectedHashtags.length}):
                 </span>
                 <button
@@ -3869,18 +3869,18 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
 
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 {selectedHashtags.length === 0 ? (
-                  <span className="text-xs text-[#64748b] italic">No hashtags selected. Click from the banks below.</span>
+                  <span className="text-xs text-[#64748b] dark:text-[#94a3b8] italic">No hashtags selected. Click from the banks below.</span>
                 ) : (
                   selectedHashtags.map((tag, idx) => (
                     <span
                       key={idx}
-                      className="px-2.5 py-1 rounded-lg text-xs bg-[#1e2d4d] text-[#38bdf8] border border-[#38bdf8]/40 flex items-center gap-1.5"
+                      className="px-2.5 py-1 rounded-lg text-xs bg-[#f1f5f9] dark:bg-[#1e293b] text-[#0f172a] dark:text-[#f8fafc] border border-[#cbd5e1]/40 dark:border-[#334155]/40 flex items-center gap-1.5"
                     >
                       <span>{tag}</span>
                       <button
                         type="button"
                         onClick={() => toggleHashtag(tag)}
-                        className="text-[#94a3b8] hover:text-[#ef4444]"
+                        className="text-[#475569] dark:text-[#cbd5e1] hover:text-[#ef4444]"
                       >
                         &times;
                       </button>
@@ -3898,12 +3898,12 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                 onChange={e => setCustomTagInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && addCustomTag()}
                 placeholder="Add custom hashtag (e.g. #BahrainFintech)..."
-                className="flex-1 px-3.5 py-2 rounded-xl bg-[#090d16] border border-[#1e2d4d] text-xs text-[#f8fafc] focus:border-[#38bdf8] focus:outline-none"
+                className="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-xs text-[#0f172a] dark:text-[#f8fafc] focus:border-[#cbd5e1] dark:focus:border-[#e2c06d] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={addCustomTag}
-                className="px-3.5 py-2 rounded-xl bg-[#1e2d4d] hover:bg-[#2a3f6d] text-xs font-bold text-[#38bdf8] border border-[#38bdf8]/30 transition-all"
+                className="px-3.5 py-2 rounded-xl bg-[#f1f5f9] dark:bg-[#1e293b] hover:bg-[#e2e8f0] dark:hover:bg-[#334155] text-xs font-bold text-[#0f172a] dark:text-[#f8fafc] border border-[#cbd5e1]/30 dark:border-[#334155]/30 transition-all"
               >
                 + Add Tag
               </button>
@@ -3911,14 +3911,14 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
 
             {/* Categorized Hashtag Banks */}
             <div className="space-y-4 pt-2">
-              <span className="text-xs font-bold text-[#94a3b8] uppercase tracking-wider block">
+              <span className="text-xs font-bold text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider block">
                 Verified Curated Hashtag Banks:
               </span>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {Object.entries(CURATED_HASHTAG_BANKS).map(([category, tags]) => (
-                  <div key={category} className="p-4 bg-[#090d16] border border-[#1e2d4d] rounded-xl space-y-2.5">
-                    <span className="text-xs font-bold text-[#f8fafc] block border-b border-[#1e2d4d] pb-1.5">
+                  <div key={category} className="p-4 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-xl space-y-2.5">
+                    <span className="text-xs font-bold text-[#0f172a] dark:text-[#f8fafc] block border-b border-[#e2e8f0] dark:border-[#1e293b] pb-1.5">
                       {category}
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -3931,8 +3931,8 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                             onClick={() => toggleHashtag(tag)}
                             className={`px-2 py-0.5 rounded text-[11px] font-medium transition-all ${
                               isSelected
-                                ? 'bg-[#38bdf8] text-[#090d16] font-bold shadow-sm'
-                                : 'bg-[#131d33] text-[#94a3b8] hover:text-[#f8fafc] hover:bg-[#1e2d4d] border border-[#1e2d4d]'
+                                ? 'bg-[#0f172a] text-white font-bold shadow-sm'
+                                : 'bg-white dark:bg-[#0f172a] text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white hover:bg-[#f1f5f9] dark:hover:bg-[#1e293b] border border-[#e2e8f0] dark:border-[#1e293b]'
                             }`}
                           >
                             {tag}
@@ -3946,11 +3946,11 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
             </div>
 
             {/* Density Guide */}
-            <div className="p-4 bg-[#090d16] border border-[#1e2d4d] rounded-xl space-y-2">
-              <span className="text-xs font-bold text-[#e8c872] block">
+            <div className="p-4 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-xl space-y-2">
+              <span className="text-xs font-bold text-[#8c6d1f] dark:text-[#e2c06d] block">
                 Algorithm Density Guidelines by Platform:
               </span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 text-[11px] text-[#94a3b8]">
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 text-[11px] text-[#475569] dark:text-[#cbd5e1]">
                 <div>• Facebook: 3–6 tags</div>
                 <div>• X / Twitter: 1–2 tags</div>
                 <div>• LinkedIn: 3–5 tags</div>
@@ -3967,9 +3967,9 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
       {activeTab === 'queue' && (
         <div className="space-y-6">
           {/* Filters Bar */}
-          <div className="p-4 bg-[#131d33] border border-[#1e2d4d] rounded-2xl flex flex-wrap items-center justify-between gap-4">
+          <div className="p-4 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-[#94a3b8] flex items-center gap-1.5">
+              <span className="text-xs font-semibold text-[#475569] dark:text-[#cbd5e1] flex items-center gap-1.5">
                 <Sliders className="w-3.5 h-3.5" />
                 <span>Filters:</span>
               </span>
@@ -3977,7 +3977,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
               <select
                 value={queueFilterPlatform}
                 onChange={e => setQueueFilterPlatform(e.target.value)}
-                className="bg-[#090d16] border border-[#1e2d4d] rounded-xl text-xs text-[#f8fafc] px-3 py-1.5 focus:border-[#38bdf8] focus:outline-none"
+                className="bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-xl text-xs text-[#0f172a] dark:text-[#f8fafc] px-3 py-1.5 focus:border-[#cbd5e1] dark:focus:border-[#e2c06d] focus:outline-none"
               >
                 <option value="all">All 14 Channels</option>
                 {Object.keys(ALL_PLATFORM_CONFIG).map(pKey => (
@@ -3990,7 +3990,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
               <select
                 value={queueFilterStatus}
                 onChange={e => setQueueFilterStatus(e.target.value)}
-                className="bg-[#090d16] border border-[#1e2d4d] rounded-xl text-xs text-[#f8fafc] px-3 py-1.5 focus:border-[#38bdf8] focus:outline-none"
+                className="bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-xl text-xs text-[#0f172a] dark:text-[#f8fafc] px-3 py-1.5 focus:border-[#cbd5e1] dark:focus:border-[#e2c06d] focus:outline-none"
               >
                 <option value="all">All Statuses</option>
                 <option value="PUBLISHED">Published</option>
@@ -4000,7 +4000,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
               </select>
             </div>
 
-            <span className="text-xs text-[#94a3b8]">
+            <span className="text-xs text-[#475569] dark:text-[#cbd5e1]">
               Showing {data?.posts.length || 0} Posts across All Channels
             </span>
           </div>
@@ -4008,10 +4008,10 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
           {/* Posts List */}
           <div className="space-y-4">
             {(!data?.posts || data.posts.length === 0) ? (
-              <div className="p-12 text-center bg-[#131d33] border border-[#1e2d4d] rounded-2xl space-y-3">
-                <Share2 className="w-8 h-8 text-[#64748b] mx-auto" />
-                <h4 className="text-sm font-bold text-[#f8fafc]">No Posts in Queue</h4>
-                <p className="text-xs text-[#94a3b8]">
+              <div className="p-12 text-center bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl space-y-3">
+                <Share2 className="w-8 h-8 text-[#64748b] dark:text-[#94a3b8] mx-auto" />
+                <h4 className="text-sm font-bold text-[#0f172a] dark:text-[#f8fafc]">No Posts in Queue</h4>
+                <p className="text-xs text-[#475569] dark:text-[#cbd5e1]">
                   Use the 'Facebook, X & Multi-Platform Copy' tab to generate and syndicate new campaigns.
                 </p>
               </div>
@@ -4026,7 +4026,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                   return (
                     <div
                       key={post.id}
-                      className="p-5 bg-[#131d33] border border-[#1e2d4d] rounded-2xl shadow-lg space-y-4 hover:border-[#38bdf8]/40 transition-all"
+                      className="p-5 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl shadow-lg space-y-4 hover:border-[#cbd5e1] dark:hover:border-[#e2c06d] transition-all"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="space-y-1">
@@ -4034,33 +4034,33 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                             <span
                               className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider ${
                                 isPublished
-                                  ? 'bg-[#22c55e]/15 text-[#22c55e] border border-[#22c55e]/30'
+                                  ? 'bg-[#0f172a]/15 text-[#0f172a] dark:text-[#f8fafc] border border-[#cbd5e1]/30 dark:border-[#334155]/30'
                                   : isScheduled
-                                  ? 'bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/30'
-                                  : 'bg-[#64748b]/15 text-[#94a3b8] border border-[#64748b]/30'
+                                  ? 'bg-[#0f172a]/15 text-[#0f172a] dark:text-[#f8fafc] border border-[#cbd5e1]/30 dark:border-[#334155]/30'
+                                  : 'bg-[#64748b]/15 text-[#475569] dark:text-[#cbd5e1] border border-[#64748b]/30'
                               }`}
                             >
                               {post.status}
                             </span>
                             {post.postType === 'video_shorts' ? (
-                              <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-[#00f2fe]/20 text-[#00f2fe] border border-[#00f2fe]/40 flex items-center gap-1">
+                              <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-[#0f172a]/20 text-[#1e293b] dark:text-[#e2e8f0] border border-[#cbd5e1]/40 dark:border-[#334155]/40 flex items-center gap-1">
                                 <Film className="w-2.5 h-2.5" />
                                 9:16 Video Shorts
                               </span>
                             ) : post.postType === 'graphic_post' ? (
-                              <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-[#d4af37]/20 text-[#e8c872] border border-[#d4af37]/40 flex items-center gap-1">
+                              <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-[#9a7422]/20 text-[#8c6d1f] dark:text-[#e2c06d] border border-[#cbd5e1]/40 dark:border-[#334155]/40 flex items-center gap-1">
                                 <ImageIcon className="w-2.5 h-2.5" />
                                 Graphic Post
                               </span>
                             ) : null}
-                            <span className="text-[11px] font-bold text-[#e8c872]">
+                            <span className="text-[11px] font-bold text-[#8c6d1f] dark:text-[#e2c06d]">
                               {post.entity}
                             </span>
-                            <span className="text-[10px] text-[#64748b]">
+                            <span className="text-[10px] text-[#64748b] dark:text-[#94a3b8]">
                               ID: {post.id}
                             </span>
                           </div>
-                          <h4 className="text-base font-heading font-bold text-[#f8fafc]">
+                          <h4 className="text-base font-heading font-bold text-[#0f172a] dark:text-[#f8fafc]">
                             {post.topic}
                           </h4>
                         </div>
@@ -4070,7 +4070,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                             <button
                               type="button"
                               onClick={() => handlePublishNow(post.id)}
-                              className="px-3 py-1.5 rounded-xl bg-[#22c55e] hover:bg-[#16a34a] text-[#090d16] font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all"
+                              className="px-3 py-1.5 rounded-xl bg-[#0f172a] hover:bg-[#0f172a] text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all"
                             >
                               <Send className="w-3 h-3" />
                               <span>Publish Now</span>
@@ -4080,7 +4080,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                           <button
                             type="button"
                             onClick={() => handleDeletePost(post.id)}
-                            className="p-1.5 rounded-xl bg-[#090d16] text-[#64748b] hover:text-[#ef4444] border border-[#1e2d4d] transition-colors"
+                            className="p-1.5 rounded-xl bg-white dark:bg-[#0f172a] text-[#64748b] dark:text-[#94a3b8] hover:text-[#ef4444] border border-[#e2e8f0] dark:border-[#1e293b] transition-colors"
                             title="Delete Post"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -4090,7 +4090,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
 
                       {/* Platforms Badge Strip */}
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[10px] text-[#94a3b8] mr-1">Syndicated to:</span>
+                        <span className="text-[10px] text-[#475569] dark:text-[#cbd5e1] mr-1">Syndicated to:</span>
                         {post.platforms.map(pKey => {
                           const cfg = ALL_PLATFORM_CONFIG[pKey];
                           if (!cfg) return null;
@@ -4108,21 +4108,21 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
 
                       {/* Attached Media Thumbnail Preview */}
                       {(post.imageUrl || post.videoUrl) && (
-                        <div className="flex items-center gap-3 p-2.5 bg-[#090d16] rounded-xl border border-[#1e2d4d]">
+                        <div className="flex items-center gap-3 p-2.5 bg-white dark:bg-[#0f172a] rounded-xl border border-[#e2e8f0] dark:border-[#1e293b]">
                           <div className="w-16 h-12 rounded-lg bg-black/60 overflow-hidden border border-white/10 flex-shrink-0 flex items-center justify-center">
                             {post.videoUrl ? (
                               <video src={post.videoUrl} className="w-full h-full object-cover" muted loop autoPlay playsInline />
                             ) : post.imageUrl ? (
                               <img src={post.imageUrl} alt={post.topic} className="w-full h-full object-cover" />
                             ) : (
-                              <Film className="w-4 h-4 text-[#38bdf8]" />
+                              <Film className="w-4 h-4 text-[#0f172a] dark:text-[#f8fafc]" />
                             )}
                           </div>
                           <div className="text-[11px] space-y-0.5 flex-1 min-w-0">
-                            <span className="font-bold text-[#f8fafc] block truncate">
+                            <span className="font-bold text-[#0f172a] dark:text-[#f8fafc] block truncate">
                               {post.videoUrl ? '🎬 9:16 Kinetic Video Loop Attached' : '🖼️ Branded Visual Artwork Attached'}
                             </span>
-                            <span className="text-[10px] text-[#94a3b8] block truncate font-mono">
+                            <span className="text-[10px] text-[#475569] dark:text-[#cbd5e1] block truncate font-mono">
                               {post.videoUrl ? 'HD Royalty-Free Loop + Subtitle Sync' : 'High-Res Branded Social Artwork'}
                             </span>
                           </div>
@@ -4133,7 +4133,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                                 handleSelectFreeVideo({ id: post.id, videoUrl: post.videoUrl, title: post.topic });
                                 setActiveTab('shorts');
                               }}
-                              className="px-2.5 py-1 rounded-lg bg-[#00f2fe]/20 text-[#00f2fe] hover:bg-[#00f2fe]/30 text-[10px] font-bold uppercase transition-all"
+                              className="px-2.5 py-1 rounded-lg bg-[#0f172a]/20 text-[#1e293b] dark:text-[#e2e8f0] hover:bg-[#0f172a]/30 text-[10px] font-bold uppercase transition-all"
                             >
                               Play in Shorts
                             </button>
@@ -4142,18 +4142,18 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                       )}
 
                       {/* Snippet Preview */}
-                      <div className="p-3 bg-[#090d16] rounded-xl border border-[#1e2d4d] text-xs text-[#cbd5e1] line-clamp-3 leading-relaxed">
+                      <div className="p-3 bg-white dark:bg-[#0f172a] rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] text-xs text-[#475569] dark:text-[#cbd5e1] line-clamp-3 leading-relaxed">
                         {post.content.facebook || post.content.x || post.content.linkedin || post.content.meta || post.content.twitter || post.content.blog || 'No snippet preview'}
                       </div>
 
                       {/* Metrics & Timing Row */}
-                      <div className="flex flex-wrap items-center justify-between text-[11px] text-[#94a3b8] pt-1 border-t border-[#1e2d4d]/60">
+                      <div className="flex flex-wrap items-center justify-between text-[11px] text-[#475569] dark:text-[#cbd5e1] pt-1 border-t border-[#e2e8f0]/60 dark:border-[#1e293b]/60">
                         <div className="flex items-center gap-4">
                           <span>
                             Created: {new Date(post.createdAt).toLocaleDateString()}
                           </span>
                           {post.funnelTarget && (
-                            <span className="text-[#38bdf8]">
+                            <span className="text-[#0f172a] dark:text-[#f8fafc]">
                               Funnel: {post.funnelTarget}
                             </span>
                           )}
@@ -4161,13 +4161,13 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
 
                         {post.metrics && (
                           <div className="flex items-center gap-3">
-                            <span className="text-[#f8fafc]">
+                            <span className="text-[#0f172a] dark:text-[#f8fafc]">
                               👁️ {post.metrics.impressions?.toLocaleString() || 0} imp
                             </span>
                             <span className="text-[#a855f7]">
                               🔗 {post.metrics.clicks || 0} clicks
                             </span>
-                            <span className="text-[#22c55e] font-bold">
+                            <span className="text-[#0f172a] dark:text-[#f8fafc] font-bold">
                               🎯 {post.metrics.leads || 0} leads
                             </span>
                           </div>
@@ -4185,22 +4185,21 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
       {activeTab === 'autopilot' && (
         <div className="space-y-8 animate-fade-in">
           {/* Top Hero Banner */}
-          <div className="p-6 sm:p-8 bg-gradient-to-r from-[#131d33] via-[#090d16] to-[#131d33] border border-[#22c55e]/30 rounded-2xl shadow-2xl relative overflow-hidden">
-            <div className="absolute -right-10 -top-10 w-64 h-64 bg-[#22c55e]/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="p-6 sm:p-8 bg-gradient-to-r from-[#0f172a] via-[#1e293b] to-[#0f172a] border border-[#334155] rounded-2xl shadow-2xl relative overflow-hidden">
+            <div className="absolute -right-10 -top-10 w-64 h-64 bg-[#8c6d1f]/15 rounded-full blur-3xl pointer-events-none" />
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-2 max-w-2xl">
                 <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#22c55e]/20 text-[#22c55e] border border-[#22c55e]/40 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[#22c55e] animate-ping inline-block" />
+                  <span className="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#1e293b] text-[#e2c06d] border border-[#b48a32]/60 flex items-center gap-1.5">
                     24/7 Autopilot Engine Active
                   </span>
-                  <span className="text-xs font-mono text-[#94a3b8]">Cadence: {autopilot.frequency}</span>
+                  <span className="text-xs font-mono text-[#cbd5e1]">Cadence: {autopilot.frequency}</span>
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-heading font-black text-white">
+                <h2 className="text-2xl sm:text-3xl font-heading font-bold text-white">
                   Autonomous Multi-Platform Content & Video Autopilot
                 </h2>
-                <p className="text-xs sm:text-sm text-[#94a3b8] leading-relaxed">
-                  Generates synchronized high-converting copywriting for all 14 networks, pairs with <strong>Free AI Generated Branded Artwork (FLUX / Gemini)</strong> and <strong>Curated 9:16 HD Video Loops</strong>, and schedules or publishes directly to your pipeline 24/7.
+                <p className="text-xs sm:text-sm text-[#cbd5e1] leading-relaxed">
+                  Generates synchronized high-converting copywriting for all 14 networks, pairs with <strong className="text-white">Free AI Generated Branded Artwork (FLUX / Gemini)</strong> and <strong className="text-white">Curated 9:16 HD Video Loops</strong>, and schedules or publishes directly to your pipeline 24/7.
                 </p>
               </div>
 
@@ -4210,50 +4209,50 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                   type="button"
                   onClick={handleRunAutopilotCycle}
                   disabled={runningAutopilot}
-                  className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#22c55e] via-[#16a34a] to-[#15803d] hover:from-[#16a34a] hover:to-[#15803d] text-[#090d16] font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(34,197,94,0.4)] transition-all disabled:opacity-50"
+                  className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#8c6d1f] to-[#b48a32] hover:from-[#7a5e18] hover:to-[#8c6d1f] text-white font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition-all disabled:opacity-50"
                 >
                   <Zap className={`w-4 h-4 ${runningAutopilot ? 'animate-spin' : ''}`} />
                   <span>{runningAutopilot ? 'Generating Post & Video...' : '⚡ Trigger Autopilot Cycle Now'}</span>
                 </button>
 
-                <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#090d16]/80 border border-[#1e2d4d] text-[11px] text-[#94a3b8]">
+                <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#1e293b] border border-[#334155] text-[11px] text-[#cbd5e1]">
                   <span>Cadence Frequency:</span>
-                  <span className="font-bold text-[#f8fafc] capitalize">{autopilot.frequency}</span>
+                  <span className="font-bold text-[#e2c06d] capitalize">{autopilot.frequency}</span>
                 </div>
               </div>
             </div>
           </div>
 
           {/* End-to-End Integration Blueprint (How It Works) */}
-          <div className="p-6 bg-[#131d33] border border-[#1e2d4d] rounded-2xl space-y-6">
-            <div className="flex items-center justify-between border-b border-[#1e2d4d] pb-4">
+          <div className="p-6 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl space-y-6">
+            <div className="flex items-center justify-between border-b border-[#e2e8f0] dark:border-[#1e293b] pb-4">
               <div className="space-y-1">
-                <h3 className="font-heading font-bold text-base text-[#f8fafc] flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-[#38bdf8]" />
+                <h3 className="font-heading font-bold text-base text-[#0f172a] dark:text-[#f8fafc] flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-[#0f172a] dark:text-[#f8fafc]" />
                   <span>End-to-End Integration Blueprint: How Posts & Videos Are Generated Automatically</span>
                 </h3>
-                <p className="text-xs text-[#94a3b8]">
+                <p className="text-xs text-[#475569] dark:text-[#cbd5e1]">
                   From strategic topic selection to multi-platform copy, AI visual generation, kinetic video rendering, and API syndication.
                 </p>
               </div>
-              <span className="px-2.5 py-1 rounded-lg bg-[#38bdf8]/10 text-[#38bdf8] text-[11px] font-mono border border-[#38bdf8]/30">
+              <span className="px-2.5 py-1 rounded-lg bg-[#0f172a]/10 text-[#0f172a] dark:text-[#f8fafc] text-[11px] font-mono border border-[#cbd5e1]/30 dark:border-[#334155]/30">
                 100% Free API Pipeline
               </span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {/* Step 1 */}
-              <div className="p-4 bg-[#090d16] border border-[#1e2d4d] rounded-xl space-y-3 relative group hover:border-[#38bdf8]/50 transition-all">
-                <div className="w-8 h-8 rounded-lg bg-[#38bdf8]/20 border border-[#38bdf8]/40 flex items-center justify-center text-[#38bdf8] font-bold text-xs">
+              <div className="p-4 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-xl space-y-3 relative group hover:border-[#cbd5e1] dark:hover:border-[#e2c06d] transition-all">
+                <div className="w-8 h-8 rounded-lg bg-[#0f172a]/20 border border-[#cbd5e1]/40 dark:border-[#334155]/40 flex items-center justify-center text-[#0f172a] dark:text-[#f8fafc] font-bold text-xs">
                   01
                 </div>
-                <h4 className="font-heading font-bold text-sm text-[#f8fafc]">
+                <h4 className="font-heading font-bold text-sm text-[#0f172a] dark:text-[#f8fafc]">
                   AI Multi-Platform Copywriting
                 </h4>
-                <p className="text-xs text-[#94a3b8] leading-relaxed">
+                <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
                   Gemini 3.8 Flash automatically writes synchronized, channel-optimized copy for all 14 networks:
                 </p>
-                <div className="space-y-1 text-[11px] text-[#cbd5e1] font-mono bg-[#131d33] p-2.5 rounded-lg border border-[#1e2d4d]">
+                <div className="space-y-1 text-[11px] text-[#475569] dark:text-[#cbd5e1] font-mono bg-white dark:bg-[#0f172a] p-2.5 rounded-lg border border-[#e2e8f0] dark:border-[#1e293b]">
                   <div>• Facebook long-form + CTA</div>
                   <div>• X / Twitter viral 4-part thread</div>
                   <div>• LinkedIn B2B executive bullet points</div>
@@ -4264,17 +4263,17 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
               </div>
 
               {/* Step 2 */}
-              <div className="p-4 bg-[#090d16] border border-[#1e2d4d] rounded-xl space-y-3 relative group hover:border-[#e8c872]/50 transition-all">
-                <div className="w-8 h-8 rounded-lg bg-[#d4af37]/20 border border-[#d4af37]/40 flex items-center justify-center text-[#e8c872] font-bold text-xs">
+              <div className="p-4 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-xl space-y-3 relative group hover:border-[#cbd5e1] dark:hover:border-[#e2c06d] transition-all">
+                <div className="w-8 h-8 rounded-lg bg-[#9a7422]/20 border border-[#cbd5e1]/40 dark:border-[#334155]/40 flex items-center justify-center text-[#8c6d1f] dark:text-[#e2c06d] font-bold text-xs">
                   02
                 </div>
-                <h4 className="font-heading font-bold text-sm text-[#f8fafc]">
+                <h4 className="font-heading font-bold text-sm text-[#0f172a] dark:text-[#f8fafc]">
                   Free AI Image Engine
                 </h4>
-                <p className="text-xs text-[#94a3b8] leading-relaxed">
+                <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
                   Automatically calls Pollinations FLUX / Gemini Nano Banana to render 1:1, 16:9, or 9:16 photographic visual art:
                 </p>
-                <div className="space-y-1 text-[11px] text-[#cbd5e1] font-mono bg-[#131d33] p-2.5 rounded-lg border border-[#1e2d4d]">
+                <div className="space-y-1 text-[11px] text-[#475569] dark:text-[#cbd5e1] font-mono bg-white dark:bg-[#0f172a] p-2.5 rounded-lg border border-[#e2e8f0] dark:border-[#1e293b]">
                   <div>• Bab Al-Khaleej: Royal Gold & Obsidian</div>
                   <div>• Back for Brand: Azure Neon & Neural Mesh</div>
                   <div>• 100% Free: No user API keys or credits</div>
@@ -4284,17 +4283,17 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
               </div>
 
               {/* Step 3 */}
-              <div className="p-4 bg-[#090d16] border border-[#1e2d4d] rounded-xl space-y-3 relative group hover:border-[#00f2fe]/50 transition-all">
-                <div className="w-8 h-8 rounded-lg bg-[#00f2fe]/20 border border-[#00f2fe]/40 flex items-center justify-center text-[#00f2fe] font-bold text-xs">
+              <div className="p-4 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-xl space-y-3 relative group hover:border-[#cbd5e1] dark:hover:border-[#e2c06d] transition-all">
+                <div className="w-8 h-8 rounded-lg bg-[#0f172a]/20 border border-[#cbd5e1]/40 dark:border-[#334155]/40 flex items-center justify-center text-[#1e293b] dark:text-[#e2e8f0] font-bold text-xs">
                   03
                 </div>
-                <h4 className="font-heading font-bold text-sm text-[#f8fafc]">
+                <h4 className="font-heading font-bold text-sm text-[#0f172a] dark:text-[#f8fafc]">
                   Free HD Video Clips API
                 </h4>
-                <p className="text-xs text-[#94a3b8] leading-relaxed">
+                <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
                   Pairs each campaign with real royalty-free streaming MP4 video loops and full 35s storyboards:
                 </p>
-                <div className="space-y-1 text-[11px] text-[#cbd5e1] font-mono bg-[#131d33] p-2.5 rounded-lg border border-[#1e2d4d]">
+                <div className="space-y-1 text-[11px] text-[#475569] dark:text-[#cbd5e1] font-mono bg-white dark:bg-[#0f172a] p-2.5 rounded-lg border border-[#e2e8f0] dark:border-[#1e293b]">
                   <div>• Bahrain Financial Harbour twilight loop</div>
                   <div>• Autonomous AI neural grid stream</div>
                   <div>• Luxury executive boardroom meeting</div>
@@ -4304,17 +4303,17 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
               </div>
 
               {/* Step 4 */}
-              <div className="p-4 bg-[#090d16] border border-[#1e2d4d] rounded-xl space-y-3 relative group hover:border-[#22c55e]/50 transition-all">
-                <div className="w-8 h-8 rounded-lg bg-[#22c55e]/20 border border-[#22c55e]/40 flex items-center justify-center text-[#22c55e] font-bold text-xs">
+              <div className="p-4 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-xl space-y-3 relative group hover:border-[#cbd5e1] dark:hover:border-[#e2c06d] transition-all">
+                <div className="w-8 h-8 rounded-lg bg-[#0f172a]/20 border border-[#cbd5e1]/40 dark:border-[#334155]/40 flex items-center justify-center text-[#0f172a] dark:text-[#f8fafc] font-bold text-xs">
                   04
                 </div>
-                <h4 className="font-heading font-bold text-sm text-[#f8fafc]">
+                <h4 className="font-heading font-bold text-sm text-[#0f172a] dark:text-[#f8fafc]">
                   Publishing & Social Syndication
                 </h4>
-                <p className="text-xs text-[#94a3b8] leading-relaxed">
+                <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
                   Dispatches posts into the internal live queue and exposes Webhooks for real social media APIs:
                 </p>
-                <div className="space-y-1 text-[11px] text-[#cbd5e1] font-mono bg-[#131d33] p-2.5 rounded-lg border border-[#1e2d4d]">
+                <div className="space-y-1 text-[11px] text-[#475569] dark:text-[#cbd5e1] font-mono bg-white dark:bg-[#0f172a] p-2.5 rounded-lg border border-[#e2e8f0] dark:border-[#1e293b]">
                   <div>• In-app live queue & metrics tracking</div>
                   <div>• Real-time impression/click attribution</div>
                   <div>• Zapier / Make.com Webhook endpoint</div>
@@ -4328,24 +4327,24 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
           {/* Autopilot Settings & Cadence Configuration */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Left: Configuration Form */}
-            <div className="p-6 bg-[#131d33] border border-[#1e2d4d] rounded-2xl space-y-5">
-              <div className="flex items-center justify-between border-b border-[#1e2d4d] pb-3">
-                <h3 className="font-heading font-bold text-base text-[#f8fafc] flex items-center gap-2">
-                  <SlidersHorizontal className="w-4 h-4 text-[#e8c872]" />
+            <div className="p-6 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl space-y-5">
+              <div className="flex items-center justify-between border-b border-[#e2e8f0] dark:border-[#1e293b] pb-3">
+                <h3 className="font-heading font-bold text-base text-[#0f172a] dark:text-[#f8fafc] flex items-center gap-2">
+                  <SlidersHorizontal className="w-4 h-4 text-[#8c6d1f] dark:text-[#e2c06d]" />
                   <span>Autopilot Cadence & Strategy Controls</span>
                 </h3>
-                <span className="text-xs text-[#94a3b8]">Live Sync</span>
+                <span className="text-xs text-[#475569] dark:text-[#cbd5e1]">Live Sync</span>
               </div>
 
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#f8fafc] block">
+                  <label className="text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] block">
                     Automation Frequency (How Often to Post):
                   </label>
                   <select
                     value={autopilot.frequency}
                     onChange={e => handleToggleAutopilot(autopilot.enabled, e.target.value, autopilot.autoPublish)}
-                    className="w-full bg-[#090d16] border border-[#1e2d4d] rounded-xl text-xs text-[#f8fafc] p-3 focus:border-[#38bdf8] focus:outline-none"
+                    className="w-full bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-xl text-xs text-[#0f172a] dark:text-[#f8fafc] p-3 focus:border-[#cbd5e1] dark:focus:border-[#e2c06d] focus:outline-none"
                   >
                     <option value="every_6_hours">⚡ High Velocity (Every 6 Hours — 4x Daily)</option>
                     <option value="daily">📅 Twice Daily (Morning & Evening — 2x Daily)</option>
@@ -4354,7 +4353,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#f8fafc] block">
+                  <label className="text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] block">
                     Auto-Publish Behavior:
                   </label>
                   <div className="grid grid-cols-2 gap-3">
@@ -4363,15 +4362,15 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                       onClick={() => handleToggleAutopilot(autopilot.enabled, autopilot.frequency, true)}
                       className={`p-3 rounded-xl border text-left text-xs transition-all ${
                         autopilot.autoPublish
-                          ? 'bg-[#22c55e]/15 border-[#22c55e] text-[#22c55e]'
-                          : 'bg-[#090d16] border-[#1e2d4d] text-[#94a3b8]'
+                          ? 'bg-[#0f172a]/15 border-[#cbd5e1] dark:border-[#334155] text-[#0f172a] dark:text-[#f8fafc]'
+                          : 'bg-white dark:bg-[#0f172a] border-[#e2e8f0] dark:border-[#1e293b] text-[#475569] dark:text-[#cbd5e1]'
                       }`}
                     >
                       <div className="font-bold flex items-center gap-1.5">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>Instant Auto-Publish</span>
                       </div>
-                      <p className="text-[10px] text-[#94a3b8] mt-1">Posts live directly to feeds without manual approval.</p>
+                      <p className="text-[10px] text-[#475569] dark:text-[#cbd5e1] mt-1">Posts live directly to feeds without manual approval.</p>
                     </button>
 
                     <button
@@ -4379,31 +4378,31 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                       onClick={() => handleToggleAutopilot(autopilot.enabled, autopilot.frequency, false)}
                       className={`p-3 rounded-xl border text-left text-xs transition-all ${
                         !autopilot.autoPublish
-                          ? 'bg-[#38bdf8]/15 border-[#38bdf8] text-[#38bdf8]'
-                          : 'bg-[#090d16] border-[#1e2d4d] text-[#94a3b8]'
+                          ? 'bg-[#0f172a]/15 border-[#cbd5e1] dark:border-[#334155] text-[#0f172a] dark:text-[#f8fafc]'
+                          : 'bg-white dark:bg-[#0f172a] border-[#e2e8f0] dark:border-[#1e293b] text-[#475569] dark:text-[#cbd5e1]'
                       }`}
                     >
                       <div className="font-bold flex items-center gap-1.5">
                         <Clock className="w-3.5 h-3.5" />
                         <span>Queue for Review</span>
                       </div>
-                      <p className="text-[10px] text-[#94a3b8] mt-1">Generates to queue; requires 1-click 'Publish Now'.</p>
+                      <p className="text-[10px] text-[#475569] dark:text-[#cbd5e1] mt-1">Generates to queue; requires 1-click 'Publish Now'.</p>
                     </button>
                   </div>
                 </div>
 
-                <div className="space-y-2 pt-2 border-t border-[#1e2d4d]">
-                  <label className="text-xs font-semibold text-[#f8fafc] block">
+                <div className="space-y-2 pt-2 border-t border-[#e2e8f0] dark:border-[#1e293b]">
+                  <label className="text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] block">
                     Automated Content Assets Produced Per Cycle:
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                    <div className="p-3 bg-[#090d16] rounded-xl border border-[#1e2d4d] flex items-center gap-2.5">
-                      <span className="w-2 h-2 rounded-full bg-[#38bdf8]" />
-                      <span className="text-[#f8fafc] font-semibold">Branded Graphic Post (1:1 / 16:9)</span>
+                    <div className="p-3 bg-white dark:bg-[#0f172a] rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] flex items-center gap-2.5">
+                      <span className="w-2 h-2 rounded-full bg-[#0f172a]" />
+                      <span className="text-[#0f172a] dark:text-[#f8fafc] font-semibold">Branded Graphic Post (1:1 / 16:9)</span>
                     </div>
-                    <div className="p-3 bg-[#090d16] rounded-xl border border-[#1e2d4d] flex items-center gap-2.5">
-                      <span className="w-2 h-2 rounded-full bg-[#00f2fe]" />
-                      <span className="text-[#f8fafc] font-semibold">9:16 Video Shorts & Reels</span>
+                    <div className="p-3 bg-white dark:bg-[#0f172a] rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] flex items-center gap-2.5">
+                      <span className="w-2 h-2 rounded-full bg-[#0f172a]" />
+                      <span className="text-[#0f172a] dark:text-[#f8fafc] font-semibold">9:16 Video Shorts & Reels</span>
                     </div>
                   </div>
                 </div>
@@ -4411,21 +4410,21 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
             </div>
 
             {/* Right: External Social API & Webhook Syndication */}
-            <div className="p-6 bg-[#131d33] border border-[#1e2d4d] rounded-2xl space-y-5">
-              <div className="flex items-center justify-between border-b border-[#1e2d4d] pb-3">
-                <h3 className="font-heading font-bold text-base text-[#f8fafc] flex items-center gap-2">
-                  <Radio className="w-4 h-4 text-[#22c55e]" />
+            <div className="p-6 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl space-y-5">
+              <div className="flex items-center justify-between border-b border-[#e2e8f0] dark:border-[#1e293b] pb-3">
+                <h3 className="font-heading font-bold text-base text-[#0f172a] dark:text-[#f8fafc] flex items-center gap-2">
+                  <Radio className="w-4 h-4 text-[#0f172a] dark:text-[#f8fafc]" />
                   <span>External Social API & Webhook Syndication</span>
                 </h3>
-                <span className="text-xs font-mono text-[#22c55e]">Endpoint Live</span>
+                <span className="text-xs font-mono text-[#0f172a] dark:text-[#f8fafc]">Endpoint Live</span>
               </div>
 
-              <p className="text-xs text-[#94a3b8] leading-relaxed">
+              <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
                 Connect external automation platforms (<strong>Zapier, Make.com, Buffer, or n8n</strong>) to listen to this endpoint and instantly broadcast new posts and videos to live accounts on Facebook, X, LinkedIn, YouTube, and TikTok.
               </p>
 
               <div className="space-y-2">
-                <label className="text-[11px] font-semibold text-[#94a3b8] uppercase tracking-wider block">
+                <label className="text-[11px] font-semibold text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider block">
                   Autopilot Syndication Webhook URL:
                 </label>
                 <div className="flex items-center gap-2">
@@ -4433,12 +4432,12 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                     type="text"
                     readOnly
                     value={typeof window !== 'undefined' ? `${window.location.origin}/api/content/autopilot-webhook` : '/api/content/autopilot-webhook'}
-                    className="flex-1 bg-[#090d16] border border-[#1e2d4d] rounded-xl text-xs text-[#38bdf8] font-mono px-3 py-2.5 focus:outline-none select-all"
+                    className="flex-1 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-xl text-xs text-[#0f172a] dark:text-[#f8fafc] font-mono px-3 py-2.5 focus:outline-none select-all"
                   />
                   <button
                     type="button"
                     onClick={() => handleCopy(typeof window !== 'undefined' ? `${window.location.origin}/api/content/autopilot-webhook` : '/api/content/autopilot-webhook', 'webhook_url')}
-                    className="px-3.5 py-2.5 rounded-xl bg-[#1e2d4d] hover:bg-[#2a3f6d] text-xs font-bold text-[#f8fafc] flex items-center gap-1.5 transition-all"
+                    className="px-3.5 py-2.5 rounded-xl bg-[#f1f5f9] dark:bg-[#1e293b] hover:bg-[#e2e8f0] dark:hover:bg-[#334155] text-xs font-bold text-[#0f172a] dark:text-[#f8fafc] flex items-center gap-1.5 transition-all"
                   >
                     <Copy className="w-3.5 h-3.5" />
                     <span>{copiedKey === 'webhook_url' ? 'Copied!' : 'Copy'}</span>
@@ -4446,16 +4445,16 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                 </div>
               </div>
 
-              <div className="p-4 bg-[#090d16] rounded-xl border border-[#1e2d4d] space-y-2">
-                <span className="text-[11px] font-bold text-[#f8fafc] flex items-center gap-1.5">
-                  <Terminal className="w-3.5 h-3.5 text-[#38bdf8]" />
+              <div className="p-4 bg-white dark:bg-[#0f172a] rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] space-y-2">
+                <span className="text-[11px] font-bold text-[#0f172a] dark:text-[#f8fafc] flex items-center gap-1.5">
+                  <Terminal className="w-3.5 h-3.5 text-[#0f172a] dark:text-[#f8fafc]" />
                   <span>3-Minute Integration with Zapier / Make:</span>
                 </span>
-                <ol className="text-xs text-[#94a3b8] space-y-1.5 list-decimal list-inside leading-relaxed">
+                <ol className="text-xs text-[#475569] dark:text-[#cbd5e1] space-y-1.5 list-decimal list-inside leading-relaxed">
                   <li>Create a new Zap or Scenario with a <strong>Webhooks by Zapier / Polling Trigger</strong>.</li>
                   <li>Paste the Webhook URL above as the trigger target.</li>
                   <li>Add action steps for <strong>Facebook Pages</strong>, <strong>X (Twitter)</strong>, <strong>LinkedIn</strong>, and <strong>YouTube</strong>.</li>
-                  <li>Map <code className="text-[#38bdf8] bg-black/40 px-1 rounded">post.content.[platform]</code> and <code className="text-[#38bdf8] bg-black/40 px-1 rounded">post.imageUrl / post.videoUrl</code> to the publish fields.</li>
+                  <li>Map <code className="text-[#0f172a] dark:text-[#f8fafc] bg-black/40 px-1 rounded">post.content.[platform]</code> and <code className="text-[#0f172a] dark:text-[#f8fafc] bg-black/40 px-1 rounded">post.imageUrl / post.videoUrl</code> to the publish fields.</li>
                 </ol>
               </div>
             </div>
@@ -4469,12 +4468,12 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
           {/* Top Control Header */}
           <div className="flex items-center justify-between border-b border-white/10 pb-4">
             <div className="flex items-center gap-3">
-              <Tv className="w-6 h-6 text-[#00f2fe]" />
+              <Tv className="w-6 h-6 text-[#1e293b] dark:text-[#e2e8f0]" />
               <div>
                 <h3 className="font-heading font-black text-xl text-white">
                   Executive Camera Teleprompter
                 </h3>
-                <span className="text-xs text-[#94a3b8]">
+                <span className="text-xs text-[#475569] dark:text-[#cbd5e1]">
                   Position your camera directly behind the screen & read naturally.
                 </span>
               </div>
@@ -4482,15 +4481,15 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
 
             <div className="flex items-center gap-3">
               {/* Speed Controller */}
-              <div className="flex items-center gap-1.5 bg-[#131d33] px-3 py-1.5 rounded-xl border border-white/10 text-xs">
-                <span className="text-[#94a3b8]">Speed:</span>
+              <div className="flex items-center gap-1.5 bg-white dark:bg-[#0f172a] px-3 py-1.5 rounded-xl border border-white/10 text-xs">
+                <span className="text-[#475569] dark:text-[#cbd5e1]">Speed:</span>
                 {[0.75, 1, 1.25, 1.5].map(spd => (
                   <button
                     key={spd}
                     type="button"
                     onClick={() => setTeleprompterSpeed(spd)}
                     className={`px-2 py-0.5 rounded font-bold transition-colors ${
-                      teleprompterSpeed === spd ? 'bg-[#00f2fe] text-black' : 'text-white/70 hover:text-white'
+                      teleprompterSpeed === spd ? 'bg-[#0f172a] text-black' : 'text-white/70 hover:text-white'
                     }`}
                   >
                     {spd}x
@@ -4499,15 +4498,15 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
               </div>
 
               {/* Font Size */}
-              <div className="flex items-center gap-1.5 bg-[#131d33] px-3 py-1.5 rounded-xl border border-white/10 text-xs">
-                <span className="text-[#94a3b8]">Size:</span>
+              <div className="flex items-center gap-1.5 bg-white dark:bg-[#0f172a] px-3 py-1.5 rounded-xl border border-white/10 text-xs">
+                <span className="text-[#475569] dark:text-[#cbd5e1]">Size:</span>
                 {(['text-xl', 'text-3xl', 'text-5xl'] as const).map(sz => (
                   <button
                     key={sz}
                     type="button"
                     onClick={() => setTeleprompterFontSize(sz)}
                     className={`px-2 py-0.5 rounded font-bold uppercase transition-colors ${
-                      teleprompterFontSize === sz ? 'bg-[#00f2fe] text-black' : 'text-white/70 hover:text-white'
+                      teleprompterFontSize === sz ? 'bg-[#0f172a] text-black' : 'text-white/70 hover:text-white'
                     }`}
                   >
                     {sz === 'text-xl' ? 'S' : sz === 'text-3xl' ? 'M' : 'L'}
@@ -4518,7 +4517,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
               <button
                 type="button"
                 onClick={() => setShowTeleprompter(false)}
-                className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs"
+                className="px-4 py-2 rounded-xl bg-white/10 dark:bg-[#0f172a]/10 hover:bg-white dark:hover:bg-[#1e293b] text-white font-bold text-xs"
               >
                 Close (ESC)
               </button>
@@ -4532,14 +4531,14 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
           >
             <div className="space-y-12 pb-32">
               {storyboard.scenes.map((scene, idx) => (
-                <div key={scene.id} className="space-y-3 border-l-4 border-[#00f2fe] pl-6">
-                  <span className="text-sm font-black uppercase tracking-wider text-[#00f2fe] block font-mono">
+                <div key={scene.id} className="space-y-3 border-l-4 border-[#cbd5e1] dark:border-[#334155] pl-6">
+                  <span className="text-sm font-black uppercase tracking-wider text-[#1e293b] dark:text-[#e2e8f0] block font-mono">
                     [{scene.timing}] {scene.title}
                   </span>
                   <p className={`${teleprompterFontSize} font-heading font-black text-white leading-relaxed tracking-wide`}>
                     {scene.voiceover}
                   </p>
-                  <span className="text-xs text-[#94a3b8] italic block">
+                  <span className="text-xs text-[#475569] dark:text-[#cbd5e1] italic block">
                     🎥 Action cue: {scene.visualCue}
                   </span>
                 </div>

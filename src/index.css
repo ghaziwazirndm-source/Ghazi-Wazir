@@ -1,165 +1,231 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   /* =============================================================
-     Modern Luxury CEO Theme: Sovereign Obsidian & Champagne Gold
-     60% Obsidian Canvas · 30% Brushed Surfaces · 10% Satin Gold
+     Executive CEO Design System:
+     Architectural White · Sovereign Midnight Navy · Burnished Brass
      ============================================================= */
   :root,
   [data-theme="variant_modern_azure"],
   [data-theme="variant_a_gold"] {
-    --bg: #08080b;
-    --bg-alt: #0e0e13;
-    --surface: #14141b;
-    --surface-alt: #1b1b24;
-    --border: #262633;
-    --border-hover: rgba(232, 200, 114, 0.55);
-    --text: #f7f4ec;
-    --muted: #a39f96;
-    --accent: #e8c872;
-    --accent-dark: #c59b38;
-    --accent-alt: #f3df9c;
-    --gold: #e8c872;
-    --gold-dark: #c59b38;
-    --theme-glow: rgba(232, 200, 114, 0.16);
-    --theme-name: "Sovereign Obsidian & Champagne Gold";
+    --bg: #ffffff;
+    --bg-alt: #f8fafc;
+    --surface: #ffffff;
+    --surface-alt: #f1f5f9;
+    --border: #e2e8f0;
+    --border-hover: #94a3b8;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #8c6d1f;
+    --accent-dark: #6e5312;
+    --accent-alt: #0f172a;
+    --gold: #8c6d1f;
+    --gold-dark: #6e5312;
+    --navy: #0f172a;
+    --navy-soft: #1e293b;
+    --theme-glow: rgba(15, 23, 42, 0.08);
+    --theme-name: "Sovereign White & Midnight Navy";
   }
 
-  /* Variant 2: Modern Royal Emerald & Brushed Gold */
+  /* Variant 2: Cool Slate & Burnished Brass */
   [data-theme="variant_modern_emerald"],
   [data-theme="variant_b_emerald"] {
-    --bg: #060b09;
-    --bg-alt: #0a120f;
-    --surface: #101b17;
-    --surface-alt: #16241f;
-    --border: #1e332c;
-    --border-hover: rgba(232, 200, 114, 0.5);
-    --text: #f7f4ec;
-    --muted: #9eb3aa;
-    --accent: #e8c872;
-    --accent-dark: #c59b38;
-    --accent-alt: #34d399;
-    --gold: #e8c872;
-    --gold-dark: #c59b38;
-    --theme-glow: rgba(232, 200, 114, 0.16);
-    --theme-name: "Royal Emerald & Gold";
+    --bg: #f8fafc;
+    --bg-alt: #f1f5f9;
+    --surface: #ffffff;
+    --surface-alt: #e2e8f0;
+    --border: #cbd5e1;
+    --border-hover: #64748b;
+    --text: #0f172a;
+    --muted: #334155;
+    --accent: #8c6d1f;
+    --accent-dark: #6e5312;
+    --accent-alt: #1e293b;
+    --gold: #8c6d1f;
+    --gold-dark: #6e5312;
+    --navy: #0f172a;
+    --navy-soft: #1e293b;
+    --theme-glow: rgba(15, 23, 42, 0.1);
+    --theme-name: "Architectural Slate & Brass";
   }
 
-  /* Variant 3: Modern Charcoal & Platinum Silk */
+  /* Variant 3: Boardroom Ivory & Obsidian Navy */
   [data-theme="variant_modern_titanium"],
   [data-theme="variant_c_sapphire"] {
-    --bg: #09090d;
-    --bg-alt: #101016;
-    --surface: #16161f;
-    --surface-alt: #1d1d29;
-    --border: #2a2a38;
-    --border-hover: rgba(226, 214, 184, 0.55);
-    --text: #f8f6f0;
-    --muted: #a3a3b0;
-    --accent: #e2d6b8;
-    --accent-dark: #bfa97a;
-    --accent-alt: #f5efe0;
-    --gold: #e2d6b8;
-    --gold-dark: #bfa97a;
-    --theme-glow: rgba(226, 214, 184, 0.16);
-    --theme-name: "Charcoal & Platinum Silk";
+    --bg: #ffffff;
+    --bg-alt: #f8fafc;
+    --surface: #ffffff;
+    --surface-alt: #f1f5f9;
+    --border: #e2e8f0;
+    --border-hover: #9a7422;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #7a5c17;
+    --accent-dark: #5c430d;
+    --accent-alt: #0f172a;
+    --gold: #7a5c17;
+    --gold-dark: #5c430d;
+    --navy: #0f172a;
+    --navy-soft: #1e293b;
+    --theme-glow: rgba(15, 23, 42, 0.09);
+    --theme-name: "Boardroom Ivory & Sovereign Navy";
+  }
+
+  /* Sovereign Obsidian Midnight Dark Mode */
+  .dark {
+    --bg: #070b14;
+    --bg-alt: #0b1220;
+    --surface: #0f172a;
+    --surface-alt: #1e293b;
+    --border: #1e293b;
+    --border-hover: #334155;
+    --text: #f8fafc;
+    --muted: #cbd5e1;
+    --accent: #e2c06d;
+    --accent-dark: #c8a44d;
+    --accent-alt: #f8fafc;
+    --gold: #e2c06d;
+    --gold-dark: #c8a44d;
+    --navy: #f8fafc;
+    --navy-soft: #cbd5e1;
+    --theme-glow: rgba(226, 192, 109, 0.14);
+    --theme-name: "Obsidian Navy & Champagne Brass";
   }
 
   body {
     background-color: var(--bg);
     color: var(--text);
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    letter-spacing: 0.005em;
-    transition: background-color 0.25s ease, color 0.25s ease;
+    font-family: 'DM Sans', 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: -0.005em;
+    line-height: 1.6;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   h1, h2, h3, .font-heading {
-    font-family: 'Cormorant Garamond', Georgia, Cambria, 'Times New Roman', serif;
+    font-family: 'Manrope', 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
 
   h4 {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'DM Sans', 'Cairo', system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.01em;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   }
 }
 
 /* =============================================================
-   Luxury CEO Components & Surfaces
+   Executive Surfaces, Brass Typographic Accents & Navy Actions
    ============================================================= */
 .text-gold-gradient {
-  background: linear-gradient(135deg, #f8e7b2 0%, #e8c872 48%, #c59b38 100%);
+  background: linear-gradient(135deg, #5e4410 0%, #8c6d1f 52%, #b08a2e 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.dark .text-gold-gradient {
+  background: linear-gradient(135deg, #f3df9c 0%, #e2c06d 52%, #c8a44d 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .bg-gold-gradient {
-  background: linear-gradient(135deg, #f0d788 0%, #d4af37 55%, #b8892a 100%);
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+}
+
+.dark .bg-gold-gradient {
+  background: linear-gradient(135deg, #c8a44d 0%, #e2c06d 100%);
 }
 
 .border-gold-glow {
-  border-color: rgba(232, 200, 114, 0.38);
-  box-shadow: 0 18px 45px -18px rgba(0, 0, 0, 0.85), 0 0 28px rgba(232, 200, 114, 0.12);
+  border-color: #cbd5e1;
+  box-shadow: 0 12px 30px -14px rgba(15, 23, 42, 0.14);
+}
+
+.dark .border-gold-glow {
+  border-color: rgba(226, 192, 109, 0.35);
+  box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.55);
 }
 
 .card-luxury {
-  background: linear-gradient(180deg, rgba(22, 22, 30, 0.94) 0%, rgba(16, 16, 22, 0.98) 100%);
-  border: 1px solid rgba(232, 200, 114, 0.14);
-  border-radius: 1rem;
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.875rem;
+  box-shadow: 0 4px 18px -10px rgba(15, 23, 42, 0.08);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.dark .card-luxury {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  box-shadow: 0 8px 28px -12px rgba(0, 0, 0, 0.6);
 }
 
 .card-luxury:hover {
-  border-color: rgba(232, 200, 114, 0.45);
+  border-color: #94a3b8;
   transform: translateY(-2px);
-  box-shadow: 0 20px 40px -16px rgba(0, 0, 0, 0.85), 0 0 24px rgba(232, 200, 114, 0.09);
+  box-shadow: 0 14px 32px -14px rgba(15, 23, 42, 0.14);
+}
+
+.dark .card-luxury:hover {
+  border-color: rgba(226, 192, 109, 0.45);
+  box-shadow: 0 18px 38px -14px rgba(0, 0, 0, 0.75);
 }
 
 .btn-gold, .btn-modern {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #f2da8e 0%, #d9b24c 55%, #be902b 100%);
-  color: #0b0905;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #ffffff;
+  font-weight: 600;
+  border: 1px solid rgba(180, 138, 50, 0.45);
+  box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.28);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+}
+
+.dark .btn-gold, .dark .btn-modern {
+  background: linear-gradient(135deg, #c8a44d 0%, #e2c06d 100%);
+  color: #070b14;
   font-weight: 700;
-  border: 1px solid rgba(255, 245, 210, 0.4);
-  box-shadow: 0 8px 24px -6px rgba(217, 178, 76, 0.4);
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease, box-shadow 0.2s ease;
+  border: 1px solid rgba(243, 223, 156, 0.65);
+  box-shadow: 0 8px 22px -6px rgba(226, 192, 109, 0.25);
 }
 
 .btn-gold:hover, .btn-modern:hover {
-  filter: brightness(1.06);
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  border-color: #b48a32;
   transform: translateY(-1px);
-  box-shadow: 0 12px 30px -6px rgba(232, 200, 114, 0.55);
+  box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.35);
 }
 
-.btn-gold::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 45%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-  transform: translateX(-150%);
-  animation: shimmer 4s infinite;
+.dark .btn-gold:hover, .dark .btn-modern:hover {
+  background: linear-gradient(135deg, #e2c06d 0%, #f3df9c 100%);
+  border-color: #f3df9c;
+  box-shadow: 0 12px 26px -6px rgba(226, 192, 109, 0.35);
 }
 
-/* Quiet Editorial Eyebrow (replaces gaudy neon capsules) */
+/* Quiet Executive Section Label */
 .tag {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0 0 0.25rem 0;
+  padding: 0 0 0.3rem 0;
+  font-family: 'DM Sans', 'Cairo', system-ui, sans-serif;
   font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--accent);
-  border-bottom: 1px solid rgba(232, 200, 114, 0.35);
-  letter-spacing: 0.14em;
+  font-weight: 600;
+  color: #8c6d1f;
+  border-bottom: 1.5px solid #cbd5e1;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
-@keyframes shimmer {
-  0% { transform: translateX(-150%); }
-  100% { transform: translateX(250%); }
+.dark .tag {
+  color: #e2c06d;
+  border-bottom-color: #334155;
 }
 
 @keyframes toast-slide-in {
@@ -193,13 +259,13 @@
 }
 
 @keyframes pulse-ring {
-  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.65); }
-  70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(74, 222, 128, 0); }
-  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+  0% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(15, 23, 42, 0.35); }
+  70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(15, 23, 42, 0); }
+  100% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(15, 23, 42, 0); }
 }
 
 .pulse-whatsapp {
-  animation: pulse-ring 2.6s infinite;
+  animation: pulse-ring 2.8s infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

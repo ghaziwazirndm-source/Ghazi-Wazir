@@ -256,19 +256,19 @@ export function RequirementBriefModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
       <div
-        className="w-full max-w-3xl max-h-[90vh] bg-[#08080b] border border-[#262633] rounded-2xl shadow-2xl flex flex-col overflow-hidden text-[#f7f4ec]"
+        className="w-full max-w-3xl max-h-[90vh] bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl shadow-2xl flex flex-col overflow-hidden text-[#0f172a] dark:text-[#f8fafc]"
         dir={isRTL ? 'rtl' : 'ltr'}
       >
         {/* Modal Top Actions Bar */}
-        <div className="p-4 bg-[#121218] border-b border-[#262633] flex items-center justify-between gap-4">
+        <div className="p-4 bg-white dark:bg-[#0f172a] border-b border-[#e2e8f0] dark:border-[#1e293b] flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-[#a39f96]">Language / زبان / اللغة:</span>
-            <div className="flex rounded-lg bg-[#08080b] p-1 border border-[#262633]">
+            <span className="text-xs font-bold text-[#475569] dark:text-[#cbd5e1]">Language / زبان / اللغة:</span>
+            <div className="flex rounded-lg bg-white dark:bg-[#0f172a] p-1 border border-[#e2e8f0] dark:border-[#1e293b]">
               <button
                 type="button"
                 onClick={() => setLang('en')}
                 className={`px-2.5 py-1 rounded text-xs font-bold transition-colors ${
-                  lang === 'en' ? 'bg-[#e8c872] text-[#0b0905]' : 'text-[#a39f96] hover:text-[#f7f4ec]'
+                  lang === 'en' ? 'bg-[#0f172a] dark:bg-[#e2c06d] text-white dark:text-[#070b14]' : 'text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white'
                 }`}
               >
                 English
@@ -277,7 +277,7 @@ export function RequirementBriefModal({
                 type="button"
                 onClick={() => setLang('ar')}
                 className={`px-2.5 py-1 rounded text-xs font-bold transition-colors ${
-                  lang === 'ar' ? 'bg-[#e8c872] text-[#0b0905]' : 'text-[#a39f96] hover:text-[#f7f4ec]'
+                  lang === 'ar' ? 'bg-[#0f172a] dark:bg-[#e2c06d] text-white dark:text-[#070b14]' : 'text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white'
                 }`}
               >
                 العربية
@@ -286,7 +286,7 @@ export function RequirementBriefModal({
                 type="button"
                 onClick={() => setLang('ur')}
                 className={`px-2.5 py-1 rounded text-xs font-bold transition-colors ${
-                  lang === 'ur' ? 'bg-[#e8c872] text-[#0b0905]' : 'text-[#a39f96] hover:text-[#f7f4ec]'
+                  lang === 'ur' ? 'bg-[#0f172a] dark:bg-[#e2c06d] text-white dark:text-[#070b14]' : 'text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white'
                 }`}
               >
                 اردو
@@ -298,7 +298,7 @@ export function RequirementBriefModal({
             <button
               type="button"
               onClick={handlePrint}
-              className="btn-gold px-3.5 py-1.5 rounded-xl text-[#0b0905] font-bold text-xs flex items-center gap-1.5 transition-colors shadow-md"
+              className="btn-gold px-3.5 py-1.5 rounded-xl text-white dark:text-[#070b14] font-bold text-xs flex items-center gap-1.5 transition-colors shadow-md"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Print / PDF</span>
@@ -306,7 +306,7 @@ export function RequirementBriefModal({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-[#a39f96] hover:text-[#f7f4ec] hover:bg-[#1c1c26] transition-colors"
+              className="p-1.5 rounded-lg text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white hover:bg-[#f1f5f9] dark:hover:bg-[#1e293b] transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -314,14 +314,14 @@ export function RequirementBriefModal({
         </div>
 
         {/* Service Toggle */}
-        <div className="px-6 py-3 bg-[#0e0e14] border-b border-[#262633] flex gap-3 overflow-x-auto text-xs">
+        <div className="px-6 py-3 bg-[#f8fafc] dark:bg-[#0b1220] border-b border-[#e2e8f0] dark:border-[#1e293b] flex gap-3 overflow-x-auto text-xs">
           <button
             type="button"
             onClick={() => setSelectedService('cr-setup')}
             className={`px-3.5 py-1.5 rounded-lg font-bold border transition-colors ${
               selectedService === 'cr-setup'
-                ? 'bg-[#14141b] border-[#e8c872] text-[#e8c872]'
-                : 'border-[#262633] text-[#a39f96] hover:border-[#e8c872]/50'
+                ? 'bg-white dark:bg-[#0f172a] border-[#cbd5e1] dark:border-[#334155] text-[#8c6d1f] dark:text-[#e2c06d]'
+                : 'border-[#e2e8f0] dark:border-[#1e293b] text-[#475569] dark:text-[#cbd5e1] hover:border-[#cbd5e1] dark:hover:border-[#e2c06d]'
             }`}
           >
             Commercial Registration (CR)
@@ -331,8 +331,8 @@ export function RequirementBriefModal({
             onClick={() => setSelectedService('investor-visa')}
             className={`px-3.5 py-1.5 rounded-lg font-bold border transition-colors ${
               selectedService === 'investor-visa'
-                ? 'bg-[#14141b] border-[#e8c872] text-[#e8c872]'
-                : 'border-[#262633] text-[#a39f96] hover:border-[#e8c872]/50'
+                ? 'bg-white dark:bg-[#0f172a] border-[#cbd5e1] dark:border-[#334155] text-[#8c6d1f] dark:text-[#e2c06d]'
+                : 'border-[#e2e8f0] dark:border-[#1e293b] text-[#475569] dark:text-[#cbd5e1] hover:border-[#cbd5e1] dark:hover:border-[#e2c06d]'
             }`}
           >
             Investor &amp; Partner Visas
@@ -340,40 +340,40 @@ export function RequirementBriefModal({
         </div>
 
         {/* Document Printable View */}
-        <div id="printable-brief" className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-6 text-sm bg-[#08080b]">
+        <div id="printable-brief" className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-6 text-sm bg-white dark:bg-[#0f172a]">
           {/* Official Letterhead */}
-          <div className="pb-6 border-b border-[#262633] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div className="pb-6 border-b border-[#e2e8f0] dark:border-[#1e293b] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
               <div className="tag mb-2">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#e8c872]" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#8c6d1f] dark:text-[#e2c06d]" />
                 <span>Executive Corporate Advisory</span>
               </div>
-              <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#f7f4ec]">
+              <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#0f172a] dark:text-[#f8fafc]">
                 {content.title}
               </h2>
-              <p className="text-xs text-[#a39f96] mt-1">{content.subtitle}</p>
+              <p className="text-xs text-[#475569] dark:text-[#cbd5e1] mt-1">{content.subtitle}</p>
             </div>
 
-            <div className="text-left sm:text-right text-xs space-y-1 sm:border-l sm:border-[#262633] sm:pl-4">
-              <div className="font-bold text-[#f7f4ec]">Ghazi Wazir</div>
-              <div className="text-[11px] text-[#a39f96]">CEO, Bab Al-Khaleej &amp; Back for Brand LLC</div>
-              <div className="text-[11px] text-[#4ade80] font-semibold">WhatsApp: +973 3562 8353</div>
-              <div className="text-[11px] text-[#e8c872]">Desk: ghazi-wazir.vercel.app/contact</div>
+            <div className="text-left sm:text-right text-xs space-y-1 sm:border-l sm:border-[#e2e8f0] sm:pl-4">
+              <div className="font-bold text-[#0f172a] dark:text-[#f8fafc]">Ghazi Wazir</div>
+              <div className="text-[11px] text-[#475569] dark:text-[#cbd5e1]">CEO, Bab Al-Khaleej &amp; Back for Brand LLC</div>
+              <div className="text-[11px] text-[#0f172a] dark:text-[#f8fafc] font-semibold">WhatsApp: +973 3439 8754</div>
+              <div className="text-[11px] text-[#8c6d1f] dark:text-[#e2c06d]">Desk: ghazi-wazir.vercel.app/contact</div>
             </div>
           </div>
 
           {/* Checklist Sections */}
           <div className="space-y-6">
             {content.sections.map((sec, idx) => (
-              <div key={idx} className="p-5 rounded-xl bg-[#14141b] border border-[#262633] space-y-3">
-                <h3 className="font-heading font-bold text-lg text-[#e8c872] flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#e8c872]" />
+              <div key={idx} className="p-5 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] space-y-3">
+                <h3 className="font-heading font-bold text-lg text-[#8c6d1f] dark:text-[#e2c06d] flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#0f172a] dark:bg-[#e2c06d]" />
                   <span>{sec.title}</span>
                 </h3>
-                <ul className="space-y-2 text-xs text-[#f7f4ec]">
+                <ul className="space-y-2 text-xs text-[#0f172a] dark:text-[#f8fafc]">
                   {sec.items.map((item, itemIdx) => (
                     <li key={itemIdx} className="flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-[#e8c872] flex-none mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
                       <span className="leading-relaxed">{item}</span>
                     </li>
                   ))}
@@ -383,21 +383,21 @@ export function RequirementBriefModal({
           </div>
 
           {/* Disclaimer & Authority Notice */}
-          <div className="p-4 rounded-xl bg-[#0e0e14] border border-[#262633] text-[11px] text-[#a39f96] leading-relaxed flex items-start gap-3">
-            <ShieldCheck className="w-4 h-4 text-[#e8c872] flex-none mt-0.5" />
+          <div className="p-4 rounded-xl bg-[#f8fafc] dark:bg-[#0b1220] border border-[#e2e8f0] dark:border-[#1e293b] text-[11px] text-[#475569] dark:text-[#cbd5e1] leading-relaxed flex items-start gap-3">
+            <ShieldCheck className="w-4 h-4 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
             <p>{content.disclaimer}</p>
           </div>
         </div>
 
         {/* Email Copy Footer */}
-        <div className="p-4 bg-[#121218] border-t border-[#262633] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs print:hidden">
-          <div className="flex items-center gap-2 text-[#a39f96]">
-            <Mail className="w-4 h-4 text-[#e8c872]" />
+        <div className="p-4 bg-white dark:bg-[#0f172a] border-t border-[#e2e8f0] dark:border-[#1e293b] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs print:hidden">
+          <div className="flex items-center gap-2 text-[#475569] dark:text-[#cbd5e1]">
+            <Mail className="w-4 h-4 text-[#8c6d1f] dark:text-[#e2c06d]" />
             <span>Send this official PDF checklist to your inbox:</span>
           </div>
 
           {emailSent ? (
-            <div className="flex items-center gap-1.5 text-xs text-[#4ade80] font-bold">
+            <div className="flex items-center gap-1.5 text-xs text-[#0f172a] dark:text-[#f8fafc] font-bold">
               <CheckCircle2 className="w-4 h-4" />
               <span>Document dispatched to your email!</span>
             </div>
@@ -409,12 +409,12 @@ export function RequirementBriefModal({
                 value={emailInput}
                 onChange={e => setEmailInput(e.target.value)}
                 placeholder="Enter your email address..."
-                className="px-3 py-1.5 rounded-lg border border-[#262633] bg-[#08080b] text-xs text-[#f7f4ec] placeholder-[#6b6860] focus:outline-none focus:border-[#e8c872]"
+                className="px-3 py-1.5 rounded-lg border border-[#e2e8f0] dark:border-[#1e293b] bg-white dark:bg-[#0f172a] text-xs text-[#0f172a] dark:text-[#f8fafc] placeholder-[#94a3b8] dark:placeholder-[#64748b] focus:outline-none focus:border-[#cbd5e1] dark:focus:border-[#e2c06d]"
               />
               <button
                 type="submit"
                 disabled={loading || !emailInput.trim()}
-                className="btn-gold px-3.5 py-1.5 rounded-lg text-[#0b0905] font-bold text-xs disabled:opacity-40 transition-colors flex items-center gap-1"
+                className="btn-gold px-3.5 py-1.5 rounded-lg text-white dark:text-[#070b14] font-bold text-xs disabled:opacity-40 transition-colors flex items-center gap-1"
               >
                 <span>Email Brief</span>
                 <Send className="w-3 h-3" />

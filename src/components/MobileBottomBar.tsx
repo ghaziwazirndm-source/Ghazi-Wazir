@@ -33,20 +33,20 @@ export function MobileBottomBar() {
     return "Hello Ghazi Wazir, I'm visiting your official website and would like to speak directly regarding your services.";
   };
 
-  const whatsappUrl = `https://wa.me/97335628353?text=${encodeURIComponent(getCustomMessage())}`;
+  const whatsappUrl = `https://wa.me/97334398754?text=${encodeURIComponent(getCustomMessage())}`;
 
   return (
     <nav
       aria-label="Mobile quick actions"
-      className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-[#0a0a0e]/95 backdrop-blur-xl border-t border-[#262633] shadow-[0_-10px_30px_rgba(0,0,0,0.75)] px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+      className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white/95 dark:bg-[#070b14]/95 backdrop-blur-xl border-t border-[#e2e8f0] dark:border-[#1e293b] shadow-[0_-10px_28px_rgba(15,23,42,0.08)] px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
     >
       <div className="max-w-lg mx-auto flex items-center justify-between gap-2">
         {/* Book Executive Consultation */}
         <Link
           to="/book"
-          className="btn-gold flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-[11px] font-bold text-[#0b0905] shrink-0 active:scale-95 transition-all"
+          className="btn-gold flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-[11px] font-bold text-white dark:text-[#070b14] shrink-0 active:scale-95 transition-all"
         >
-          <Calendar className="w-3.5 h-3.5 text-[#0b0905] shrink-0" />
+          <Calendar className="w-3.5 h-3.5 shrink-0" />
           <span>Book</span>
         </Link>
 
@@ -54,11 +54,10 @@ export function MobileBottomBar() {
         <button
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent('gw:open-ai-chat'))}
-          className="flex-1 min-w-0 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#14141b] border border-[#e8c872]/45 text-xs font-semibold text-[#f7f4ec] shadow-md active:scale-95 transition-all"
+          className="flex-1 min-w-0 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#f8fafc] dark:bg-[#0f172a] border border-[#cbd5e1] dark:border-[#334155] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] shadow-sm active:scale-95 transition-all"
           aria-label="Open AI Sales Agent Chat"
         >
-          <span className="inline-flex rounded-full h-2 w-2 bg-[#4ade80] shrink-0" />
-          <Bot className="w-4 h-4 text-[#e8c872] shrink-0" />
+          <Bot className="w-4 h-4 text-[#8c6d1f] dark:text-[#e2c06d] shrink-0" />
           <span className="truncate">AI Advisor</span>
         </button>
 
@@ -68,7 +67,7 @@ export function MobileBottomBar() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Direct WhatsApp VIP with Ghazi Wazir"
-          className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#153021] border border-[#4ade80]/40 text-[#4ade80] text-xs font-bold shadow-lg shrink-0 active:scale-95 transition-all"
+          className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#0f172a] dark:bg-[#1e293b] border border-[#0f172a] dark:border-[#334155] text-white text-xs font-bold shadow-md shrink-0 active:scale-95 transition-all"
         >
           <MessageSquareText className="w-4 h-4 shrink-0" />
           <span>WhatsApp</span>

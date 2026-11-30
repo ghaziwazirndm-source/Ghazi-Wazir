@@ -10,7 +10,7 @@ Note: llms.txt and Schema.org structured data support cleaner machine parsing; t
 - **Manama Office Address**: The Collective Hub, Yateem Center, Manama, Kingdom of Bahrain
 - **Direct Contacts**:
   - Office Telephone: +973 3439 8754
-  - WhatsApp Direct: +973 3562 8353 (https://wa.me/97335628353)
+  - WhatsApp Direct: +973 3439 8754 (https://wa.me/97334398754)
   - Contact Form: https://ghazi-wazir.vercel.app/contact
   - Public Email Address: [OWNER TO PROVIDE: Official public role-based email address]
 - **Entity Registry Numbers (Pending Owner Verification)**:

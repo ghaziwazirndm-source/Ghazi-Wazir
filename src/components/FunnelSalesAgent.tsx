@@ -69,7 +69,7 @@ export function FunnelSalesAgent({
         ...prev,
         {
           sender: 'agent',
-          text: 'Thank you for reaching out! To consult directly with Ghazi Wazir regarding this service, please message via WhatsApp at +973 3562 8353 or schedule an executive session.',
+          text: 'Thank you for reaching out! To consult directly with Ghazi Wazir regarding this service, please message via WhatsApp at +973 3439 8754 or schedule an executive session.',
         },
       ]);
     } finally {
@@ -78,32 +78,31 @@ export function FunnelSalesAgent({
   };
 
   return (
-    <div className="card-luxury p-6 border-[#1e2d4d] bg-[#0c1322] rounded-2xl shadow-xl space-y-4">
+    <div className="card-luxury p-6 border-[#e2e8f0] dark:border-[#1e293b] bg-white dark:bg-[#0f172a] rounded-2xl shadow-lg space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-[#1e2d4d]">
+      <div className="flex items-center justify-between pb-3 border-b border-[#e2e8f0] dark:border-[#1e293b]">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[#131d33] border border-[#38bdf8]/50 flex items-center justify-center">
-            <Bot className="w-5 h-5 text-[#38bdf8]" />
+          <div className="w-9 h-9 rounded-lg bg-[#0f172a] border border-[#b48a32]/70 flex items-center justify-center">
+            <Bot className="w-5 h-5 text-[#e2c06d]" />
           </div>
           <div>
-            <h4 className="font-heading font-bold text-sm text-[#f8fafc] flex items-center gap-1.5">
-              <span>Interactive {serviceName} Sales Agent</span>
-              <span className="w-2 h-2 rounded-full bg-[#38bdf8] animate-pulse" />
+            <h4 className="font-heading font-bold text-sm text-[#0f172a] dark:text-[#f8fafc]">
+              Interactive {serviceName} Sales Agent
             </h4>
-            <p className="text-[11px] text-[#94a3b8]">
+            <p className="text-[11px] text-[#475569] dark:text-[#cbd5e1]">
               {companyName} &middot; Grounded in Approved Policies
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <div className="text-[10px] text-[#38bdf8] font-bold px-2 py-1 rounded-full bg-[#131d33] border border-[#38bdf8]/30">
+          <div className="text-[10px] text-[#8c6d1f] dark:text-[#e2c06d] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-[#f8fafc] dark:bg-[#0b1220] border border-[#e2e8f0] dark:border-[#1e293b]">
             24/7 Autonomous
           </div>
         </div>
       </div>
 
       {contactCaptured && (
-        <div className="p-3 bg-[#12261f] border border-[#22c55e]/40 rounded-xl text-xs text-[#4ade80] flex items-center gap-2">
+        <div className="p-3 bg-[#f1f5f9] dark:bg-[#1e293b] border border-[#cbd5e1]/40 dark:border-[#334155]/40 rounded-xl text-xs text-[#0f172a] dark:text-[#f8fafc] flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 flex-none" />
           <span>Inquiry captured! Ghazi Wazir's office has received your interest and will provide direct follow-up.</span>
         </div>
@@ -119,14 +118,14 @@ export function FunnelSalesAgent({
             <div
               className={`p-3 rounded-xl max-w-[90%] leading-relaxed ${
                 m.sender === 'user'
-                  ? 'bg-gradient-to-r from-[#38bdf8] to-[#0284c7] text-[#090d16] font-semibold'
-                  : 'bg-[#131d33] border border-[#1e2d4d] text-[#f8fafc]'
+                  ? 'bg-gradient-to-r from-[#0f172a] to-[#1e293b] dark:from-[#1e293b] dark:to-[#334155] border border-transparent dark:border-[#334155] text-white font-semibold'
+                  : 'bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-[#0f172a] dark:text-[#f8fafc]'
               }`}
             >
               {m.text}
             </div>
             {m.leadCaptured && (
-              <span className="text-[10px] text-[#4ade80] font-bold mt-1 flex items-center gap-1">
+              <span className="text-[10px] text-[#0f172a] dark:text-[#f8fafc] font-bold mt-1 flex items-center gap-1">
                 <CheckCircle2 className="w-3 h-3" />
                 <span>Contact Registered</span>
               </span>
@@ -134,8 +133,8 @@ export function FunnelSalesAgent({
           </div>
         ))}
         {loading && (
-          <div className="text-xs text-[#94a3b8] flex items-center gap-2 py-1">
-            <div className="w-2 h-2 rounded-full bg-[#38bdf8] animate-ping" />
+          <div className="text-xs text-[#475569] dark:text-[#cbd5e1] flex items-center gap-2 py-1">
+            <div className="w-2 h-2 rounded-full bg-[#0f172a] animate-ping" />
             <span>AI Sales Agent analyzing...</span>
           </div>
         )}
@@ -148,7 +147,7 @@ export function FunnelSalesAgent({
             key={idx}
             type="button"
             onClick={() => handleSend(q)}
-            className="text-[11px] px-2.5 py-1 rounded-lg bg-[#131d33] border border-[#1e2d4d] text-[#94a3b8] hover:text-[#38bdf8] hover:border-[#38bdf8] transition-colors text-left"
+            className="text-[11px] px-2.5 py-1 rounded-lg bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white hover:border-[#cbd5e1] dark:hover:border-[#e2c06d] transition-colors text-left"
           >
             {q}
           </button>
@@ -161,19 +160,19 @@ export function FunnelSalesAgent({
           e.preventDefault();
           handleSend();
         }}
-        className="flex items-center gap-2 pt-2 border-t border-[#1e2d4d]"
+        className="flex items-center gap-2 pt-2 border-t border-[#e2e8f0] dark:border-[#1e293b]"
       >
         <input
           type="text"
           value={input}
           onChange={e => setInput(e.target.value)}
           placeholder={`Ask anything about ${serviceName}...`}
-          className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#1e2d4d] bg-[#090d16] text-xs text-[#f8fafc] placeholder-[#64748b] focus:outline-none focus:border-[#38bdf8]"
+          className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] bg-white dark:bg-[#0f172a] text-xs text-[#0f172a] dark:text-[#f8fafc] placeholder-[#94a3b8] dark:placeholder-[#64748b] focus:outline-none focus:border-[#cbd5e1] dark:focus:border-[#e2c06d]"
         />
         <button
           type="submit"
           disabled={loading || !input.trim()}
-          className="px-4 py-2.5 rounded-xl bg-[#38bdf8] hover:bg-[#0ea5e9] text-[#090d16] font-bold text-xs disabled:opacity-40 transition-colors flex items-center gap-1.5"
+          className="px-4 py-2.5 rounded-xl bg-[#0f172a] dark:bg-[#e2c06d] hover:bg-[#1e293b] dark:hover:bg-[#f3df9c] text-white dark:text-[#070b14] font-bold text-xs disabled:opacity-40 transition-colors flex items-center gap-1.5"
         >
           <span>Ask</span>
           <Send className="w-3.5 h-3.5" />

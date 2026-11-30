@@ -1,9 +1,10 @@
-import React, { useEffect, useRef } from 'react';
-import { Navigate, useLocation, Link } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { useLocation, Link } from 'react-router-dom';
 import { ShieldAlert, RefreshCw, LogOut, ArrowLeft, Lock } from 'lucide-react';
 import { useFirebaseAuth } from '../context/FirebaseContext';
 import { useToast } from '../context/ToastContext';
-import { Role } from '../types';
+import { api } from '../services/api';
+import { Role, User } from '../types';
 
 interface ProtectedAdminRouteProps {
   children: React.ReactNode;
@@ -38,101 +39,107 @@ export function ProtectedAdminRoute({
   const location = useLocation();
   const toastedKeyRef = useRef<string | null>(null);
 
-  const isAuthorized =
+  const [sessionChecking, setSessionChecking] = useState(() => Boolean(api.getToken()));
+  const [sessionUser, setSessionUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const token = api.getToken();
+    if (!token) {
+      setSessionUser(null);
+      setSessionChecking(false);
+      return;
+    }
+
+    setSessionChecking(true);
+    api
+      .getSession()
+      .then((res) => {
+        if (!active) return;
+        if (res?.user && res.user.enabled !== false) {
+          setSessionUser(res.user);
+        } else {
+          setSessionUser(null);
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        setSessionUser(null);
+      })
+      .finally(() => {
+        if (active) setSessionChecking(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [location.pathname, firebaseUser?.uid]);
+
+  const isFirebaseAuthorized =
     Boolean(firebaseUser) &&
     enabled &&
     Boolean(role) &&
     allowedRoles.includes(role as Role) &&
     !authError;
 
-  useEffect(() => {
-    if (!authReady || verifying) return;
+  const isWorkspaceSessionAuthorized =
+    Boolean(sessionUser) &&
+    sessionUser!.enabled !== false &&
+    allowedRoles.includes(sessionUser!.role as Role);
 
-    if (isAuthorized) {
+  const isAuthorized = isFirebaseAuthorized || isWorkspaceSessionAuthorized;
+  const verificationDone = authReady && !verifying && !sessionChecking;
+
+  useEffect(() => {
+    if (!verificationDone) return;
+
+    if (isAuthorized || !firebaseUser) {
       toastedKeyRef.current = null;
       return;
     }
 
     const reason =
       authError ||
-      (!firebaseUser
-        ? 'Firebase authentication is required to access the Admin Console.'
-        : !enabled
+      (firebaseUser && !enabled
         ? 'Your account is currently disabled.'
-        : `Role "${role || 'NONE'}" is not authorized for /admin access.`);
+        : `Role "${role || sessionUser?.role || 'NONE'}" is not authorized for /admin access.`);
 
-    const dedupeKey = `${firebaseUser?.uid || 'anon'}:${reason}`;
+    const dedupeKey = `${firebaseUser?.uid || sessionUser?.id || 'anon'}:${reason}`;
     if (toastedKeyRef.current !== dedupeKey) {
       toastedKeyRef.current = dedupeKey;
-      errorToast('Authentication Failed', reason);
+      errorToast('Authentication Required', reason);
     }
-  }, [authReady, verifying, isAuthorized, firebaseUser, enabled, role, authError, errorToast]);
+  }, [verificationDone, isAuthorized, firebaseUser, sessionUser, enabled, role, authError, errorToast]);
 
-  if (!authReady || verifying) {
+  // Authenticated via Firebase, but explicitly failed role/permissions verification
+  if (verificationDone && firebaseUser && !isAuthorized) {
     return (
-      <div className="min-h-screen bg-[#08080b] flex items-center justify-center p-4">
-        <div className="flex flex-col items-center gap-4 text-center">
-          <div className="w-12 h-12 rounded-2xl bg-[#14141b] border border-[#e8c872]/50 flex items-center justify-center text-[#e8c872] shadow-[0_0_25px_rgba(232,200,114,0.15)]">
-            <RefreshCw className="w-6 h-6 animate-spin" />
-          </div>
-          <div className="space-y-1">
-            <p className="text-xs font-mono text-[#f7f4ec] tracking-widest uppercase">
-              Verifying Firebase Role Access...
-            </p>
-            <p className="text-[11px] text-[#a39f96]">
-              Validating Firebase Auth identity &amp; Firestore permissions
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Unauthenticated -> redirect cleanly to /login with original path & error context
-  if (!firebaseUser) {
-    return (
-      <Navigate
-        to="/login"
-        replace
-        state={{
-          from: location,
-          authError:
-            authError ||
-            'Firebase Auth verification is required before accessing /admin.',
-        }}
-      />
-    );
-  }
-
-  // Authenticated via Firebase, but role/permissions failed verification
-  if (!isAuthorized) {
-    return (
-      <div className="min-h-screen bg-[#08080b] flex items-center justify-center p-4">
-        <div className="w-full max-w-md p-8 rounded-2xl bg-[#14141b] border border-red-500/40 shadow-2xl space-y-6 text-center">
+      <div className="min-h-screen bg-white dark:bg-[#070b14] flex items-center justify-center p-4">
+        <div className="w-full max-w-md p-8 rounded-2xl bg-white dark:bg-[#0f172a] border border-red-500/40 shadow-2xl space-y-6 text-center">
           <div className="w-14 h-14 rounded-2xl bg-red-500/15 border border-red-500/40 flex items-center justify-center mx-auto text-red-400">
             <ShieldAlert className="w-7 h-7" />
           </div>
 
           <div className="space-y-2">
-            <h1 className="font-heading font-bold text-2xl text-[#f7f4ec]">
+            <h1 className="font-heading font-bold text-2xl text-[#0f172a] dark:text-[#f8fafc]">
               Admin Access Denied
             </h1>
-            <p className="text-xs text-[#a39f96] leading-relaxed">
+            <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
               {authError ||
-                `Signed in as ${firebaseUser.email}, which does not hold an authorized role (${allowedRoles.join(', ')}).`}
+                `Signed in as ${firebaseUser?.email || sessionUser?.email || 'this account'}, which does not hold an authorized role (${allowedRoles.join(', ')}).`}
             </p>
           </div>
 
-          <div className="p-3 rounded-xl bg-[#0e0e14] border border-[#262633] text-left text-[11px] text-[#a39f96] space-y-1">
+          <div className="p-3 rounded-xl bg-[#f8fafc] dark:bg-[#0b1220] border border-[#e2e8f0] dark:border-[#1e293b] text-left text-[11px] text-[#475569] dark:text-[#cbd5e1] space-y-1">
             <div className="flex items-center justify-between">
               <span>Account:</span>
-              <span className="font-mono text-[#f7f4ec] truncate max-w-[220px]">
-                {firebaseUser.email || firebaseUser.uid}
+              <span className="font-mono text-[#0f172a] dark:text-[#f8fafc] truncate max-w-[220px]">
+                {firebaseUser?.email || firebaseUser?.uid || sessionUser?.email || 'Workspace Account'}
               </span>
             </div>
             <div className="flex items-center justify-between">
               <span>Verified Role:</span>
-              <span className="font-bold text-red-400">{role || 'UNASSIGNED'}</span>
+              <span className="font-bold text-red-400">{role || sessionUser?.role || 'UNASSIGNED'}</span>
             </div>
           </div>
 
@@ -140,7 +147,7 @@ export function ProtectedAdminRoute({
             <button
               type="button"
               onClick={() => void signInWithGoogle().catch(() => undefined)}
-              className="btn-gold w-full py-3 rounded-xl text-[#0b0905] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
+              className="btn-gold w-full py-3 rounded-xl text-white dark:text-[#070b14] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
             >
               <Lock className="w-4 h-4" />
               <span>Switch Google Account</span>
@@ -150,16 +157,20 @@ export function ProtectedAdminRoute({
               <button
                 type="button"
                 onClick={() => void refreshUserRole()}
-                className="py-2.5 rounded-xl bg-[#1b1b24] hover:bg-[#262633] border border-[#262633] text-[#f7f4ec] font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                className="py-2.5 rounded-xl bg-[#f1f5f9] dark:bg-[#1e293b] hover:bg-[#e2e8f0] dark:hover:bg-[#334155] border border-[#e2e8f0] dark:border-[#1e293b] text-[#0f172a] dark:text-[#f8fafc] font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors"
               >
-                <RefreshCw className="w-3.5 h-3.5 text-[#e8c872]" />
+                <RefreshCw className="w-3.5 h-3.5 text-[#8c6d1f] dark:text-[#e2c06d]" />
                 <span>Re-Verify Role</span>
               </button>
 
               <button
                 type="button"
-                onClick={() => void signOutFirebase()}
-                className="py-2.5 rounded-xl bg-[#2a1313] hover:bg-[#3a1919] border border-red-500/30 text-red-300 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                onClick={() => {
+                  api.clearToken();
+                  setSessionUser(null);
+                  void signOutFirebase();
+                }}
+                className="py-2.5 rounded-xl bg-[#fef2f2] dark:bg-[#450a0a]/60 hover:bg-[#fee2e2] border border-red-500/30 text-red-300 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Sign Out</span>
@@ -167,10 +178,10 @@ export function ProtectedAdminRoute({
             </div>
           </div>
 
-          <div className="pt-2 border-t border-[#262633]">
+          <div className="pt-2 border-t border-[#e2e8f0] dark:border-[#1e293b]">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 text-xs text-[#a39f96] hover:text-[#e8c872] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs text-[#475569] dark:text-[#cbd5e1] hover:text-[#8c6d1f] dark:hover:text-[#e2c06d] transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Return to Public Site</span>

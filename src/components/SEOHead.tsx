@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useSocialSettings } from '../services/useSocialSettings';
 
 export interface SEOBreadcrumb {
   name: string;
@@ -19,14 +20,17 @@ interface SEOHeadProps {
   schema?: object;
 }
 
-const CANONICAL_HOST = 'https://ghazi-wazir.vercel.app';
+export const CANONICAL_HOST = (
+  import.meta.env.VITE_SITE_URL || 'https://ghazi-wazir.vercel.app'
+).replace(/\/+$/, '');
 
 function toCanonicalUrl(pathOrUrl?: string): string {
   if (pathOrUrl) {
     if (pathOrUrl.startsWith('http')) {
       return pathOrUrl
         .replace('https://ghaziwazir.com', CANONICAL_HOST)
-        .replace('https://www.ghaziwazir.com', CANONICAL_HOST);
+        .replace('https://www.ghaziwazir.com', CANONICAL_HOST)
+        .replace('https://ghazi-wazir.vercel.app', CANONICAL_HOST);
     }
     const clean = pathOrUrl.startsWith('/') ? pathOrUrl : `/${pathOrUrl}`;
     return `${CANONICAL_HOST}${clean}`;
@@ -51,6 +55,8 @@ export function SEOHead({
   breadcrumbs,
   schema,
 }: SEOHeadProps) {
+  const { socialMap } = useSocialSettings();
+
   useEffect(() => {
     const resolvedCanonical = toCanonicalUrl(canonical);
     const absoluteImage = image.startsWith('http') ? image : `${CANONICAL_HOST}${image.startsWith('/') ? image : `/${image}`}`;
@@ -155,8 +161,22 @@ export function SEOHead({
         '@type': 'Person',
         '@id': `${CANONICAL_HOST}/#person`,
         name: 'Ghazi Wazir',
-        jobTitle: 'Chief Executive Officer',
+        jobTitle: 'Chief Executive Officer, Business Consultant & Technology Consultant',
         telephone: '+97334398754',
+        knowsAbout: [
+          'Bahrain Business Consulting',
+          'Bahrain Company Formation & Sijilat CR',
+          'Bahrain Investor Visas, NPRA & LMRA Compliance',
+          'Enterprise Technology Consulting',
+          'Autonomous AI Agents & CRM Automation',
+          'Generative Engine Optimization (GEO)',
+          'Answer Engine Optimization (AEO)',
+          'Technical SEO & Core Web Vitals Speed Optimization',
+        ],
+        workLocation: {
+          '@type': 'Place',
+          name: 'The Collective Hub, Yateem Center, Manama, Kingdom of Bahrain',
+        },
         contactPoint: [
           {
             '@type': 'ContactPoint',
@@ -167,22 +187,17 @@ export function SEOHead({
           {
             '@type': 'ContactPoint',
             contactType: 'WhatsApp direct',
-            telephone: '+97335628353',
-            url: 'https://wa.me/97335628353',
+            telephone: '+97334398754',
+            url: 'https://wa.me/97334398754',
           },
         ],
         url: `${CANONICAL_HOST}/`,
         image: `${CANONICAL_HOST}/ghazi-wazir-photo.jpg`,
         description:
-          'CEO of Bab Al-Khaleej (Bahrain corporate formation & investor residency) and Back for Brand LLC (GEO, AEO, SEO, and AI automation).',
-        sameAs: [
-          'https://wa.me/97335628353',
-          'https://linkedin.com/in/ghaziwazir',
-          'https://x.com/ghaziwazir',
-          'https://instagram.com/ghaziwazir',
-          'https://youtube.com/@ghaziwazir',
-          'https://github.com/ghaziwazir',
-        ],
+          'CEO, Business Consultant in Bahrain (Bab Al-Khaleej — Manama corporate formation & residency advisory), and Technology Consultant (Back for Brand LLC — GEO, AEO, Technical SEO, and AI automation).',
+        sameAs: Object.values(socialMap || {}).filter(
+          (url): url is string => typeof url === 'string' && /^https?:\/\//i.test(url)
+        ),
         worksFor: [
           { '@id': `${CANONICAL_HOST}/#babal-khaleej` },
           { '@id': `${CANONICAL_HOST}/#backforbrand` },
@@ -235,7 +250,7 @@ export function SEOHead({
         },
         potentialAction: {
           '@type': 'SearchAction',
-          target: `${CANONICAL_HOST}/#top-20-problems?q={search_term_string}`,
+          target: `${CANONICAL_HOST}/top-20-problems?q={search_term_string}`,
           'query-input': 'required name=search_term_string',
         },
       },
@@ -270,7 +285,7 @@ export function SEOHead({
       document.head.appendChild(scriptTag);
     }
     scriptTag.textContent = JSON.stringify(finalSchema);
-  }, [title, description, canonical, noindex, ogType, image, lang, alternateEn, alternateAr, breadcrumbs, schema]);
+  }, [title, description, canonical, noindex, ogType, image, lang, alternateEn, alternateAr, breadcrumbs, schema, socialMap]);
 
   return null;
 }

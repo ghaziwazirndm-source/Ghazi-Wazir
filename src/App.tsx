@@ -17,6 +17,7 @@ import { MobileBottomBar } from './components/MobileBottomBar';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
 import { ToastProvider } from './context/ToastContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { ABThemeProvider } from './context/ABThemeContext';
 
 import { initAttributionTracking } from './services/attribution';
@@ -36,10 +37,12 @@ const PackagesPage = lazy(() => import('./pages/PackagesPage').then(m => ({ defa
 const BlogPage = lazy(() => import('./pages/BlogPage').then(m => ({ default: m.BlogPage })));
 const GuideDetailPage = lazy(() => import('./pages/GuideDetailPage').then(m => ({ default: m.GuideDetailPage })));
 const ServiceDetailPage = lazy(() => import('./pages/ServiceDetailPage').then(m => ({ default: m.ServiceDetailPage })));
+const Top20ProblemsPage = lazy(() => import('./pages/Top20ProblemsPage').then(m => ({ default: m.Top20ProblemsPage })));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
 const ThankYouPage = lazy(() => import('./pages/ThankYouPage').then(m => ({ default: m.ThankYouPage })));
 const LoginPage = lazy(() => import('./pages/LoginPage').then(m => ({ default: m.LoginPage })));
 const ContentStudioPage = lazy(() => import('./pages/ContentStudioPage').then(m => ({ default: m.ContentStudioPage })));
+const SocialHubPage = lazy(() => import('./pages/SocialHubPage').then(m => ({ default: m.SocialHubPage })));
 
 // Funnels
 const FunnelsIndexPage = lazy(() => import('./pages/funnels/FunnelsIndexPage').then(m => ({ default: m.FunnelsIndexPage })));
@@ -66,8 +69,8 @@ function RouteLoadingFallback() {
   return (
     <div className="min-h-[60vh] flex items-center justify-center p-8">
       <div className="flex flex-col items-center gap-3 text-center">
-        <div className="w-9 h-9 rounded-full border-2 border-[#e8c872]/25 border-t-[#e8c872] animate-spin" />
-        <span className="text-xs font-mono text-[#a39f96] uppercase tracking-widest">
+        <div className="w-9 h-9 rounded-full border-2 border-[#e2e8f0] dark:border-[#334155] border-t-[#0f172a] dark:border-t-[#e2c06d] animate-spin" />
+        <span className="text-xs font-mono text-[#475569] dark:text-[#cbd5e1] uppercase tracking-widest">
           Loading...
         </span>
       </div>
@@ -88,14 +91,16 @@ function ScrollToTop() {
 function AppContent() {
   const location = useLocation();
   const isAdmin = location.pathname.startsWith('/admin');
+  const isEmbed = location.pathname.startsWith('/embed') || new URLSearchParams(location.search).get('embed') === '1';
+  const hideChrome = isAdmin || isEmbed;
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[var(--bg)] text-[var(--text)] font-sans antialiased selection:bg-[var(--accent)]/30 selection:text-[var(--text)] transition-colors duration-300">
       <ScrollToTop />
-      {!isAdmin && <ProgressBar />}
-      {!isAdmin && <Navbar />}
+      {!hideChrome && <ProgressBar />}
+      {!hideChrome && <Navbar />}
 
-      <main className={!isAdmin ? 'min-h-[calc(100vh-80px)]' : 'min-h-screen'}>
+      <main className={!hideChrome ? 'min-h-[calc(100vh-80px)]' : 'min-h-screen'}>
         <Suspense fallback={<RouteLoadingFallback />}>
           <Routes>
             {/* Public Core Routes */}
@@ -110,6 +115,7 @@ function AppContent() {
             <Route path="/blog" element={<BlogPage />} />
             <Route path="/blog/:slug" element={<GuideDetailPage />} />
             <Route path="/services/:serviceId" element={<ServiceDetailPage />} />
+            <Route path="/top-20-problems" element={<Top20ProblemsPage />} />
 
             {/* VSL Funnels */}
             <Route path="/funnels" element={<FunnelsIndexPage />} />
@@ -128,7 +134,9 @@ function AppContent() {
             <Route path="/disclaimer" element={<DisclaimerPage />} />
             <Route path="/cookie-policy" element={<CookiePolicyPage />} />
 
-            {/* Dedicated Platform Login Portal */}
+            {/* Dedicated Platform Login Portal & Social Embed Hub */}
+            <Route path="/social" element={<SocialHubPage />} />
+            <Route path="/embed/social" element={<SocialHubPage />} />
             <Route
               path="/login"
               element={
@@ -159,11 +167,11 @@ function AppContent() {
         </Suspense>
       </main>
 
-      {!isAdmin && <Footer />}
-      {!isAdmin && <WhatsAppButton />}
-      {!isAdmin && <AIChatDrawer />}
-      {!isAdmin && <CookieBanner />}
-      {!isAdmin && <MobileBottomBar />}
+      {!hideChrome && <Footer />}
+      {!hideChrome && <WhatsAppButton />}
+      {!hideChrome && <AIChatDrawer />}
+      {!hideChrome && <CookieBanner />}
+      {!hideChrome && <MobileBottomBar />}
     </div>
   );
 }
@@ -172,11 +180,13 @@ export default function App() {
   return (
     <ErrorBoundary>
       <BrowserRouter>
-        <ToastProvider>
-          <ABThemeProvider>
-            <AppContent />
-          </ABThemeProvider>
-        </ToastProvider>
+        <ThemeProvider>
+          <ToastProvider>
+            <ABThemeProvider>
+              <AppContent />
+            </ABThemeProvider>
+          </ToastProvider>
+        </ThemeProvider>
       </BrowserRouter>
     </ErrorBoundary>
   );

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { ExternalLink } from 'lucide-react';
+import { useSocialSettings } from '../services/useSocialSettings';
 
 export interface SocialLinksConfig {
   linkedin?: string;
@@ -30,32 +31,26 @@ interface SocialLinksProps {
 }
 
 export function SocialLinks({ config, hideEmpty = false }: SocialLinksProps) {
-  // Default values matching config.js in prototype
+  const { socialMap, accounts } = useSocialSettings();
+
   const activeConfig = useMemo(() => {
+    const enabledAccountMap: Record<string, string> = {};
+    if (accounts.length > 0) {
+      for (const acc of accounts) {
+        if (acc.enabled && acc.url) {
+          enabledAccountMap[acc.key] = acc.url;
+        }
+      }
+      return {
+        ...enabledAccountMap,
+        ...config,
+      };
+    }
     return {
-      whatsapp: 'https://wa.me/97335628353',
-      linkedin: 'https://linkedin.com/in/ghaziwazir',
-      facebook: 'https://facebook.com/ghaziwazirndm',
-      instagram: 'https://instagram.com/ghaziwazir',
-      x: 'https://x.com/ghaziwazir',
-      youtube: 'https://youtube.com/@ghaziwazir',
-      tiktok: 'https://tiktok.com/@ghaziwazir',
-      telegram: 'https://t.me/ghaziwazir',
-      snapchat: 'https://snapchat.com/add/ghaziwazir',
-      pinterest: 'https://pinterest.com/ghaziwazir',
-      threads: 'https://threads.net/@ghaziwazir',
-      medium: 'https://medium.com/@ghaziwazir',
-      github: 'https://github.com/ghaziwazir',
-      google: 'https://maps.google.com/?q=Bab+Al-Khaleej+Manama+Bahrain',
-      fiverr: 'https://fiverr.com/ghaziwazir',
-      upwork: 'https://upwork.com/freelancers/~01ghaziwazir',
-      freelancer: 'https://freelancer.com/u/ghaziwazir',
-      pph: 'https://peopleperhour.com/freelancer/ghaziwazir',
-      clutch: 'https://clutch.co/profile/back-brand-llc',
-      trustpilot: 'https://trustpilot.com/review/babal-khaleej.com',
+      ...socialMap,
       ...config,
     };
-  }, [config]);
+  }, [accounts, socialMap, config]);
 
   const platforms = [
     { key: 'whatsapp', name: 'WhatsApp', color: '#25D366', icon: '💬', url: activeConfig.whatsapp },
@@ -94,9 +89,9 @@ export function SocialLinks({ config, hideEmpty = false }: SocialLinksProps) {
             href={hasUrl ? p.url : '#'}
             target={hasUrl ? '_blank' : undefined}
             rel={hasUrl ? 'noopener noreferrer' : undefined}
-            className={`flex items-center gap-3 p-3 rounded-xl border border-[#2a2a38] bg-[#14141d] transition-all duration-200 group ${
+            className={`flex items-center gap-3 p-3 rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] bg-white dark:bg-[#0f172a] transition-all duration-200 group ${
               hasUrl
-                ? 'hover:border-[#e8c872] hover:bg-[#1a1a26] hover:-translate-y-0.5 cursor-pointer shadow-sm'
+                ? 'hover:border-[#cbd5e1] dark:hover:border-[#e2c06d] hover:bg-[#f1f5f9] dark:hover:bg-[#1e293b] hover:-translate-y-0.5 cursor-pointer shadow-sm'
                 : 'opacity-40 cursor-not-allowed'
             }`}
             title={hasUrl ? `Visit Ghazi Wazir on ${p.name}` : `${p.name} (CONFIGURATION REQUIRED)`}
@@ -108,14 +103,14 @@ export function SocialLinks({ config, hideEmpty = false }: SocialLinksProps) {
               {p.icon}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-semibold text-[#f5f1e8] truncate group-hover:text-[#e8c872] transition-colors">
+              <div className="text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] truncate group-hover:text-[#8c6d1f] transition-colors">
                 {p.name}
               </div>
-              <div className="text-[10px] text-[#a8a7b3] truncate">
+              <div className="text-[10px] text-[#475569] dark:text-[#cbd5e1] truncate">
                 {hasUrl ? 'Verified Link' : 'Configuration Req.'}
               </div>
             </div>
-            {hasUrl && <ExternalLink className="w-3.5 h-3.5 text-[#a8a7b3] group-hover:text-[#e8c872] flex-none" />}
+            {hasUrl && <ExternalLink className="w-3.5 h-3.5 text-[#475569] dark:text-[#cbd5e1] group-hover:text-[#8c6d1f] flex-none" />}
           </a>
         );
       })}

@@ -60,34 +60,34 @@ export function AnimatedHeadlines() {
   return (
     <div className="space-y-5 flex flex-col justify-start">
       {/* Quiet Editorial Eyebrow */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-[#e8c872]/20">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#e8c872]">
-          <Sparkles className="w-3.5 h-3.5 text-[#e8c872]" />
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-[#cbd5e1]/20 dark:border-[#334155]/20">
+        <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#8c6d1f] dark:text-[#e2c06d]">
+          <Sparkles className="w-3.5 h-3.5 text-[#8c6d1f] dark:text-[#e2c06d]" />
           <span>Ghazi Wazir · Manama, Bahrain &amp; Florida, USA</span>
         </div>
 
-        <span className="text-[11px] font-medium text-[#a39f96]">
+        <span className="text-[11px] font-medium text-[#475569] dark:text-[#cbd5e1]">
           Bab Al-Khaleej &amp; Back for Brand LLC
         </span>
       </div>
 
       {/* Single Stable Semantic H1 for Search & Answer Engines */}
       <div className="space-y-3.5">
-        <h1 className="font-heading font-bold text-4xl sm:text-5xl lg:text-[3.5rem] text-[#f7f4ec] leading-[1.08] tracking-tight">
+        <h1 className="font-heading font-bold text-4xl sm:text-5xl lg:text-[3.5rem] text-[#0f172a] dark:text-[#f8fafc] leading-[1.08] tracking-tight">
           Bahrain Company Formation &amp; Investor Visas{' '}
           <span className="text-gold-gradient">— Powered by AI Growth Systems.</span>
         </h1>
 
-        <p className="text-sm sm:text-base lg:text-[17px] text-[#d6d1c7] leading-relaxed max-w-2xl">
-          Foreign founders launch compliantly in Manama through <strong className="text-[#f7f4ec]">Bab Al-Khaleej</strong> (Sijilat CR, NPRA residency, LMRA permits, attestation), then scale globally with <strong className="text-[#f7f4ec]">Back for Brand LLC</strong> (GEO, AEO, AI agents &amp; funnels).
+        <p className="text-sm sm:text-base lg:text-[17px] text-[#1e293b] dark:text-[#e2e8f0] leading-relaxed max-w-2xl">
+          Foreign founders launch compliantly in Manama through <strong className="text-[#0f172a] dark:text-[#f8fafc]">Bab Al-Khaleej</strong> (Sijilat CR, NPRA residency, LMRA permits, attestation), then scale globally with <strong className="text-[#0f172a] dark:text-[#f8fafc]">Back for Brand LLC</strong> (GEO, AEO, AI agents &amp; funnels).
         </p>
       </div>
 
       {/* Interactive Focus Spotlight (Sub-heading Pillar Switcher without mutating H1) */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[#111118] border border-[#262633] space-y-2.5">
+      <div className="p-4 sm:p-5 rounded-2xl bg-[#f8fafc] dark:bg-[#0b1220] border border-[#e2e8f0] dark:border-[#1e293b] space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#e8c872]">
-            <IconComponent className="w-3.5 h-3.5 text-[#e8c872]" />
+          <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#8c6d1f] dark:text-[#e2c06d]">
+            <IconComponent className="w-3.5 h-3.5 text-[#8c6d1f] dark:text-[#e2c06d]" />
             <span>{current.badge}</span>
           </div>
           <div className="flex items-center gap-1">
@@ -102,8 +102,8 @@ export function AnimatedHeadlines() {
                 <span
                   className={`block h-1.5 rounded-full transition-all duration-300 ${
                     i === currentIndex
-                      ? 'w-6 bg-[#e8c872]'
-                      : 'w-2 bg-[#262633] hover:bg-[#e8c872]/50'
+                      ? 'w-6 bg-[#0f172a]'
+                      : 'w-2 bg-[#e2e8f0] hover:bg-[#0f172a]/50'
                   }`}
                 />
               </button>
@@ -111,10 +111,10 @@ export function AnimatedHeadlines() {
           </div>
         </div>
 
-        <p className="text-sm font-semibold text-[#f7f4ec]">
+        <p className="text-sm font-semibold text-[#0f172a] dark:text-[#f8fafc]">
           {current.title}
         </p>
-        <p className="text-xs text-[#a39f96] leading-relaxed">
+        <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
           {current.description}
         </p>
       </div>

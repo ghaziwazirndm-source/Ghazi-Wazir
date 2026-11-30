@@ -67,7 +67,7 @@ const TRANSLATIONS: Record<
     dealCloseHeader: 'Ready to Close Your Agreement?',
     dealCloseSub: 'Lock your executive slot with Ghazi Wazir or chat directly on WhatsApp.',
     bookBtn: '📅 Lock Consultation Slot',
-    whatsappBtn: '💬 WhatsApp Direct (+973 3562 8353)',
+    whatsappBtn: '💬 WhatsApp Direct (+973 3439 8754)',
     disclaimer: 'Private corporate advisory; never guarantees official approvals or government timelines.'
   },
   ar: {
@@ -85,7 +85,7 @@ const TRANSLATIONS: Record<
     dealCloseHeader: 'هل أنت جاهز لبدء معاملتك وإتمام الاتفاق؟',
     dealCloseSub: 'احجز موعد استشارتك مع غازي وزير أو تواصل مباشرة عبر الواتساب الرسمي.',
     bookBtn: '📅 حجز موعد الاستشارة التنفيذية',
-    whatsappBtn: '💬 واتساب مباشر (+973 3562 8353)',
+    whatsappBtn: '💬 واتساب مباشر (+973 3439 8754)',
     disclaimer: 'مؤسسة استشارية خاصة؛ لا تضمن قرارات الوزارات أو المهل الحكومية الرسمية.'
   },
   ur: {
@@ -103,7 +103,7 @@ const TRANSLATIONS: Record<
     dealCloseHeader: 'کیا آپ ڈیل فائنل کر کے کام شروع کرنا چاہتے ہیں؟',
     dealCloseSub: 'غازی وزیر کے ساتھ فری میٹنگ کا وقت طے کریں یا فوری واٹس ایپ پر رابطہ کریں۔',
     bookBtn: '📅 فری مشاورتی میٹنگ بک کریں',
-    whatsappBtn: '💬 ڈائریکٹ واٹس ایپ (+973 3562 8353)',
+    whatsappBtn: '💬 ڈائریکٹ واٹس ایپ (+973 3439 8754)',
     disclaimer: 'ہم پرائیویٹ کنسلٹنسی ہیں۔ تمام ویزوں اور لائسنس کے حتمی فیصلے بحرین حکومت کے مجاز ادارے کرتے ہیں۔'
   },
   bn: {
@@ -121,7 +121,7 @@ const TRANSLATIONS: Record<
     dealCloseHeader: 'আপনি কি চুক্তি চূড়ান্ত করতে প্রস্তুত?',
     dealCloseSub: 'গাজী উজিরের সাথে এক্সিকিউটিভ মিটিং বুক করুন অথবা সরাসরি হোয়াটসঅ্যাপে যোগাযোগ করুন।',
     bookBtn: '📅 কনসালটেশন স্লট বুক করুন',
-    whatsappBtn: '💬 হোয়াটসঅ্যাপ সরাসরি (+973 3562 8353)',
+    whatsappBtn: '💬 হোয়াটসঅ্যাপ সরাসরি (+973 3439 8754)',
     disclaimer: 'আমরা প্রাইভেট কর্পোরেট কনসালটেন্সি। সকল সরকারি অনুমোদন সংশ্লিষ্ট মন্ত্রণালয়ের অধীনে।'
   },
   fil: {
@@ -139,7 +139,7 @@ const TRANSLATIONS: Record<
     dealCloseHeader: 'Handa ka na bang isara ang kasunduan?',
     dealCloseSub: 'Mag-book ng session kay Ghazi Wazir o mag-chat sa WhatsApp.',
     bookBtn: '📅 Mag-book ng Konsultasyon',
-    whatsappBtn: '💬 WhatsApp Direct (+973 3562 8353)',
+    whatsappBtn: '💬 WhatsApp Direct (+973 3439 8754)',
     disclaimer: 'Pribadong konsultansya; ang pinal na pag-apruba ay nakasalalay sa pamahalaan ng Bahrain.'
   },
   mwr: {
@@ -157,7 +157,7 @@ const TRANSLATIONS: Record<
     dealCloseHeader: 'कांई आप सौदो पक्को कर काम शुरू करवा चाहो हो?',
     dealCloseSub: 'गाजी वजीर सूं सीधी मीटिंग तय करो या व्हाट्सएप माथे बात करो सा।',
     bookBtn: '📅 मीटिंग रो स्लॉट पक्को करो',
-    whatsappBtn: '💬 सीधी व्हाट्सएप बात (+973 3562 8353)',
+    whatsappBtn: '💬 सीधी व्हाट्सएप बात (+973 3439 8754)',
     disclaimer: 'म्हे प्राइवेट सलाहकार हां। वीजा व लाइसेंस रा फैसला बहरीन सरकार रा महकमा करे।'
   }
 };
@@ -361,10 +361,10 @@ export function AIChatDrawer() {
           sender: 'agent',
           text:
             lang === 'ur'
-              ? 'براہ راست غازی وزیر سے بات کرنے کے لیے واٹس ایپ +973 3562 8353 پر رابطہ فرمائیں۔'
+              ? 'براہ راست غازی وزیر سے بات کرنے کے لیے واٹس ایپ +973 3439 8754 پر رابطہ فرمائیں۔'
               : lang === 'ar'
-              ? 'للتواصل المباشر مع الرئيس التنفيذي غازي وزير، يرجى المراسلة عبر الواتساب: +973 3562 8353.'
-              : 'Thank you for reaching out. To speak directly with Ghazi Wazir, please connect via WhatsApp at +973 3562 8353 or schedule a consultation.',
+              ? 'للتواصل المباشر مع الرئيس التنفيذي غازي وزير، يرجى المراسلة عبر الواتساب: +973 3439 8754.'
+              : 'Thank you for reaching out. To speak directly with Ghazi Wazir, please connect via WhatsApp at +973 3439 8754 or schedule a consultation.',
           escalation: true,
           escalationReason: 'Direct Executive Line',
         },
@@ -380,33 +380,31 @@ export function AIChatDrawer() {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="hidden md:flex fixed bottom-5 right-24 z-40 items-center gap-2.5 px-4 py-3 rounded-xl bg-[#121218]/95 backdrop-blur-md border border-[#e8c872]/45 text-xs font-semibold text-[#f7f4ec] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.85)] hover:border-[#e8c872] hover:bg-[#1a1a24] transition-all hover:-translate-y-0.5 active:scale-95"
+        className="hidden md:flex fixed bottom-5 right-24 z-40 items-center gap-2.5 px-4 py-3 rounded-xl bg-[#0f172a]/95 backdrop-blur-md border border-[#b48a32]/75 text-xs font-semibold text-white shadow-[0_14px_30px_-10px_rgba(15,23,42,0.3)] hover:border-[#e2c06d] hover:bg-[#1e293b] transition-all hover:-translate-y-0.5 active:scale-95"
         aria-label="Open AI Sales Agent Chat"
       >
-        <span className="inline-flex rounded-full h-2 w-2 bg-[#4ade80]" />
-        <Bot className="w-4 h-4 text-[#e8c872]" />
+        <Bot className="w-4 h-4 text-[#e2c06d]" />
         <span>Executive AI Advisor</span>
       </button>
 
       {/* Slide-out Drawer */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-md animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex justify-end bg-[#0f172a]/60 backdrop-blur-md animate-in fade-in duration-200">
           <div
-            className="w-full max-w-md bg-[#08080b] border-l border-[#262633] h-full flex flex-col shadow-2xl animate-in slide-in-from-right duration-300"
+            className="w-full max-w-md bg-white dark:bg-[#070b14] border-l border-[#e2e8f0] dark:border-[#1e293b] h-full flex flex-col shadow-2xl animate-in slide-in-from-right duration-300"
             dir={isRTL ? 'rtl' : 'ltr'}
           >
             {/* Header */}
-            <div className="p-4 border-b border-[#262633] flex items-center justify-between bg-[#121218]">
+            <div className="p-4 border-b border-[#1e293b] flex items-center justify-between bg-[#0f172a]">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#181822] border border-[#e8c872]/50 flex items-center justify-center shadow-lg">
-                  <Bot className="w-5 h-5 text-[#e8c872]" />
+                <div className="w-10 h-10 rounded-lg bg-[#1e293b] border border-[#b48a32]/80 flex items-center justify-center shadow-sm">
+                  <Bot className="w-5 h-5 text-[#e2c06d]" />
                 </div>
                 <div>
-                  <h3 className="font-heading font-bold text-base text-[#f7f4ec] flex items-center gap-2">
-                    <span>{t.title}</span>
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#e8c872]" />
+                  <h3 className="font-heading font-bold text-base text-white">
+                    {t.title}
                   </h3>
-                  <p className="text-[11px] text-[#a39f96]">{t.subtitle}</p>
+                  <p className="text-[11px] text-[#cbd5e1]">{t.subtitle}</p>
                 </div>
               </div>
               <button
@@ -415,23 +413,23 @@ export function AIChatDrawer() {
                   window.speechSynthesis?.cancel();
                   setIsOpen(false);
                 }}
-                className="p-2 text-[#a39f96] hover:text-[#f7f4ec] rounded-lg hover:bg-[#1c1c26] transition-colors"
+                className="p-2 text-[#cbd5e1] hover:text-white rounded-lg hover:bg-[#1e293b] transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Hexa-lingual Locale Selector Strip */}
-            <div className="px-4 py-2 bg-[#0e0e14] border-b border-[#262633] flex items-center justify-between text-xs overflow-x-auto">
-              <span className="text-[11px] text-[#a39f96] font-bold mr-2 whitespace-nowrap">Locale:</span>
-              <div className="flex rounded-lg bg-[#14141b] p-0.5 border border-[#262633] gap-0.5 overflow-x-auto">
+            <div className="px-4 py-2 bg-[#f8fafc] dark:bg-[#0b1220] border-b border-[#e2e8f0] dark:border-[#1e293b] flex items-center justify-between text-xs overflow-x-auto">
+              <span className="text-[11px] text-[#475569] dark:text-[#cbd5e1] font-bold mr-2 whitespace-nowrap">Locale:</span>
+              <div className="flex rounded-lg bg-white dark:bg-[#0f172a] p-0.5 border border-[#e2e8f0] dark:border-[#1e293b] gap-0.5 overflow-x-auto">
                 {(['en', 'ar', 'ur', 'bn', 'fil', 'mwr'] as SupportedLang[]).map(l => (
                   <button
                     key={l}
                     type="button"
                     onClick={() => setLang(l)}
                     className={`px-2 py-1 rounded text-[11px] font-bold transition-colors whitespace-nowrap ${
-                      lang === l ? 'bg-[#e8c872] text-[#0b0905]' : 'text-[#a39f96] hover:text-[#f7f4ec]'
+                      lang === l ? 'bg-[#0f172a] dark:bg-[#e2c06d] text-white dark:text-[#070b14]' : 'text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white'
                     }`}
                   >
                     {l === 'en' ? 'EN' : l === 'ar' ? 'العربية' : l === 'ur' ? 'اردو' : l === 'bn' ? 'বাংলা' : l === 'fil' ? 'Tagalog' : 'मारवाड़ी'}
@@ -441,27 +439,27 @@ export function AIChatDrawer() {
             </div>
 
             {/* PDF Requirement Brief Generator Button */}
-            <div className="px-4 py-2 bg-[#0e0e14] border-b border-[#262633] flex items-center justify-between">
+            <div className="px-4 py-2 bg-[#f8fafc] dark:bg-[#0b1220] border-b border-[#e2e8f0] dark:border-[#1e293b] flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => setShowBriefModal(true)}
-                className="w-full py-1.5 px-3 rounded-lg bg-[#14141b] hover:bg-[#1b1b24] border border-[#e8c872]/35 hover:border-[#e8c872] text-[#e8c872] font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm"
+                className="w-full py-1.5 px-3 rounded-lg bg-white dark:bg-[#0f172a] hover:bg-[#f1f5f9] dark:hover:bg-[#1e293b] border border-[#cbd5e1]/35 dark:border-[#334155]/35 hover:border-[#cbd5e1] dark:hover:border-[#e2c06d] text-[#8c6d1f] dark:text-[#e2c06d] font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm"
               >
-                <FileText className="w-3.5 h-3.5 text-[#e8c872]" />
+                <FileText className="w-3.5 h-3.5 text-[#8c6d1f] dark:text-[#e2c06d]" />
                 <span>{t.pdfBtn}</span>
               </button>
             </div>
 
             {leadCapturedNotice && (
-              <div className="px-4 py-2 bg-[#12261f] border-b border-[#22c55e]/40 text-[11px] text-[#4ade80] flex items-center justify-between">
+              <div className="px-4 py-2 bg-[#f1f5f9] dark:bg-[#1e293b] border-b border-[#cbd5e1]/40 dark:border-[#334155]/40 text-[11px] text-[#0f172a] dark:text-[#f8fafc] flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#4ade80] flex-none" />
+                  <CheckCircle2 className="w-4 h-4 text-[#0f172a] dark:text-[#f8fafc] flex-none" />
                   <span>{leadCapturedNotice}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setLeadCapturedNotice(null)}
-                  className="text-[#94a3b8] hover:text-[#f8fafc]"
+                  className="text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white"
                 >
                   &times;
                 </button>
@@ -478,8 +476,8 @@ export function AIChatDrawer() {
                   <div
                     className={`max-w-[88%] rounded-2xl px-4 py-3 leading-relaxed text-xs shadow-md relative group ${
                       m.sender === 'user'
-                        ? 'bg-gradient-to-r from-[#f0d788] to-[#c59b38] text-[#0b0905] font-semibold'
-                        : 'bg-[#14141b] border border-[#262633] text-[#f7f4ec]'
+                        ? 'bg-[#0f172a] dark:bg-[#1e293b] text-white font-medium border border-[#1e293b] dark:border-[#334155]'
+                        : 'bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-[#0f172a] dark:text-[#f8fafc]'
                     }`}
                   >
                     <div>{m.text}</div>
@@ -489,12 +487,12 @@ export function AIChatDrawer() {
                       <button
                         type="button"
                         onClick={() => handleSpeak(m.text, m.id)}
-                        className="mt-2 text-[10px] text-[#e8c872] hover:text-[#f7f4ec] flex items-center gap-1 font-bold pt-1 border-t border-[#262633]"
+                        className="mt-2 text-[10px] text-[#8c6d1f] dark:text-[#e2c06d] hover:text-[#0f172a] dark:hover:text-white flex items-center gap-1 font-bold pt-1 border-t border-[#e2e8f0] dark:border-[#1e293b]"
                         title="Listen to this response"
                       >
                         {speakingMessageId === m.id ? (
                           <>
-                            <VolumeX className="w-3 h-3 text-[#f59e0b]" />
+                            <VolumeX className="w-3 h-3 text-[#b45309] dark:text-[#fbbf24]" />
                             <span>Stop voice</span>
                           </>
                         ) : (
@@ -508,37 +506,37 @@ export function AIChatDrawer() {
                   </div>
 
                   {m.leadCaptured && (
-                    <div className="mt-1.5 flex items-center gap-1.5 px-3 py-1 bg-[#12261f] rounded-lg border border-[#22c55e]/40 text-[10px] text-[#4ade80] font-bold">
+                    <div className="mt-1.5 flex items-center gap-1.5 px-3 py-1 bg-[#f1f5f9] dark:bg-[#1e293b] rounded-lg border border-[#cbd5e1]/40 dark:border-[#334155]/40 text-[10px] text-[#0f172a] dark:text-[#f8fafc] font-bold">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>{lang === 'ur' ? 'رابطہ تصدیق شدہ' : lang === 'ar' ? 'تم حفظ وتأكيد بيانات الاتصال' : 'Contact Registered & Qualified'}</span>
                     </div>
                   )}
 
                   {m.flagged && (
-                    <div className="mt-1 flex items-center gap-1 text-[10px] text-[#f59e0b] font-semibold">
+                    <div className="mt-1 flex items-center gap-1 text-[10px] text-[#b45309] dark:text-[#fbbf24] font-semibold">
                       <AlertTriangle className="w-3 h-3" />
                       <span>Policy: Prompt defense active</span>
                     </div>
                   )}
 
                   {m.escalation && (
-                    <div className="mt-2.5 p-3 bg-[#14141b] border border-[#e8c872]/40 rounded-xl text-[11px] text-[#e8c872] max-w-[88%] space-y-2 shadow-lg">
+                    <div className="mt-2.5 p-3 bg-white dark:bg-[#0f172a] border border-[#cbd5e1]/40 dark:border-[#334155]/40 rounded-xl text-[11px] text-[#8c6d1f] dark:text-[#e2c06d] max-w-[88%] space-y-2 shadow-lg">
                       <div className="font-bold flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-[#e8c872]" />
+                        <Sparkles className="w-3.5 h-3.5 text-[#8c6d1f] dark:text-[#e2c06d]" />
                         <span>Executive Escalation: {m.escalationReason || 'Senior Advisory'}</span>
                       </div>
-                      <p className="text-[#a39f96] text-[10px] leading-relaxed">
+                      <p className="text-[#475569] dark:text-[#cbd5e1] text-[10px] leading-relaxed">
                         For verified corporate agreements, ministry clearance, or custom retainers:
                       </p>
                       <div className="flex flex-col gap-1.5 pt-1">
                         <a
-                          href="https://wa.me/97335628353"
+                          href="https://wa.me/97334398754"
                           target="_blank"
                           rel="noreferrer"
-                          className="flex items-center gap-1.5 font-bold text-[11px] text-[#4ade80] hover:underline"
+                          className="flex items-center gap-1.5 font-bold text-[11px] text-[#0f172a] dark:text-[#f8fafc] hover:underline"
                         >
                           <Phone className="w-3 h-3" />
-                          <span>WhatsApp (+973 3562 8353) &rarr;</span>
+                          <span>WhatsApp (+973 3439 8754) &rarr;</span>
                         </a>
                       </div>
                     </div>
@@ -547,8 +545,8 @@ export function AIChatDrawer() {
               ))}
 
               {loading && (
-                <div className="flex items-center gap-2.5 text-xs text-[#a39f96] p-2 bg-[#14141b] rounded-xl border border-[#262633]">
-                  <div className="w-2 h-2 rounded-full bg-[#e8c872]" />
+                <div className="flex items-center gap-2.5 text-xs text-[#475569] dark:text-[#cbd5e1] p-2 bg-white dark:bg-[#0f172a] rounded-xl border border-[#e2e8f0] dark:border-[#1e293b]">
+                  <div className="w-2 h-2 rounded-full bg-[#0f172a]" />
                   <span>{lang === 'ur' ? 'اے آئی سیلز ایجنٹ جواب تیار کر رہا ہے...' : lang === 'ar' ? 'الوكيل الذكي يحلل اللوائح والأنظمة...' : 'AI Sales Agent analyzing approved policies...'}</span>
                 </div>
               )}
@@ -556,24 +554,24 @@ export function AIChatDrawer() {
             </div>
 
             {/* Deal Closer Banner */}
-            <div className="p-3 bg-[#0e0e14] border-t border-[#262633] space-y-2">
+            <div className="p-3 bg-[#f8fafc] dark:bg-[#0b1220] border-t border-[#e2e8f0] dark:border-[#1e293b] space-y-2">
               <div className="flex items-center justify-between text-[11px]">
-                <span className="font-bold text-[#f7f4ec] flex items-center gap-1">
-                  <Briefcase className="w-3.5 h-3.5 text-[#e8c872]" />
+                <span className="font-bold text-[#0f172a] dark:text-[#f8fafc] flex items-center gap-1">
+                  <Briefcase className="w-3.5 h-3.5 text-[#8c6d1f] dark:text-[#e2c06d]" />
                   <span>{t.dealCloseHeader}</span>
                 </span>
-                <span className="text-[10px] text-[#e8c872] font-bold">VIP Direct</span>
+                <span className="text-[10px] text-[#8c6d1f] dark:text-[#e2c06d] font-bold">VIP Direct</span>
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <Link
                   to="/book"
                   onClick={() => setIsOpen(false)}
-                  className="btn-gold py-2 px-3 rounded-lg text-[#0b0905] font-bold text-center transition-colors shadow-sm"
+                  className="btn-gold py-2 px-3 rounded-lg text-white dark:text-[#070b14] font-bold text-center transition-colors shadow-sm"
                 >
                   {t.bookBtn}
                 </Link>
                 <a
-                  href={`https://wa.me/97335628353?text=${encodeURIComponent(
+                  href={`https://wa.me/97334398754?text=${encodeURIComponent(
                     lang === 'ur'
                       ? 'السلام علیکم غازی صاحب، میں بحرین کمپنی سیٹ اپ اور ویزا کے حوالے سے مشاورت چاہتا ہوں۔'
                       : lang === 'ar'
@@ -582,7 +580,7 @@ export function AIChatDrawer() {
                   )}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="py-2 px-3 rounded-lg border border-[#22c55e]/50 hover:bg-[#12261f] text-[#4ade80] font-bold text-center transition-colors flex items-center justify-center gap-1"
+                  className="py-2 px-3 rounded-lg border border-[#cbd5e1]/50 dark:border-[#334155]/50 hover:bg-[#f1f5f9] dark:hover:bg-[#1e293b] text-[#0f172a] dark:text-[#f8fafc] font-bold text-center transition-colors flex items-center justify-center gap-1"
                 >
                   <Phone className="w-3 h-3" />
                   <span>WhatsApp</span>
@@ -591,13 +589,13 @@ export function AIChatDrawer() {
             </div>
 
             {/* Quick Prompt Chips */}
-            <div className="px-3 py-2 border-t border-[#262633] bg-[#08080b] flex gap-2 overflow-x-auto text-[11px]">
+            <div className="px-3 py-2 border-t border-[#e2e8f0] dark:border-[#1e293b] bg-white dark:bg-[#0f172a] flex gap-2 overflow-x-auto text-[11px]">
               {t.quickPrompts.map((qp, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => handleSendMessage(qp)}
-                  className="flex-none px-2.5 py-1 rounded-lg bg-[#14141b] border border-[#262633] text-[#a39f96] hover:text-[#e8c872] hover:border-[#e8c872]/60 transition-colors whitespace-nowrap"
+                  className="flex-none px-2.5 py-1 rounded-lg bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-[#475569] dark:text-[#cbd5e1] hover:text-[#8c6d1f] dark:hover:text-[#e2c06d] hover:border-[#cbd5e1] dark:hover:border-[#e2c06d] transition-colors whitespace-nowrap"
                 >
                   {qp}
                 </button>
@@ -610,7 +608,7 @@ export function AIChatDrawer() {
                 e.preventDefault();
                 handleSendMessage();
               }}
-              className="p-3 border-t border-[#262633] bg-[#121218] flex items-center gap-2"
+              className="p-3 border-t border-[#e2e8f0] dark:border-[#1e293b] bg-white dark:bg-[#0f172a] flex items-center gap-2"
             >
               {/* Microphone Button */}
               <button
@@ -619,7 +617,7 @@ export function AIChatDrawer() {
                 className={`p-2.5 rounded-xl border transition-all ${
                   isRecording
                     ? 'bg-[#ef4444] border-[#ef4444] text-white'
-                    : 'bg-[#08080b] border-[#262633] text-[#a39f96] hover:text-[#e8c872] hover:border-[#e8c872]/60'
+                    : 'bg-white dark:bg-[#0f172a] border-[#e2e8f0] dark:border-[#1e293b] text-[#475569] dark:text-[#cbd5e1] hover:text-[#8c6d1f] dark:hover:text-[#e2c06d] hover:border-[#cbd5e1] dark:hover:border-[#e2c06d]'
                 }`}
                 title={isRecording ? 'Listening... click to stop' : 'Click to speak (Voice input)'}
               >
@@ -631,13 +629,13 @@ export function AIChatDrawer() {
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 placeholder={t.inputPlaceholder}
-                className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#262633] bg-[#08080b] text-xs text-[#f7f4ec] placeholder-[#6b6860] focus:outline-none focus:border-[#e8c872]"
+                className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] bg-white dark:bg-[#0f172a] text-xs text-[#0f172a] dark:text-[#f8fafc] placeholder-[#94a3b8] dark:placeholder-[#64748b] focus:outline-none focus:border-[#cbd5e1] dark:focus:border-[#e2c06d]"
               />
 
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
-                className="btn-gold p-2.5 rounded-xl text-[#0b0905] font-bold disabled:opacity-40 transition-colors"
+                className="btn-gold p-2.5 rounded-xl text-white dark:text-[#070b14] font-bold disabled:opacity-40 transition-colors"
               >
                 <Send className="w-4 h-4" />
               </button>

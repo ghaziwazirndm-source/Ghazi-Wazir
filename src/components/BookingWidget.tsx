@@ -157,41 +157,41 @@ export function BookingWidget({ defaultService = 'Free Strategic Consultation' }
   if (bookingResult) {
     return (
       <div className="card-luxury p-8 text-center max-w-xl mx-auto border-gold-glow animate-in fade-in zoom-in duration-300">
-        <div className="w-16 h-16 rounded-full bg-[#1c2e20] border border-[#4ade80] flex items-center justify-center mx-auto mb-4">
-          <CheckCircle2 className="w-8 h-8 text-[#4ade80]" />
+        <div className="w-16 h-16 rounded-full bg-[#f1f5f9] dark:bg-[#1e293b] border border-[#cbd5e1] dark:border-[#334155] flex items-center justify-center mx-auto mb-4">
+          <CheckCircle2 className="w-8 h-8 text-[#0f172a] dark:text-[#f8fafc]" />
         </div>
-        <h3 className="font-heading font-bold text-2xl text-[#f5f1e8] mb-2">
+        <h3 className="font-heading font-bold text-2xl text-[#0f172a] dark:text-[#f8fafc] mb-2">
           Consultation Request Registered
         </h3>
-        <p className="text-sm text-[#a8a7b3] max-w-md mx-auto mb-6">
-          Your slot for <strong className="text-[#e8c872]">{bookingResult.date} at {bookingResult.time} (Asia/Bahrain)</strong> has been server-locked.
+        <p className="text-sm text-[#475569] dark:text-[#cbd5e1] max-w-md mx-auto mb-6">
+          Your slot for <strong className="text-[#8c6d1f] dark:text-[#e2c06d]">{bookingResult.date} at {bookingResult.time} (Asia/Bahrain)</strong> has been server-locked.
         </p>
 
-        <div className="p-4 bg-[#101018] rounded-xl border border-[#2a2a38] text-xs text-left mb-6 space-y-2">
+        <div className="p-4 bg-[#f8fafc] dark:bg-[#0b1220] rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] text-xs text-left mb-6 space-y-2">
           <div className="flex justify-between">
-            <span className="text-[#a8a7b3]">Status:</span>
-            <span className="font-bold text-[#e8c872]">REQUESTED / LOCKED</span>
+            <span className="text-[#475569] dark:text-[#cbd5e1]">Status:</span>
+            <span className="font-bold text-[#8c6d1f] dark:text-[#e2c06d]">REQUESTED / LOCKED</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-[#a8a7b3]">Consultant:</span>
-            <span className="font-semibold text-[#f5f1e8]">Ghazi Wazir (Direct)</span>
+            <span className="text-[#475569] dark:text-[#cbd5e1]">Consultant:</span>
+            <span className="font-semibold text-[#0f172a] dark:text-[#f8fafc]">Ghazi Wazir (Direct)</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-[#a8a7b3]">Service Scoping:</span>
-            <span className="text-[#f5f1e8]">{service}</span>
+            <span className="text-[#475569] dark:text-[#cbd5e1]">Service Scoping:</span>
+            <span className="text-[#0f172a] dark:text-[#f8fafc]">{service}</span>
           </div>
-          <div className="pt-2 border-t border-[#2a2a38] text-[11px] text-[#a8a7b3]">
-            *Google Calendar synchronization: <span className="text-[#ffa24d] font-semibold">CONFIGURATION REQUIRED</span>. Our team will verify and send the meeting link directly to your email or WhatsApp.
+          <div className="pt-2 border-t border-[#e2e8f0] dark:border-[#1e293b] text-[11px] text-[#475569] dark:text-[#cbd5e1]">
+            *Google Calendar synchronization: <span className="text-[#b45309] dark:text-[#fbbf24] font-semibold">CONFIGURATION REQUIRED</span>. Our team will verify and send the meeting link directly to your email or WhatsApp.
           </div>
         </div>
 
         {/* Calendar Integration Actions */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
           <a
-            href={`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`Consultation: ${service} — Ghazi Wazir`)}&dates=${bookingResult.date.replace(/-/g, '')}T${bookingResult.time.replace(':', '')}00/${bookingResult.date.replace(/-/g, '')}T${String(Number(bookingResult.time.split(':')[0]) + 1).padStart(2, '0')}${bookingResult.time.split(':')[1]}00&ctz=Asia/Bahrain&details=${encodeURIComponent(`Executive Strategic Consultation with Ghazi Wazir (CEO of Bab Al-Khaleej & Back for Brand LLC).\n\nService: ${service}\nTimezone: Asia/Bahrain (GMT+3)\nWhatsApp: +973 3562 8353\nDesk: https://ghazi-wazir.vercel.app/contact\n\nGoogle Meet / WhatsApp Audio link will be dispatched prior to start.`)}&location=Google+Meet`}
+            href={`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`Consultation: ${service} — Ghazi Wazir`)}&dates=${bookingResult.date.replace(/-/g, '')}T${bookingResult.time.replace(':', '')}00/${bookingResult.date.replace(/-/g, '')}T${String(Number(bookingResult.time.split(':')[0]) + 1).padStart(2, '0')}${bookingResult.time.split(':')[1]}00&ctz=Asia/Bahrain&details=${encodeURIComponent(`Executive Strategic Consultation with Ghazi Wazir (CEO of Bab Al-Khaleej & Back for Brand LLC).\n\nService: ${service}\nTimezone: Asia/Bahrain (GMT+3)\nWhatsApp: +973 3439 8754\nDesk: https://ghazi-wazir.vercel.app/contact\n\nGoogle Meet / WhatsApp Audio link will be dispatched prior to start.`)}&location=Google+Meet`}
             target="_blank"
             rel="noopener noreferrer"
-            className="p-3 rounded-xl border border-[#2a2a38] bg-[#14141d] hover:border-[#4285F4] hover:bg-[#1a1a26] text-xs font-semibold text-[#f5f1e8] flex items-center justify-center gap-2 transition-all"
+            className="p-3 rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] bg-white dark:bg-[#0f172a] hover:border-[#4285F4] hover:bg-[#f1f5f9] dark:hover:bg-[#1e293b] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] flex items-center justify-center gap-2 transition-all"
           >
             <ExternalLink className="w-4 h-4 text-[#4285F4]" />
             <span>Add to Google Calendar</span>
@@ -212,7 +212,7 @@ export function BookingWidget({ defaultService = 'Free Strategic Consultation' }
                 `DTSTART;TZID=Asia/Bahrain:${startD}`,
                 `DTEND;TZID=Asia/Bahrain:${endD}`,
                 `SUMMARY:Consultation: ${service} — Ghazi Wazir`,
-                `DESCRIPTION:Executive advisory consultation with Ghazi Wazir. Contact: +973 3562 8353 / https://ghazi-wazir.vercel.app/contact`,
+                `DESCRIPTION:Executive advisory consultation with Ghazi Wazir. Contact: +973 3439 8754 / https://ghazi-wazir.vercel.app/contact`,
                 'LOCATION:Google Meet / WhatsApp Audio',
                 'END:VEVENT',
                 'END:VCALENDAR'
@@ -224,16 +224,16 @@ export function BookingWidget({ defaultService = 'Free Strategic Consultation' }
               a.download = `ghazi-wazir-consultation-${bookingResult.date}.ics`;
               a.click();
             }}
-            className="p-3 rounded-xl border border-[#2a2a38] bg-[#14141d] hover:border-[#e8c872] hover:bg-[#1a1a26] text-xs font-semibold text-[#f5f1e8] flex items-center justify-center gap-2 transition-all"
+            className="p-3 rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] bg-white dark:bg-[#0f172a] hover:border-[#cbd5e1] dark:hover:border-[#e2c06d] hover:bg-[#f1f5f9] dark:hover:bg-[#1e293b] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] flex items-center justify-center gap-2 transition-all"
           >
-            <Download className="w-4 h-4 text-[#e8c872]" />
+            <Download className="w-4 h-4 text-[#8c6d1f] dark:text-[#e2c06d]" />
             <span>Download .ICS Invite</span>
           </button>
         </div>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           <a
-            href={`https://wa.me/97335628353?text=Hello%20Ghazi%2C%20I%20just%20booked%20an%20executive%20consultation%20for%20${bookingResult.date}%20at%20${bookingResult.time}%20(Asia%2FBahrain)%20regarding%20${encodeURIComponent(service)}.`}
+            href={`https://wa.me/97334398754?text=Hello%20Ghazi%2C%20I%20just%20booked%20an%20executive%20consultation%20for%20${bookingResult.date}%20at%20${bookingResult.time}%20(Asia%2FBahrain)%20regarding%20${encodeURIComponent(service)}.`}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-gold w-full sm:w-auto px-6 py-3 rounded-full text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2"
@@ -248,7 +248,7 @@ export function BookingWidget({ defaultService = 'Free Strategic Consultation' }
               setSelectedDate('');
               setSelectedTime('');
             }}
-            className="w-full sm:w-auto px-6 py-3 rounded-full border border-[#2a2a38] text-xs font-semibold text-[#f5f1e8] hover:bg-[#1a1a26]"
+            className="w-full sm:w-auto px-6 py-3 rounded-full border border-[#e2e8f0] dark:border-[#1e293b] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] hover:bg-[#f1f5f9] dark:hover:bg-[#1e293b]"
           >
             Book Another Time
           </button>
@@ -259,32 +259,32 @@ export function BookingWidget({ defaultService = 'Free Strategic Consultation' }
 
   return (
     <div className="card-luxury p-6 sm:p-8 max-w-4xl mx-auto shadow-2xl">
-      <div className="flex items-center justify-between mb-6 pb-4 border-b border-[#2a2a38]">
+      <div className="flex items-center justify-between mb-6 pb-4 border-b border-[#e2e8f0] dark:border-[#1e293b]">
         <div>
-          <h3 className="font-heading font-bold text-xl text-[#f5f1e8] flex items-center gap-2">
-            <CalendarIcon className="w-5 h-5 text-[#e8c872]" />
+          <h3 className="font-heading font-bold text-xl text-[#0f172a] dark:text-[#f8fafc] flex items-center gap-2">
+            <CalendarIcon className="w-5 h-5 text-[#8c6d1f] dark:text-[#e2c06d]" />
             <span>Select Consultation Date & Time</span>
           </h3>
-          <p className="text-xs text-[#a8a7b3] mt-1">
-            Timezone: <strong className="text-[#e8c872]">Asia/Bahrain (GMT+3)</strong> &bull; Sunday to Thursday (Business Days)
+          <p className="text-xs text-[#475569] dark:text-[#cbd5e1] mt-1">
+            Timezone: <strong className="text-[#8c6d1f] dark:text-[#e2c06d]">Asia/Bahrain (GMT+3)</strong> &bull; Sunday to Thursday (Business Days)
           </p>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={handlePrevMonth}
-            className="p-2 rounded-lg border border-[#2a2a38] hover:border-[#e8c872] hover:text-[#e8c872] transition-colors"
+            className="p-2 rounded-lg border border-[#e2e8f0] dark:border-[#1e293b] hover:border-[#cbd5e1] dark:hover:border-[#e2c06d] hover:text-[#8c6d1f] dark:hover:text-[#e2c06d] transition-colors"
             aria-label="Previous month"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <span className="text-xs font-bold text-[#f5f1e8] min-w-[120px] text-center">
+          <span className="text-xs font-bold text-[#0f172a] dark:text-[#f8fafc] min-w-[120px] text-center">
             {monthName}
           </span>
           <button
             type="button"
             onClick={handleNextMonth}
-            className="p-2 rounded-lg border border-[#2a2a38] hover:border-[#e8c872] hover:text-[#e8c872] transition-colors"
+            className="p-2 rounded-lg border border-[#e2e8f0] dark:border-[#1e293b] hover:border-[#cbd5e1] dark:hover:border-[#e2c06d] hover:text-[#8c6d1f] dark:hover:text-[#e2c06d] transition-colors"
             aria-label="Next month"
           >
             <ChevronRight className="w-4 h-4" />
@@ -300,7 +300,7 @@ export function BookingWidget({ defaultService = 'Free Strategic Consultation' }
               <span
                 key={d}
                 className={`text-[11px] font-bold py-1 ${
-                  workingDays.includes(i) ? 'text-[#e8c872]' : 'text-[#a8a7b3]/40'
+                  workingDays.includes(i) ? 'text-[#8c6d1f] dark:text-[#e2c06d]' : 'text-[#475569]/40 dark:text-[#cbd5e1]/40'
                 }`}
               >
                 {d}
@@ -330,10 +330,10 @@ export function BookingWidget({ defaultService = 'Free Strategic Consultation' }
                   onClick={() => handleDateClick(dateStr)}
                   className={`aspect-square rounded-xl text-xs font-semibold flex items-center justify-center transition-all ${
                     isSelected
-                      ? 'bg-gradient-to-br from-[#e8c872] to-[#b8893a] text-[#16120a] font-black shadow-lg scale-105'
+                      ? 'bg-gradient-to-br from-[#0f172a] to-[#1e293b] dark:from-[#c8a44d] dark:to-[#e2c06d] text-white dark:text-[#070b14] font-black shadow-lg scale-105'
                       : isDisabled
-                      ? 'opacity-20 text-[#a8a7b3] cursor-not-allowed'
-                      : 'hover:border-[#e8c872] hover:bg-[#1a1a26] text-[#f5f1e8] border border-[#2a2a38]'
+                      ? 'opacity-20 text-[#475569] dark:text-[#cbd5e1] cursor-not-allowed'
+                      : 'hover:border-[#cbd5e1] dark:hover:border-[#e2c06d] hover:bg-[#f1f5f9] dark:hover:bg-[#1e293b] text-[#0f172a] dark:text-[#f8fafc] border border-[#e2e8f0] dark:border-[#1e293b]'
                   }`}
                 >
                   {dayNum}
@@ -344,8 +344,8 @@ export function BookingWidget({ defaultService = 'Free Strategic Consultation' }
 
           {/* Time Slot Picker */}
           {selectedDate && (
-            <div className="mt-6 pt-5 border-t border-[#2a2a38] animate-in fade-in duration-200">
-              <h4 className="text-xs font-bold text-[#e8c872] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+            <div className="mt-6 pt-5 border-t border-[#e2e8f0] dark:border-[#1e293b] animate-in fade-in duration-200">
+              <h4 className="text-xs font-bold text-[#8c6d1f] dark:text-[#e2c06d] uppercase tracking-wider mb-3 flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5" />
                 <span>Available Slots for {selectedDate}</span>
               </h4>
@@ -363,10 +363,10 @@ export function BookingWidget({ defaultService = 'Free Strategic Consultation' }
                       onClick={() => setSelectedTime(hour)}
                       className={`py-2 px-1 text-xs rounded-lg border font-medium transition-all ${
                         isSelected
-                          ? 'bg-[#e8c872] text-[#16120a] font-bold border-[#e8c872]'
+                          ? 'bg-[#0f172a] dark:bg-[#e2c06d] text-white dark:text-[#070b14] font-bold border-[#cbd5e1] dark:border-[#f3df9c]'
                           : isBooked
-                          ? 'border-[#2a2a38] bg-[#101018] text-[#a8a7b3]/30 line-through cursor-not-allowed'
-                          : 'border-[#2a2a38] text-[#f5f1e8] hover:border-[#b8893a] hover:bg-[#1a1a26]'
+                          ? 'border-[#e2e8f0] dark:border-[#1e293b] bg-[#f8fafc] dark:bg-[#0b1220] text-[#475569]/30 dark:text-[#cbd5e1]/30 line-through cursor-not-allowed'
+                          : 'border-[#e2e8f0] dark:border-[#1e293b] text-[#0f172a] dark:text-[#f8fafc] hover:border-[#8c6d1f] dark:hover:border-[#e2c06d] hover:bg-[#f1f5f9] dark:hover:bg-[#1e293b]'
                       }`}
                     >
                       {hour}
@@ -379,14 +379,14 @@ export function BookingWidget({ defaultService = 'Free Strategic Consultation' }
         </div>
 
         {/* Lead Details Form */}
-        <div className="lg:col-span-5 bg-[#101018] border border-[#2a2a38] rounded-2xl p-5 flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-[#f8fafc] dark:bg-[#0b1220] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl p-5 flex flex-col justify-between">
           <form onSubmit={handleBookingSubmit} className="space-y-4">
-            <h4 className="text-sm font-bold text-[#f5f1e8] font-heading">
+            <h4 className="text-sm font-bold text-[#0f172a] dark:text-[#f8fafc] font-heading">
               Your Contact Details
             </h4>
 
             <div>
-              <label className="block text-[11px] font-semibold text-[#a8a7b3] uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-semibold text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider mb-1">
                 Full Name *
               </label>
               <input
@@ -395,12 +395,12 @@ export function BookingWidget({ defaultService = 'Free Strategic Consultation' }
                 value={name}
                 onChange={e => setName(e.target.value)}
                 placeholder="e.g. Tariq Al-Hashimi"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#2a2a38] bg-[#14141d] text-sm text-[#f5f1e8] focus:outline-none focus:border-[#e8c872]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] bg-white dark:bg-[#0f172a] text-sm text-[#0f172a] dark:text-[#f8fafc] focus:outline-none focus:border-[#cbd5e1] dark:focus:border-[#e2c06d]"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-[#a8a7b3] uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-semibold text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider mb-1">
                 Corporate Email *
               </label>
               <input
@@ -409,12 +409,12 @@ export function BookingWidget({ defaultService = 'Free Strategic Consultation' }
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 placeholder="tariq@company.com"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#2a2a38] bg-[#14141d] text-sm text-[#f5f1e8] focus:outline-none focus:border-[#e8c872]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] bg-white dark:bg-[#0f172a] text-sm text-[#0f172a] dark:text-[#f8fafc] focus:outline-none focus:border-[#cbd5e1] dark:focus:border-[#e2c06d]"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-[#a8a7b3] uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-semibold text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider mb-1">
                 WhatsApp / Phone (Optional)
               </label>
               <input
@@ -422,18 +422,18 @@ export function BookingWidget({ defaultService = 'Free Strategic Consultation' }
                 value={phone}
                 onChange={e => setPhone(e.target.value)}
                 placeholder="+973 3xxx xxxx"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#2a2a38] bg-[#14141d] text-sm text-[#f5f1e8] focus:outline-none focus:border-[#e8c872]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] bg-white dark:bg-[#0f172a] text-sm text-[#0f172a] dark:text-[#f8fafc] focus:outline-none focus:border-[#cbd5e1] dark:focus:border-[#e2c06d]"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-[#a8a7b3] uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-semibold text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider mb-1">
                 Primary Objective
               </label>
               <select
                 value={service}
                 onChange={e => setService(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#2a2a38] bg-[#14141d] text-sm text-[#f5f1e8] focus:outline-none focus:border-[#e8c872]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] bg-white dark:bg-[#0f172a] text-sm text-[#0f172a] dark:text-[#f8fafc] focus:outline-none focus:border-[#cbd5e1] dark:focus:border-[#e2c06d]"
               >
                 <option value="Bahrain Business Registration (CR)">Bahrain Business Registration (CR)</option>
                 <option value="Investor Visa & Residency">Investor Visa & Residency</option>
@@ -446,7 +446,7 @@ export function BookingWidget({ defaultService = 'Free Strategic Consultation' }
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-[#a8a7b3] uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-semibold text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider mb-1">
                 Brief Notes / Specific Needs
               </label>
               <textarea
@@ -454,12 +454,12 @@ export function BookingWidget({ defaultService = 'Free Strategic Consultation' }
                 value={notes}
                 onChange={e => setNotes(e.target.value)}
                 placeholder="Share any background on your business or timeline..."
-                className="w-full px-3.5 py-2 rounded-xl border border-[#2a2a38] bg-[#14141d] text-xs text-[#f5f1e8] focus:outline-none focus:border-[#e8c872]"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] bg-white dark:bg-[#0f172a] text-xs text-[#0f172a] dark:text-[#f8fafc] focus:outline-none focus:border-[#cbd5e1] dark:focus:border-[#e2c06d]"
               />
             </div>
 
             {errorMessage && (
-              <div className="p-3 bg-[#2a1313] border border-[#ff5d5d] rounded-xl flex items-center gap-2 text-xs text-[#ffb3b3]">
+              <div className="p-3 bg-[#fef2f2] dark:bg-[#450a0a]/60 border border-[#ff5d5d] rounded-xl flex items-center gap-2 text-xs text-[#991b1b] dark:text-[#fca5a5]">
                 <AlertCircle className="w-4 h-4 flex-none" />
                 <span>{errorMessage}</span>
               </div>
@@ -474,7 +474,7 @@ export function BookingWidget({ defaultService = 'Free Strategic Consultation' }
             </button>
           </form>
 
-          <p className="text-[11px] text-[#a8a7b3] mt-3 text-center">
+          <p className="text-[11px] text-[#475569] dark:text-[#cbd5e1] mt-3 text-center">
             Private 1-on-1 consultation directly with Ghazi Wazir.
           </p>
         </div>

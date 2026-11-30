@@ -26,18 +26,18 @@ export function ContentStudioPage() {
 
       <div className="py-10 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Top Breadcrumb Bar */}
-        <div className="flex items-center justify-between text-xs text-[#94a3b8]">
+        <div className="flex items-center justify-between text-xs text-[#475569] dark:text-[#cbd5e1]">
           <div className="flex items-center gap-2">
-            <Link to="/" className="hover:text-[#f8fafc]">Home</Link>
+            <Link to="/" className="hover:text-[#0f172a] dark:hover:text-white">Home</Link>
             <span>/</span>
-            <span className="text-[#38bdf8] font-bold">Content Studio & AI Autopilot</span>
+            <span className="text-[#0f172a] dark:text-[#f8fafc] font-bold">Content Studio & AI Autopilot</span>
           </div>
 
           <Link
             to="/admin"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#131d33] hover:bg-[#1e2d4d] border border-[#1e2d4d] text-xs font-semibold text-[#f8fafc] transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#0f172a] hover:bg-[#f1f5f9] dark:hover:bg-[#1e293b] border border-[#e2e8f0] dark:border-[#1e293b] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] transition-colors"
           >
-            <Activity className="w-3.5 h-3.5 text-[#38bdf8]" />
+            <Activity className="w-3.5 h-3.5 text-[#0f172a] dark:text-[#f8fafc]" />
             <span>Open CEO Command Center &rarr;</span>
           </Link>
         </div>

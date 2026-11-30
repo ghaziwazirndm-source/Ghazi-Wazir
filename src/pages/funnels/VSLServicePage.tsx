@@ -40,21 +40,21 @@ export function VSLServicePage() {
 
       <div className="py-12 sm:py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         {/* Top Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-[#a8a7b3]">
-          <Link to="/" className="hover:text-[#f5f1e8]">Home</Link>
+        <div className="flex items-center gap-2 text-xs text-[#475569] dark:text-[#cbd5e1]">
+          <Link to="/" className="hover:text-[#0f172a] dark:hover:text-white">Home</Link>
           <span>/</span>
-          <Link to="/funnels" className="hover:text-[#f5f1e8]">Funnels</Link>
+          <Link to="/funnels" className="hover:text-[#0f172a] dark:hover:text-white">Funnels</Link>
           <span>/</span>
-          <span className="text-[#e8c872]">{svc.name}</span>
+          <span className="text-[#8c6d1f] dark:text-[#e2c06d]">{svc.name}</span>
         </div>
 
         {/* Hero Headline */}
         <div className="text-center space-y-4">
           <div className="tag inline-block">{svc.company}</div>
-          <h1 className="font-heading font-black text-3xl sm:text-5xl text-[#f5f1e8] leading-tight">
+          <h1 className="font-heading font-black text-3xl sm:text-5xl text-[#0f172a] dark:text-[#f8fafc] leading-tight">
             {svc.headline}
           </h1>
-          <p className="text-sm sm:text-base text-[#a8a7b3] max-w-2xl mx-auto leading-relaxed">
+          <p className="text-sm sm:text-base text-[#475569] dark:text-[#cbd5e1] max-w-2xl mx-auto leading-relaxed">
             {svc.description}
           </p>
         </div>
@@ -65,22 +65,22 @@ export function VSLServicePage() {
             <img
               src="/ghazi-wazir-photo.jpg"
               alt="Ghazi Wazir"
-              className="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl object-cover border-2 border-[#e8c872] flex-none shadow-xl"
+              className="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl object-cover border-2 border-[#cbd5e1] dark:border-[#334155] flex-none shadow-xl"
             />
             <div className="space-y-2 text-center sm:text-left flex-1">
               <div className="flex items-center justify-center sm:justify-start gap-2">
-                <span className="font-heading font-bold text-xl text-[#f5f1e8]">Ghazi Wazir</span>
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#1c2e20] text-[#4ade80] font-bold border border-[#4ade80]/40">
+                <span className="font-heading font-bold text-xl text-[#0f172a] dark:text-[#f8fafc]">Ghazi Wazir</span>
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#f1f5f9] dark:bg-[#1e293b] text-[#0f172a] dark:text-[#f8fafc] font-bold border border-[#cbd5e1]/40 dark:border-[#334155]/40">
                   Founder &amp; CEO
                 </span>
               </div>
-              <p className="text-xs text-[#e8c872] font-semibold">
+              <p className="text-xs text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">
                 CEO &middot; Bab Al-Khaleej & Back for Brand LLC
               </p>
-              <p className="text-xs text-[#a8a7b3] leading-relaxed">
+              <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
                 &ldquo;In this presentation, I outline the workflow, documentation scope, and official ministry steps for {svc.name}. VERIFY against official source (Sijilat, MOIC, NPRA, LMRA) for Bahrain regulatory requirements.&rdquo;
               </p>
-              <div className="pt-2 text-[11px] text-[#ffa24d] font-semibold flex items-center justify-center sm:justify-start gap-1">
+              <div className="pt-2 text-[11px] text-[#b45309] dark:text-[#fbbf24] font-semibold flex items-center justify-center sm:justify-start gap-1">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Video Embed: CONFIGURATION REQUIRED (Awaiting embed URL)</span>
               </div>
@@ -92,17 +92,17 @@ export function VSLServicePage() {
         <div className="text-center space-y-4 max-w-md mx-auto">
           <Link
             to="/book"
-            className="block py-4 rounded-full text-xs font-bold uppercase tracking-wider text-[#090d16] bg-[#38bdf8] hover:bg-[#0ea5e9] shadow-[0_0_20px_rgba(56,189,248,0.3)] transition-all hover:scale-[1.02]"
+            className="block py-4 rounded-full text-xs font-bold uppercase tracking-wider text-white bg-[#0f172a] hover:bg-[#0f172a] shadow-[0_0_20px_rgba(56,189,248,0.3)] transition-all hover:scale-[1.02]"
           >
             📅 Book Your Free Consultation Now
           </Link>
           <a
-            href={`https://wa.me/97335628353?text=Hello%20Ghazi%2C%20I%20am%20interested%20in%20your%20${encodeURIComponent(svc.name)}%20service.`}
+            href={`https://wa.me/97334398754?text=Hello%20Ghazi%2C%20I%20am%20interested%20in%20your%20${encodeURIComponent(svc.name)}%20service.`}
             target="_blank"
             rel="noreferrer"
-            className="block py-3.5 rounded-full border border-[#22c55e]/50 text-xs font-bold text-[#4ade80] hover:bg-[#131d33] transition-colors"
+            className="block py-3.5 rounded-full border border-[#cbd5e1]/50 dark:border-[#334155]/50 text-xs font-bold text-[#0f172a] dark:text-[#f8fafc] hover:bg-white dark:hover:bg-[#1e293b] transition-colors"
           >
-            💬 Fast WhatsApp Inquiry (+973 3562 8353)
+            💬 Fast WhatsApp Inquiry (+973 3439 8754)
           </a>
         </div>
 
@@ -116,15 +116,15 @@ export function VSLServicePage() {
         </div>
 
         {/* "What You Get" Section */}
-        <div className="card-luxury p-8 sm:p-10 space-y-6 border-t-2 border-t-[#e8c872]">
-          <h2 className="font-heading font-bold text-2xl text-[#f5f1e8]">
+        <div className="card-luxury p-8 sm:p-10 space-y-6 border-t-2 border-t-[#0f172a] dark:border-t-[#e2c06d]">
+          <h2 className="font-heading font-bold text-2xl text-[#0f172a] dark:text-[#f8fafc]">
             What You Get With This Solution
           </h2>
           <div className="space-y-3">
             {svc.deliverables.map((item, idx) => (
-              <div key={idx} className="flex items-start gap-3 p-3.5 bg-[#101018] rounded-xl border border-[#2a2a38]">
-                <CheckCircle2 className="w-5 h-5 text-[#e8c872] flex-none mt-0.5" />
-                <span className="text-xs sm:text-sm text-[#f5f1e8] leading-relaxed">{item}</span>
+              <div key={idx} className="flex items-start gap-3 p-3.5 bg-[#f8fafc] dark:bg-[#0b1220] rounded-xl border border-[#e2e8f0] dark:border-[#1e293b]">
+                <CheckCircle2 className="w-5 h-5 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
+                <span className="text-xs sm:text-sm text-[#0f172a] dark:text-[#f8fafc] leading-relaxed">{item}</span>
               </div>
             ))}
           </div>
@@ -132,28 +132,28 @@ export function VSLServicePage() {
 
         {/* 3-Step Process */}
         <div className="space-y-6">
-          <h2 className="font-heading font-bold text-2xl text-[#f5f1e8] text-center">
+          <h2 className="font-heading font-bold text-2xl text-[#0f172a] dark:text-[#f8fafc] text-center">
             Our 3-Step Execution Process
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="card-luxury p-6 space-y-2">
-              <span className="text-xs font-bold text-[#e8c872] block">Step 01</span>
-              <h3 className="font-heading font-bold text-base text-[#f5f1e8]">Discovery & Scoping</h3>
-              <p className="text-xs text-[#a8a7b3] leading-relaxed">
+              <span className="text-xs font-bold text-[#8c6d1f] dark:text-[#e2c06d] block">Step 01</span>
+              <h3 className="font-heading font-bold text-base text-[#0f172a] dark:text-[#f8fafc]">Discovery & Scoping</h3>
+              <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
                 We review shareholder eligibility or technical infrastructure needs, verifying all documentation beforehand.
               </p>
             </div>
             <div className="card-luxury p-6 space-y-2">
-              <span className="text-xs font-bold text-[#e8c872] block">Step 02</span>
-              <h3 className="font-heading font-bold text-base text-[#f5f1e8]">Execution & Clearance</h3>
-              <p className="text-xs text-[#a8a7b3] leading-relaxed">
+              <span className="text-xs font-bold text-[#8c6d1f] dark:text-[#e2c06d] block">Step 02</span>
+              <h3 className="font-heading font-bold text-base text-[#0f172a] dark:text-[#f8fafc]">Execution & Clearance</h3>
+              <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
                 We submit official Sijilat filings or deploy semantic AI entity schemas with active monitoring.
               </p>
             </div>
             <div className="card-luxury p-6 space-y-2">
-              <span className="text-xs font-bold text-[#e8c872] block">Step 03</span>
-              <h3 className="font-heading font-bold text-base text-[#f5f1e8]">Active Delivery & Scale</h3>
-              <p className="text-xs text-[#a8a7b3] leading-relaxed">
+              <span className="text-xs font-bold text-[#8c6d1f] dark:text-[#e2c06d] block">Step 03</span>
+              <h3 className="font-heading font-bold text-base text-[#0f172a] dark:text-[#f8fafc]">Active Delivery & Scale</h3>
+              <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
                 Receive your Commercial Registration, investor smart cards, or live AI sales agent in production.
               </p>
             </div>
@@ -165,12 +165,12 @@ export function VSLServicePage() {
           <img
             src="/ghazi-wazir-photo.jpg"
             alt="Ghazi Wazir"
-            className="w-20 h-20 rounded-full object-cover border border-[#e8c872] flex-none"
+            className="w-20 h-20 rounded-full object-cover border border-[#cbd5e1] dark:border-[#334155] flex-none"
           />
           <div className="space-y-1 text-center sm:text-left">
-            <span className="text-xs font-bold text-[#e8c872] uppercase tracking-wider block">Direct Responsibility</span>
-            <h3 className="font-heading font-bold text-lg text-[#f5f1e8]">Meet Ghazi Wazir</h3>
-            <p className="text-xs text-[#a8a7b3] leading-relaxed">
+            <span className="text-xs font-bold text-[#8c6d1f] dark:text-[#e2c06d] uppercase tracking-wider block">Direct Responsibility</span>
+            <h3 className="font-heading font-bold text-lg text-[#0f172a] dark:text-[#f8fafc]">Meet Ghazi Wazir</h3>
+            <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
               Based in the Kingdom of Bahrain. Ghazi Wazir leads every commercial engagement personally, ensuring client operations are protected from regulatory errors and digital obsolescence.
             </p>
           </div>
@@ -178,20 +178,20 @@ export function VSLServicePage() {
 
         {/* FAQ Accordion */}
         <div className="card-luxury p-6 sm:p-8 space-y-4">
-          <h3 className="font-heading font-bold text-lg text-[#f5f1e8]">Frequently Asked Questions</h3>
+          <h3 className="font-heading font-bold text-lg text-[#0f172a] dark:text-[#f8fafc]">Frequently Asked Questions</h3>
           <div className="space-y-3">
             {svc.faqs.map((f, idx) => (
-              <div key={idx} className="p-4 bg-[#101018] rounded-xl border border-[#2a2a38] space-y-1.5">
-                <h4 className="font-bold text-xs text-[#e8c872]">{f.q}</h4>
-                <p className="text-xs text-[#a8a7b3] leading-relaxed">{f.a}</p>
+              <div key={idx} className="p-4 bg-[#f8fafc] dark:bg-[#0b1220] rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] space-y-1.5">
+                <h4 className="font-bold text-xs text-[#8c6d1f] dark:text-[#e2c06d]">{f.q}</h4>
+                <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">{f.a}</p>
               </div>
             ))}
           </div>
         </div>
 
         {/* Regulatory Disclaimer */}
-        <div className="card-luxury p-6 flex items-start gap-3 text-xs text-[#a8a7b3] bg-[#101018]">
-          <ShieldAlert className="w-5 h-5 text-[#e8c872] flex-none mt-0.5" />
+        <div className="card-luxury p-6 flex items-start gap-3 text-xs text-[#475569] dark:text-[#cbd5e1] bg-[#f8fafc] dark:bg-[#0b1220]">
+          <ShieldAlert className="w-5 h-5 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
           <p>
             <strong>Regulatory Disclaimer:</strong> Bab Al-Khaleej and Back for Brand LLC are private commercial and technical consultancies, not government bodies or law practices. Approvals and final residency determinations remain under the statutory discretion of Bahraini government ministries. This page contains general corporate intelligence, not legal counsel.
           </p>
@@ -201,7 +201,7 @@ export function VSLServicePage() {
         <div className="text-center pt-4">
           <Link
             to="/book"
-            className="btn-gold inline-flex items-center gap-2 px-8 py-4 rounded-full text-xs font-bold uppercase tracking-wider text-[#16120a] shadow-2xl"
+            className="btn-gold inline-flex items-center gap-2 px-8 py-4 rounded-full text-xs font-bold uppercase tracking-wider text-white dark:text-[#070b14] shadow-2xl"
           >
             <Calendar className="w-4 h-4" />
             <span>Lock Your Consultation Slot</span>

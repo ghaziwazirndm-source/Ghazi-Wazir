@@ -126,13 +126,13 @@ export function FormationBlueprintPage() {
           ]}
         />
         {/* Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#2a2a38]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#e2e8f0] dark:border-[#1e293b]">
           <div>
             <div className="tag inline-block mb-1">Interactive Action Guide</div>
-            <h1 className="font-heading font-black text-2xl sm:text-4xl text-[#f5f1e8]">
+            <h1 className="font-heading font-black text-2xl sm:text-4xl text-[#0f172a] dark:text-[#f8fafc]">
               The Bahrain Company Formation Blueprint
             </h1>
-            <p className="text-xs text-[#a8a7b3] mt-1">
+            <p className="text-xs text-[#475569] dark:text-[#cbd5e1] mt-1">
               Follow and check off each step sequentially to ensure an error-free corporate launch.
             </p>
           </div>
@@ -140,7 +140,7 @@ export function FormationBlueprintPage() {
           <button
             type="button"
             onClick={handlePrint}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#e8c872]/60 text-xs font-bold text-[#e8c872] hover:bg-[#1a1a26] transition-colors print:hidden"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#cbd5e1]/60 dark:border-[#334155]/60 text-xs font-bold text-[#8c6d1f] dark:text-[#e2c06d] hover:bg-[#f1f5f9] dark:hover:bg-[#1e293b] transition-colors print:hidden"
           >
             <Printer className="w-4 h-4" />
             <span>Print / Save as PDF</span>
@@ -152,10 +152,10 @@ export function FormationBlueprintPage() {
           {BLUEPRINT_STEPS.map(step => (
             <div key={step.number} className="card-luxury p-6 sm:p-8 space-y-4">
               <div className="flex items-center gap-3">
-                <span className="w-8 h-8 rounded-lg bg-[#1c1c28] border border-[#e8c872]/50 text-[#e8c872] font-heading font-bold text-sm flex items-center justify-center">
+                <span className="w-8 h-8 rounded-lg bg-[#f1f5f9] dark:bg-[#1e293b] border border-[#cbd5e1]/50 dark:border-[#334155]/50 text-[#8c6d1f] dark:text-[#e2c06d] font-heading font-bold text-sm flex items-center justify-center">
                   0{step.number}
                 </span>
-                <h2 className="font-heading font-bold text-lg text-[#f5f1e8]">
+                <h2 className="font-heading font-bold text-lg text-[#0f172a] dark:text-[#f8fafc]">
                   {step.title}
                 </h2>
               </div>
@@ -171,16 +171,16 @@ export function FormationBlueprintPage() {
                       onClick={() => toggleCheck(itemId)}
                       className={`w-full text-left p-3.5 rounded-xl border flex items-start gap-3 transition-colors ${
                         isChecked
-                          ? 'bg-[#1c2e20]/60 border-[#4ade80]/40 text-[#f5f1e8]'
-                          : 'bg-[#101018] border-[#2a2a38] text-[#a8a7b3] hover:border-[#b8893a]/50'
+                          ? 'bg-[#f1f5f9]/60 dark:bg-[#1e293b]/60 border-[#cbd5e1]/40 dark:border-[#334155]/40 text-[#0f172a] dark:text-[#f8fafc]'
+                          : 'bg-[#f8fafc] dark:bg-[#0b1220] border-[#e2e8f0] dark:border-[#1e293b] text-[#475569] dark:text-[#cbd5e1] hover:border-[#8c6d1f] dark:hover:border-[#e2c06d]'
                       }`}
                     >
                       {isChecked ? (
-                        <CheckSquare className="w-4 h-4 text-[#4ade80] flex-none mt-0.5" />
+                        <CheckSquare className="w-4 h-4 text-[#0f172a] dark:text-[#f8fafc] flex-none mt-0.5" />
                       ) : (
-                        <Square className="w-4 h-4 text-[#a8a7b3] flex-none mt-0.5" />
+                        <Square className="w-4 h-4 text-[#475569] dark:text-[#cbd5e1] flex-none mt-0.5" />
                       )}
-                      <span className={`text-xs sm:text-sm leading-relaxed ${isChecked ? 'line-through text-[#a8a7b3]' : ''}`}>
+                      <span className={`text-xs sm:text-sm leading-relaxed ${isChecked ? 'line-through text-[#475569] dark:text-[#cbd5e1]' : ''}`}>
                         {item}
                       </span>
                     </button>
@@ -192,8 +192,8 @@ export function FormationBlueprintPage() {
         </div>
 
         {/* Disclaimer */}
-        <div className="card-luxury p-6 flex items-start gap-3 text-xs text-[#a8a7b3] bg-[#101018]">
-          <ShieldAlert className="w-5 h-5 text-[#e8c872] flex-none mt-0.5" />
+        <div className="card-luxury p-6 flex items-start gap-3 text-xs text-[#475569] dark:text-[#cbd5e1] bg-[#f8fafc] dark:bg-[#0b1220]">
+          <ShieldAlert className="w-5 h-5 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
           <p>
             General business roadmap only; not legal counsel. Ministry fees, office requirements, 100% foreign ownership eligibility, and LMRA levies vary by activity — <strong>VERIFY against official source (Sijilat, MOIC, NPRA, LMRA)</strong> before financial deployment.
           </p>
@@ -217,16 +217,16 @@ export function FormationBlueprintPage() {
         {/* Want This Done With You CTA Banner */}
         <div className="card-luxury p-8 sm:p-10 border-gold-glow text-center space-y-4 print:hidden">
           <div className="tag inline-block">Done-With-You Corporate Execution</div>
-          <h3 className="font-heading font-bold text-2xl text-[#f5f1e8]">
+          <h3 className="font-heading font-bold text-2xl text-[#0f172a] dark:text-[#f8fafc]">
             Want Bab Al-Khaleej to Handle This For You?
           </h3>
-          <p className="text-xs sm:text-sm text-[#a8a7b3] max-w-lg mx-auto">
+          <p className="text-xs sm:text-sm text-[#475569] dark:text-[#cbd5e1] max-w-lg mx-auto">
             We review your business plan, audit your shareholder documentation, execute Sijilat filings, and clear your investor visas without delays.
           </p>
           <div className="pt-2">
             <Link
               to="/formation/offer"
-              className="btn-gold inline-flex items-center gap-2 px-8 py-4 rounded-full text-xs font-bold uppercase tracking-wider text-[#16120a] shadow-2xl"
+              className="btn-gold inline-flex items-center gap-2 px-8 py-4 rounded-full text-xs font-bold uppercase tracking-wider text-white dark:text-[#070b14] shadow-2xl"
             >
               <span>Explore Done-With-You Setup Offer &rarr;</span>
             </Link>
