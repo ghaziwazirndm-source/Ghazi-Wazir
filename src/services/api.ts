@@ -829,7 +829,81 @@ export const api = {
       dkim: { status: string; recordType: string; host: string; value: string; explanation: string };
     }>(`/api/admin/dns/status${query}`);
   },
+
+  // -------------------------------------------------------------
+  // 100-Article SEO, AEO, GEO & 200-Backlink Authority System
+  // -------------------------------------------------------------
+  async getPublicAuthorityArticles() {
+    return this.request<{ articles: import('../types').FullGeneratedArticle[] }>(
+      '/api/public/authority/articles'
+    );
+  },
+
+  async getPublicAuthorityArticleBySlug(slug: string) {
+    return this.request<{ article: import('../types').FullGeneratedArticle }>(
+      `/api/public/authority/articles/${encodeURIComponent(slug)}`
+    );
+  },
+
+  async getAuthorityState() {
+    return this.request<{
+      articles: import('../types').FullGeneratedArticle[];
+      backlinkOverrides: Record<string, import('../types').BacklinkStatusOverride>;
+      geminiConfigured: boolean;
+      stats: {
+        totalPlannedArticles: number;
+        generatedArticlesCount: number;
+        publishedArticlesCount: number;
+        totalPlannedVisualAssets: number;
+        completedVisualAssets: number;
+        totalBacklinkProspects: number;
+        liveBacklinksCount: number;
+        contactedBacklinksCount: number;
+      };
+    }>('/api/admin/authority/state');
+  },
+
+  async generateAuthorityArticle(articleNumber: number) {
+    return this.request<{
+      success: boolean;
+      article: import('../types').FullGeneratedArticle;
+    }>('/api/admin/authority/generate-article', {
+      method: 'POST',
+      body: JSON.stringify({ articleNumber }),
+    });
+  },
+
+  async publishAuthorityArticle(payload: {
+    articleNumber: number;
+    status?: 'draft' | 'published';
+    visualAssetsCompleted?: number;
+  }) {
+    return this.request<{
+      success: boolean;
+      article: import('../types').FullGeneratedArticle;
+    }>('/api/admin/authority/publish-article', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async updateAuthorityBacklinkStatus(payload: {
+    id: string;
+    status: import('../types').BacklinkStatus;
+    verificationDate?: string;
+    notes?: string;
+  }) {
+    return this.request<{
+      success: boolean;
+      id: string;
+      override: import('../types').BacklinkStatusOverride;
+    }>('/api/admin/authority/backlink-status', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
 };
+
 
 
 

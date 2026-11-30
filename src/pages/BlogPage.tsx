@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SEOHead } from '../components/SEOHead';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { api } from '../services/api';
 import {
   AUTHORITY_GUIDES,
   KEYWORD_PILLARS,
@@ -9,6 +10,12 @@ import {
   TOP_100_AUTHORITY_KEYWORDS,
   type KeywordPillarId,
 } from '../data/bahrainAuthorityBlog';
+import {
+  AUTHORITY_CLUSTERS,
+  MASTER_100_ARTICLES,
+} from '../data/authorityArticles100';
+import { FLAGSHIP_ARTICLE_1 } from '../data/flagshipArticle1';
+import type { AuthorityCompany, FullGeneratedArticle } from '../types/authority';
 import {
   BookOpen,
   ArrowRight,
@@ -22,6 +29,7 @@ import {
   Sparkles,
   CheckCircle2,
   Layers,
+  FileText,
 } from 'lucide-react';
 
 export const GUIDES = AUTHORITY_GUIDES.map(g => ({
@@ -43,6 +51,60 @@ export const GUIDES = AUTHORITY_GUIDES.map(g => ({
 export function BlogPage() {
   const [selectedPillar, setSelectedPillar] = useState<KeywordPillarId | 'all'>('all');
   const [keywordQuery, setKeywordQuery] = useState('');
+  const [publishedAuthority, setPublishedAuthority] = useState<FullGeneratedArticle[]>([FLAGSHIP_ARTICLE_1]);
+  const [companyFilter, setCompanyFilter] = useState<'ALL' | AuthorityCompany>('ALL');
+  const [selectedClusterId, setSelectedClusterId] = useState<string>('ALL');
+  const [planSearch, setPlanSearch] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    api
+      .getPublicAuthorityArticles()
+      .then(res => {
+        if (!active || !Array.isArray(res?.articles)) return;
+        const byNumber = new Map<number, FullGeneratedArticle>();
+        byNumber.set(FLAGSHIP_ARTICLE_1.articleNumber, FLAGSHIP_ARTICLE_1);
+        res.articles.forEach(art => {
+          if (art && art.status === 'published') {
+            byNumber.set(art.articleNumber, art);
+          }
+        });
+        setPublishedAuthority(
+          Array.from(byNumber.values()).sort((a, b) => a.articleNumber - b.articleNumber)
+        );
+      })
+      .catch(() => {
+        // Keep Flagship #1 fallback silently if offline
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const publishedSlugSet = useMemo(
+    () => new Set(publishedAuthority.map(a => a.urlSlug)),
+    [publishedAuthority]
+  );
+
+  const visibleClusters = useMemo(() => {
+    if (companyFilter === 'ALL') return AUTHORITY_CLUSTERS;
+    return AUTHORITY_CLUSTERS.filter(c => c.company === companyFilter);
+  }, [companyFilter]);
+
+  const filteredMaster100 = useMemo(() => {
+    const q = planSearch.trim().toLowerCase();
+    return MASTER_100_ARTICLES.filter(art => {
+      if (companyFilter !== 'ALL' && art.company !== companyFilter) return false;
+      if (selectedClusterId !== 'ALL' && art.clusterId !== selectedClusterId) return false;
+      if (!q) return true;
+      return (
+        art.proposedH1.toLowerCase().includes(q) ||
+        art.primaryKeyword.toLowerCase().includes(q) ||
+        art.clusterName.toLowerCase().includes(q) ||
+        art.urlSlug.toLowerCase().includes(q)
+      );
+    });
+  }, [companyFilter, selectedClusterId, planSearch]);
 
   const filteredGuides = useMemo(() => {
     if (selectedPillar === 'all') return AUTHORITY_GUIDES;
@@ -66,25 +128,37 @@ export function BlogPage() {
     () => ({
       '@type': 'Blog',
       '@id': 'https://ghazi-wazir.vercel.app/blog#blog',
-      name: 'Ghazi Wazir — Bahrain Business & Technology Consultant Blog',
+      name: 'Ghazi Ur Rehman — Bahrain Business & Technology Consultant Blog',
       description:
         'Authoritative executive guides on Bahrain company formation, Sijilat CR, investor visas, enterprise AI systems, technical SEO, AEO, GEO, and Core Web Vitals speed engineering.',
       url: 'https://ghazi-wazir.vercel.app/blog',
       author: { '@id': 'https://ghazi-wazir.vercel.app/#person' },
       publisher: { '@id': 'https://ghazi-wazir.vercel.app/#person' },
       keywords: TOP_100_AUTHORITY_KEYWORDS.map(k => k.keyword).join(', '),
-      blogPost: AUTHORITY_GUIDES.map(guide => ({
-        '@type': 'BlogPosting',
-        headline: guide.title,
-        description: guide.desc,
-        url: `https://ghazi-wazir.vercel.app/blog/${guide.slug}`,
-        datePublished: guide.publishedDate,
-        dateModified: guide.updatedDate,
-        author: { '@id': 'https://ghazi-wazir.vercel.app/#person' },
-        citation: guide.sources.map(s => s.url),
-      })),
+      blogPost: [
+        ...publishedAuthority.map(art => ({
+          '@type': 'BlogPosting',
+          headline: art.h1Title,
+          description: art.metaDescription,
+          url: `https://ghazi-wazir.vercel.app${art.urlSlug}`,
+          datePublished: new Date(art.generatedAt).toISOString().slice(0, 10),
+          dateModified: new Date(art.updatedAt).toISOString().slice(0, 10),
+          author: { '@id': 'https://ghazi-wazir.vercel.app/#person' },
+          citation: art.externalSources.map(s => s.url),
+        })),
+        ...AUTHORITY_GUIDES.map(guide => ({
+          '@type': 'BlogPosting',
+          headline: guide.title,
+          description: guide.desc,
+          url: `https://ghazi-wazir.vercel.app/blog/${guide.slug}`,
+          datePublished: guide.publishedDate,
+          dateModified: guide.updatedDate,
+          author: { '@id': 'https://ghazi-wazir.vercel.app/#person' },
+          citation: guide.sources.map(s => s.url),
+        })),
+      ],
     }),
-    []
+    [publishedAuthority]
   );
 
   return (
@@ -211,6 +285,220 @@ export function BlogPage() {
                 </Link>
               </div>
             ))}
+          </div>
+        </section>
+
+        {/* Published Authority Flagship & 10-Cluster 100-Article Master Architecture */}
+        <section id="master-100-articles" aria-labelledby="master-100-heading" className="space-y-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-1.5">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#8c6d1f] dark:text-[#e2c06d]">
+                BUILD. ESTABLISH. GROW. AUTOMATE. &middot; Ghazi Ur Rehman
+              </p>
+              <h2
+                id="master-100-heading"
+                className="font-heading font-bold text-2xl sm:text-3xl text-[#0f172a] dark:text-[#f8fafc]"
+              >
+                Flagship Authority Briefings &amp; 100-Article Dual-Company Roadmap
+              </h2>
+              <p className="text-xs sm:text-sm text-[#475569] dark:text-[#cbd5e1] max-w-3xl">
+                Publish-ready AEO &amp; GEO architecture spanning{' '}
+                <strong className="text-[#0f172a] dark:text-[#f8fafc]">Bab Al Khaleej Business Consultancy</strong>{' '}
+                (Articles #1&ndash;50) and{' '}
+                <strong className="text-[#0f172a] dark:text-[#f8fafc]">Back for Brand LLC</strong>{' '}
+                (Articles #51&ndash;100) across 10 non-cannibalizing topical clusters.
+              </p>
+            </div>
+            <div className="text-xs text-[#475569] dark:text-[#cbd5e1] tabular-nums shrink-0">
+              <strong className="text-[#0f172a] dark:text-[#f8fafc]">{publishedAuthority.length}</strong> Published &middot;{' '}
+              <strong className="text-[#0f172a] dark:text-[#f8fafc]">100</strong> Mapped Topics
+            </div>
+          </div>
+
+          {/* Live Published Authority Articles */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {publishedAuthority.map(art => (
+              <article
+                key={art.articleNumber}
+                className="card-luxury p-6 sm:p-7 flex flex-col justify-between gap-5 border-[#b48a32]/40 dark:border-[#e2c06d]/40 hover:border-[#b48a32] transition-colors"
+              >
+                <div className="space-y-3">
+                  <div className="text-[11px] font-semibold text-[#8c6d1f] dark:text-[#e2c06d] tabular-nums">
+                    Article #{String(art.articleNumber).padStart(2, '0')} &middot; {art.company} &middot; {art.clusterName}
+                  </div>
+                  <Link to={art.urlSlug} className="block group space-y-2">
+                    <h3 className="font-heading font-bold text-xl text-[#0f172a] dark:text-[#f8fafc] group-hover:text-[#8c6d1f] dark:group-hover:text-[#e2c06d] leading-snug transition-colors">
+                      {art.h1Title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
+                      {art.quickAnswerBlock}
+                    </p>
+                  </Link>
+                </div>
+                <div className="pt-4 border-t border-[#e2e8f0] dark:border-[#1e293b] flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <span className="text-[#475569] dark:text-[#cbd5e1]">
+                    Primary focus: <strong className="text-[#0f172a] dark:text-[#f8fafc]">{art.primaryKeyword}</strong>
+                  </span>
+                  <Link
+                    to={art.urlSlug}
+                    className="inline-flex items-center gap-1.5 font-bold text-[#8c6d1f] dark:text-[#e2c06d] hover:underline"
+                  >
+                    <span>Read Full Article</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {/* 10-Cluster 100-Article Explorer */}
+          <div className="card-luxury p-6 sm:p-8 space-y-6">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#e2e8f0] dark:border-[#1e293b] pb-5">
+              <div>
+                <h3 className="font-heading font-bold text-lg sm:text-xl text-[#0f172a] dark:text-[#f8fafc] flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-[#8c6d1f] dark:text-[#e2c06d]" />
+                  <span>100-Article Master Architecture Explorer (Zero Keyword Cannibalization)</span>
+                </h3>
+                <p className="text-xs text-[#475569] dark:text-[#cbd5e1] mt-1">
+                  Inspect how every URL across both companies builds non-overlapping SEO, AEO, and GEO authority.
+                </p>
+              </div>
+              <div className="relative w-full lg:w-72">
+                <Search className="w-4 h-4 text-[#475569] dark:text-[#cbd5e1] absolute left-3 top-2.5" />
+                <input
+                  type="search"
+                  value={planSearch}
+                  onChange={e => setPlanSearch(e.target.value)}
+                  placeholder="Search 100 article titles or slugs..."
+                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#f8fafc] dark:bg-[#0b1220] border border-[#e2e8f0] dark:border-[#1e293b] text-xs text-[#0f172a] dark:text-[#f8fafc] focus:border-[#b48a32] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {/* Company + Cluster Filters */}
+            <div className="space-y-3">
+              <div className="flex flex-wrap gap-2">
+                {(
+                  [
+                    { id: 'ALL', label: 'All 100 Articles' },
+                    { id: 'Bab Al Khaleej Business Consultancy', label: 'Bab Al Khaleej (#1–50)' },
+                    { id: 'Back for Brand LLC', label: 'Back for Brand LLC (#51–100)' },
+                  ] as const
+                ).map(item => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setCompanyFilter(item.id);
+                      setSelectedClusterId('ALL');
+                    }}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors ${
+                      companyFilter === item.id
+                        ? 'bg-[#0f172a] dark:bg-[#e2c06d] text-white dark:text-[#07110b] border-[#0f172a] dark:border-[#e2c06d]'
+                        : 'bg-[#f8fafc] dark:bg-[#0b1220] text-[#475569] dark:text-[#cbd5e1] border-[#e2e8f0] dark:border-[#1e293b] hover:border-[#b48a32]'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedClusterId('ALL')}
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors ${
+                    selectedClusterId === 'ALL'
+                      ? 'border-[#b48a32] text-[#8c6d1f] dark:text-[#e2c06d] bg-white dark:bg-[#0f172a]'
+                      : 'border-[#e2e8f0] dark:border-[#1e293b] text-[#475569] dark:text-[#cbd5e1]'
+                  }`}
+                >
+                  All Clusters ({visibleClusters.length})
+                </button>
+                {visibleClusters.map(cluster => (
+                  <button
+                    key={cluster.id}
+                    type="button"
+                    onClick={() => setSelectedClusterId(cluster.id)}
+                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors text-left ${
+                      selectedClusterId === cluster.id
+                        ? 'border-[#b48a32] text-[#8c6d1f] dark:text-[#e2c06d] bg-white dark:bg-[#0f172a]'
+                        : 'border-[#e2e8f0] dark:border-[#1e293b] text-[#475569] dark:text-[#cbd5e1]'
+                    }`}
+                  >
+                    #{cluster.number} {cluster.name.split('&')[0].trim()}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Responsive 100-Article List */}
+            <div className="overflow-x-auto border border-[#e2e8f0] dark:border-[#1e293b] rounded-xl max-h-[420px] overflow-y-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead className="sticky top-0 bg-[#f8fafc] dark:bg-[#0b1220] border-b border-[#e2e8f0] dark:border-[#1e293b] text-[#475569] dark:text-[#cbd5e1]">
+                  <tr>
+                    <th className="py-2.5 px-3 font-bold">#</th>
+                    <th className="py-2.5 px-3 font-bold">Proposed H1 &amp; Target URL</th>
+                    <th className="py-2.5 px-3 font-bold hidden md:table-cell">Primary Keyword</th>
+                    <th className="py-2.5 px-3 font-bold hidden lg:table-cell">Intent &middot; Stage</th>
+                    <th className="py-2.5 px-3 font-bold text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#e2e8f0] dark:divide-[#1e293b]">
+                  {filteredMaster100.map(art => {
+                    const isPublished = publishedSlugSet.has(art.urlSlug);
+                    return (
+                      <tr
+                        key={art.articleNumber}
+                        className="hover:bg-[#f8fafc]/70 dark:hover:bg-[#0b1220]/60 transition-colors"
+                      >
+                        <td className="py-3 px-3 font-mono font-bold text-[#8c6d1f] dark:text-[#e2c06d] tabular-nums align-top">
+                          {String(art.articleNumber).padStart(2, '0')}
+                        </td>
+                        <td className="py-3 px-3 align-top space-y-0.5">
+                          {isPublished ? (
+                            <Link
+                              to={art.urlSlug}
+                              className="font-bold text-[#0f172a] dark:text-[#f8fafc] hover:text-[#8c6d1f] dark:hover:text-[#e2c06d] hover:underline block"
+                            >
+                              {art.proposedH1}
+                            </Link>
+                          ) : (
+                            <span className="font-semibold text-[#0f172a] dark:text-[#f8fafc] block">
+                              {art.proposedH1}
+                            </span>
+                          )}
+                          <span className="text-[11px] font-mono text-[#475569] dark:text-[#cbd5e1] block">
+                            {art.urlSlug} &middot; {art.company}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 text-[#475569] dark:text-[#cbd5e1] hidden md:table-cell align-top">
+                          {art.primaryKeyword}
+                        </td>
+                        <td className="py-3 px-3 text-[#475569] dark:text-[#cbd5e1] hidden lg:table-cell align-top">
+                          {art.searchIntent} &middot; {art.funnelStage}
+                        </td>
+                        <td className="py-3 px-3 text-right align-top whitespace-nowrap">
+                          {isPublished ? (
+                            <Link
+                              to={art.urlSlug}
+                              className="inline-flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
+                            >
+                              <span>Published</span>
+                              <ArrowRight className="w-3 h-3" />
+                            </Link>
+                          ) : (
+                            <span className="text-[#475569] dark:text-[#cbd5e1]">
+                              {art.priority.split('—')[0].trim()} &middot; Planned
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
 

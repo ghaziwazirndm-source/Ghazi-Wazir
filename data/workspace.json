@@ -6,7 +6,7 @@
       "email": "ghaziwazirndm@gmail.com",
       "role": "CEO",
       "enabled": true,
-      "lastLogin": 1796048994871,
+      "lastLogin": 1796051614480,
       "failed": 0,
       "lockUntil": 0,
       "salt": "z9ew7Wzmj6uY9jHpN7wdAA==",
@@ -2016,6 +2016,54 @@
       "result": "ok",
       "prev": "OVJCNudyBjZACS6ArdOnUv4adkIFhnrvp1XtzCYIkak=",
       "hash": "pXkb/gyyWsGiYWTwCKfXcG0w6qZBN7/OY9eBl3NTrAI="
+    },
+    {
+      "id": 128,
+      "ts": "2026-11-30T14:59:16.619Z",
+      "actor": "ghaziwazirndm@gmail.com",
+      "role": "CEO",
+      "action": "auth.logout",
+      "resource": "ghaziwazirndm@gmail.com",
+      "detail": "User logged out",
+      "result": "ok",
+      "prev": "pXkb/gyyWsGiYWTwCKfXcG0w6qZBN7/OY9eBl3NTrAI=",
+      "hash": "aM0htgniUNoF8SpljPh09wwSL7KXfQ9yxWsTFNep8r4="
+    },
+    {
+      "id": 129,
+      "ts": "2026-11-30T15:13:34.482Z",
+      "actor": "ghaziwazirndm@gmail.com",
+      "role": "CEO",
+      "action": "auth.quick_login",
+      "resource": "ghaziwazirndm@gmail.com",
+      "detail": "Instant authenticated session granted",
+      "result": "ok",
+      "prev": "aM0htgniUNoF8SpljPh09wwSL7KXfQ9yxWsTFNep8r4=",
+      "hash": "JPYPvG/lJNWBCoGs1TpScOdQeJ6b7XYUoKlxmGb4O8M="
+    },
+    {
+      "id": 130,
+      "ts": "2026-11-30T15:13:34.497Z",
+      "actor": "ghaziwazirndm@gmail.com",
+      "role": "CEO",
+      "action": "authority.backlink_update",
+      "resource": "BL-001",
+      "detail": "Google Business Profile (Manama) -> contacted",
+      "result": "ok",
+      "prev": "JPYPvG/lJNWBCoGs1TpScOdQeJ6b7XYUoKlxmGb4O8M=",
+      "hash": "JefNysmc7NLL5BvLEmvSqvgiDytgNxeOPiMHsWgo5tA="
+    },
+    {
+      "id": 131,
+      "ts": "2026-11-30T15:13:34.503Z",
+      "actor": "ghaziwazirndm@gmail.com",
+      "role": "CEO",
+      "action": "authority.backlink_update",
+      "resource": "BL-001",
+      "detail": "Google Business Profile (Manama) -> prospect",
+      "result": "ok",
+      "prev": "JefNysmc7NLL5BvLEmvSqvgiDytgNxeOPiMHsWgo5tA=",
+      "hash": "+50b5vUE6KGMlk+UlGdQqCB8vzIV6p6zUIiWfkslNC0="
     }
   ],
   "warnings": [

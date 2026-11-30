@@ -567,5 +567,8 @@ export interface FreeVideoClip {
   tags: string[];
 }
 
+export * from './authority';
+
+
 
 

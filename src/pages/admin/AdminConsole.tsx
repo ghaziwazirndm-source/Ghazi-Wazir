@@ -66,7 +66,8 @@ import {
   EyeOff,
   Layers as LayersIcon,
   Rocket,
-  Share2
+  Share2,
+  BookOpen
 } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
 import { useABTheme } from '../../context/ABThemeContext';
@@ -77,6 +78,7 @@ import { PlatformLaunchGuide } from '../../components/PlatformLaunchGuide';
 import { AllFunnelsAnalytics } from '../../components/AllFunnelsAnalytics';
 import { ContentStudio } from '../../components/ContentStudio';
 import { SocialIntegrationsHub } from '../../components/SocialIntegrationsHub';
+import { AuthoritySystemHub } from '../../components/AuthoritySystemHub';
 
 const ROLES_INFO: Record<Role, { name: string; desc: string }> = {
   CEO: { name: 'Chief Executive Officer', desc: 'Full unrestricted governance across all 25 modules' },
@@ -110,6 +112,7 @@ const MODULE_LABELS: Record<string, { label: string; icon: any }> = {
   command: { label: 'CEO Command Center', icon: Activity },
   funnels: { label: 'All Funnels Analytics', icon: Layers },
   content: { label: 'Content Studio & Autopilot', icon: Share2 },
+  authority_100: { label: '100-Article SEO/AEO/GEO', icon: BookOpen },
   launch_guide: { label: 'Platform & Launch Guide', icon: Rocket },
   inbox: { label: 'Unified Inbox', icon: Inbox },
   agent: { label: 'AI Sales Agent (Trilingual)', icon: Bot },
@@ -1584,6 +1587,14 @@ export function AdminConsole() {
                       <Share2 className="w-3.5 h-3.5 text-[#7e22ce]" />
                       <span>Content Studio & Autopilot</span>
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentModule('authority_100')}
+                      className="px-4 py-2 rounded-xl border border-[#b48a32]/50 bg-white dark:bg-[#0f172a] text-xs font-bold text-[#8c6d1f] dark:text-[#e2c06d] hover:border-[#b48a32] hover:bg-[#f1f5f9] dark:hover:bg-[#1e293b] flex items-center gap-1.5 transition-all"
+                    >
+                      <BookOpen className="w-3.5 h-3.5 text-[#8c6d1f] dark:text-[#e2c06d]" />
+                      <span>100-Article Authority &amp; Backlinks</span>
+                    </button>
                   </div>
                 </div>
 
@@ -1722,6 +1733,13 @@ export function AdminConsole() {
                         cta: 'Open Content Studio',
                       },
                       {
+                        title: '100-Article Authority & 200 Backlinks',
+                        status: '100 Topics · 200 Prospects · Gemini 4 Writer',
+                        ok: true,
+                        mod: 'authority_100',
+                        cta: 'Open Authority System',
+                      },
+                      {
                         title: 'Team Access & Hostinger DNS',
                         status: integrationsSummary
                           ? `${integrationsSummary.governance.activeTeamCount} Staff Active · ${integrationsSummary.primaryDomain}`
@@ -1783,6 +1801,11 @@ export function AdminConsole() {
             {/* All-Platform Content Studio & AI Autopilot View */}
             {currentModule === 'content' && (
               <ContentStudio onNotify={(msg, type) => notify(msg, type)} />
+            )}
+
+            {/* 100-Article SEO, AEO, GEO & 200-Backlink Authority System */}
+            {currentModule === 'authority_100' && (
+              <AuthoritySystemHub onNotify={(msg, type) => notify(msg, type)} />
             )}
 
             {/* Executive Platform & Launch Guide View */}
