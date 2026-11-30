@@ -354,8 +354,11 @@ function seedDefaultUsers(state: WorkspaceState) {
     state.users = [];
   }
 
+  const findByEmail = (target: string) =>
+    (state.users as any[]).find(u => String(u.email || '').trim().toLowerCase() === target);
+
   // Ensure CEO account for ghaziwazirndm@gmail.com
-  const existingCeo = (state.users as any[]).find(u => u.email === 'ghaziwazirndm@gmail.com');
+  const existingCeo = findByEmail('ghaziwazirndm@gmail.com');
   if (!existingCeo) {
     const ceoSalt = newSalt();
     const ceoHash = pbkdf2HashSync('GhaziWazir2026!', ceoSalt);
@@ -372,10 +375,14 @@ function seedDefaultUsers(state: WorkspaceState) {
       hash: ceoHash
     };
     (state.users as any[]).unshift(ceoUser);
+  } else {
+    existingCeo.email = 'ghaziwazirndm@gmail.com';
+    existingCeo.role = 'CEO';
+    existingCeo.enabled = true;
   }
 
   // Ensure Admin account
-  const existingAdmin = (state.users as any[]).find(u => u.email === 'admin@babalkhaleej.com');
+  const existingAdmin = findByEmail('admin@babalkhaleej.com');
   if (!existingAdmin) {
     const adminSalt = newSalt();
     const adminHash = pbkdf2HashSync('Admin2026!', adminSalt);
@@ -395,7 +402,7 @@ function seedDefaultUsers(state: WorkspaceState) {
   }
 
   // Ensure Sales account
-  const existingSales = (state.users as any[]).find(u => u.email === 'sales@backforbrand.com');
+  const existingSales = findByEmail('sales@backforbrand.com');
   if (!existingSales) {
     const salesSalt = newSalt();
     const salesHash = pbkdf2HashSync('Sales2026!', salesSalt);
@@ -415,7 +422,7 @@ function seedDefaultUsers(state: WorkspaceState) {
   }
 
   // Ensure Finance account
-  const existingFinance = (state.users as any[]).find(u => u.email === 'finance@babalkhaleej.com');
+  const existingFinance = findByEmail('finance@babalkhaleej.com');
   if (!existingFinance) {
     const finSalt = newSalt();
     const finHash = pbkdf2HashSync('Finance2026!', finSalt);
@@ -2385,10 +2392,13 @@ app.post('/api/auth/quick-login', (req, res) => {
 
   let user = targetEmail
     ? (db.users as any[]).find(u => String(u.email || '').trim().toLowerCase() === targetEmail)
-    : (db.users as any[]).find(u => u.role === cleanRole);
+    : (db.users as any[]).find(u => String(u.role || '').toUpperCase() === cleanRole);
 
   if (!user) {
-    user = (db.users as any[]).find(u => u.role === cleanRole) || (db.users as any[]).find(u => u.role === 'CEO') || db.users[0];
+    user =
+      (db.users as any[]).find(u => String(u.role || '').toUpperCase() === cleanRole) ||
+      (db.users as any[]).find(u => u.role === 'CEO') ||
+      db.users[0];
   }
 
   if (!user) {
@@ -5042,6 +5052,96 @@ app.get('/api/admin/integrations/social', (req, res) => {
     directHubUrl: `${origin}/social`,
     embedUrl: `${origin}/embed/social`,
     oauthProviders
+  });
+});
+
+app.get('/api/admin/integrations/summary', (req, res) => {
+  const auth = authenticateToken(req);
+  if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+
+  const origin = resolveRequestOrigin(req);
+  const configuredSiteUrl = (process.env.SITE_URL || process.env.VITE_SITE_URL || 'https://ghazi-wazir.vercel.app').replace(/\/+$/, '');
+  const primaryDomain = configuredSiteUrl.replace(/^https?:\/\//, '').split('/')[0];
+
+  const socialConfig = getSocialIntegrations(db);
+  const activeAccounts = socialConfig.accounts.filter(a => a.enabled && a.url);
+  const providerKeys = Object.keys(OAUTH_PROVIDERS) as OAuthPlatform[];
+  const oauthConfiguredCount = providerKeys.filter(
+    p => Boolean(process.env[OAUTH_PROVIDERS[p].envClientId]) && Boolean(process.env[OAUTH_PROVIDERS[p].envClientSecret])
+  ).length;
+  const oauthConnectedCount = providerKeys.filter(p =>
+    socialConfig.accounts.some(a => a.oauthProvider === p && a.oauthConnected)
+  ).length;
+
+  const whatsappAcc = socialConfig.accounts.find(a => a.key === 'whatsapp');
+
+  let firebaseConfigured = Boolean(process.env.FIREBASE_WEB_API_KEY);
+  if (!firebaseConfigured) {
+    try {
+      firebaseConfigured = fs.existsSync(path.resolve(process.cwd(), 'firebase-applet-config.json'));
+    } catch {
+      firebaseConfigured = false;
+    }
+  }
+
+  res.json({
+    origin,
+    primaryDomain,
+    socialHub: {
+      activeCount: activeAccounts.length,
+      totalCount: socialConfig.accounts.length,
+      oauthConnectedCount,
+      oauthConfiguredCount,
+      oauthTotalProviders: providerKeys.length,
+      directHubUrl: `${origin}/social`,
+      embedUrl: `${origin}/embed/social`,
+      updatedAt: socialConfig.updatedAt
+    },
+    aiAgent: {
+      configured: Boolean(process.env.GEMINI_API_KEY),
+      model: 'gemini-3.8-flash / gemini-2.5-flash',
+      kbApprovedCount: (db.kb || []).filter(k => k.state === 'APPROVED').length,
+      kbTotalCount: (db.kb || []).length,
+      inboxMessagesCount: (db.inbox || []).length,
+      emergencyStop: Boolean(db.stop?.on)
+    },
+    emailService: {
+      configured: Boolean(process.env.RESEND_API_KEY),
+      provider: process.env.RESEND_API_KEY ? 'Resend Production API' : 'Audit Queue (RESEND_API_KEY optional)',
+      fromEmail: 'notifications@ghaziwazir.com',
+      sequencesCount: EMAIL_SEQUENCES.length
+    },
+    adsAndWebhooks: {
+      metaPixelId: process.env.META_PIXEL_ID || '984710293812034',
+      metaCapiLive: Boolean(process.env.META_ACCESS_TOKEN),
+      googleAdsId: 'G-GWCEO2026',
+      totalTrackedEvents: adConversionsLog.length,
+      funnelsCount: Object.keys(funnelStore).length,
+      webhooks: {
+        metaLeadGen: `${origin}/api/webhooks/meta-lead-gen`,
+        googleLeadForm: `${origin}/api/webhooks/google-lead-form`,
+        tiktokLeadGen: `${origin}/api/webhooks/tiktok-lead-gen`,
+        snapchatLeadGen: `${origin}/api/webhooks/snapchat-lead-gen`
+      }
+    },
+    contentStudio: {
+      totalPosts: contentPostsStore.length,
+      publishedPosts: contentPostsStore.filter(p => p.status === 'PUBLISHED').length,
+      autopilotEnabled: Boolean(autopilotConfig?.enabled),
+      autopilotFrequency: String(autopilotConfig?.frequency || 'every_12_hours')
+    },
+    whatsapp: {
+      configured: Boolean(whatsappAcc?.enabled && whatsappAcc?.url),
+      number: whatsappAcc?.handle || '+973 3439 8754',
+      url: whatsappAcc?.url || 'https://wa.me/97334398754'
+    },
+    governance: {
+      teamCount: (db.users || []).length,
+      activeTeamCount: (db.users || []).filter(u => u.enabled).length,
+      leadsCount: (db.leads || []).length,
+      bookingsCount: (db.bookings || []).length,
+      firebaseConfigured
+    }
   });
 });
 

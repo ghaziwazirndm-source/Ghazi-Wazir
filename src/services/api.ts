@@ -79,14 +79,14 @@ export const api = {
   },
 
   async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
-    const token = this.getToken();
+    const sentToken = this.getToken();
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
       ...(options.headers as Record<string, string>),
     };
 
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
+    if (sentToken) {
+      headers['Authorization'] = `Bearer ${sentToken}`;
     }
 
     const res = await fetch(endpoint, {
@@ -101,7 +101,13 @@ export const api = {
       data = rawText ? JSON.parse(rawText) : {};
     } catch {
       if (!res.ok) {
-        if (res.status === 401) {
+        if (
+          res.status === 401 &&
+          sentToken &&
+          !endpoint.startsWith('/api/auth/login') &&
+          !endpoint.startsWith('/api/auth/quick-login') &&
+          this.getToken() === sentToken
+        ) {
           this.clearToken();
         }
         throw new Error(`Server error (${res.status}: ${res.statusText || 'Invalid response'})`);
@@ -114,7 +120,13 @@ export const api = {
     }
 
     if (!res.ok) {
-      if (res.status === 401) {
+      if (
+        res.status === 401 &&
+        sentToken &&
+        !endpoint.startsWith('/api/auth/login') &&
+        !endpoint.startsWith('/api/auth/quick-login') &&
+        this.getToken() === sentToken
+      ) {
         this.clearToken();
       }
       throw new Error(data?.error || `Server request failed (${res.status})`);
@@ -736,6 +748,86 @@ export const api = {
       `/api/admin/integrations/oauth/${encodeURIComponent(platform)}/disconnect`,
       { method: 'POST' }
     );
+  },
+
+  async getIntegrationsSummary() {
+    return this.request<{
+      origin: string;
+      primaryDomain: string;
+      socialHub: {
+        activeCount: number;
+        totalCount: number;
+        oauthConnectedCount: number;
+        oauthConfiguredCount: number;
+        oauthTotalProviders: number;
+        directHubUrl: string;
+        embedUrl: string;
+        updatedAt: number;
+      };
+      aiAgent: {
+        configured: boolean;
+        model: string;
+        kbApprovedCount: number;
+        kbTotalCount: number;
+        inboxMessagesCount: number;
+        emergencyStop: boolean;
+      };
+      emailService: {
+        configured: boolean;
+        provider: string;
+        fromEmail: string;
+        sequencesCount: number;
+      };
+      adsAndWebhooks: {
+        metaPixelId: string;
+        metaCapiLive: boolean;
+        googleAdsId: string;
+        totalTrackedEvents: number;
+        funnelsCount: number;
+        webhooks: {
+          metaLeadGen: string;
+          googleLeadForm: string;
+          tiktokLeadGen: string;
+          snapchatLeadGen: string;
+        };
+      };
+      contentStudio: {
+        totalPosts: number;
+        publishedPosts: number;
+        autopilotEnabled: boolean;
+        autopilotFrequency: string;
+      };
+      whatsapp: {
+        configured: boolean;
+        number: string;
+        url: string;
+      };
+      governance: {
+        teamCount: number;
+        activeTeamCount: number;
+        leadsCount: number;
+        bookingsCount: number;
+        firebaseConfigured: boolean;
+      };
+    }>('/api/admin/integrations/summary');
+  },
+
+  async checkDomainDnsStatus(domain?: string) {
+    const query = domain ? `?domain=${encodeURIComponent(domain.trim())}` : '';
+    return this.request<{
+      domain: string;
+      liveDns: {
+        checkedDomain: string;
+        aRecords: string[];
+        wwwCname: string[];
+        pointsToVercel: boolean;
+        error?: string;
+      };
+      hostingerToVercel: Array<{ type: string; host: string; value: string; ttl: string; note: string }>;
+      spf: { status: string; recordType: string; host: string; value: string; explanation: string };
+      dmarc: { status: string; recordType: string; host: string; value: string; explanation: string };
+      dkim: { status: string; recordType: string; host: string; value: string; explanation: string };
+    }>(`/api/admin/dns/status${query}`);
   },
 };
 

@@ -445,11 +445,20 @@ export function LoginPage() {
             {showReset && (
               <div className="pt-4 border-t border-[#e2e8f0] dark:border-[#1e293b] space-y-3 animate-fade-in">
                 <span className="text-xs font-bold text-[#0f172a] dark:text-[#f8fafc] block">
-                  Reset Master Password
+                  Reset Corporate Password
                 </span>
                 <form onSubmit={handlePasswordReset} className="space-y-3">
                   <input
+                    type="text"
+                    required
+                    placeholder="Corporate email or role username (e.g. admin)"
+                    value={resetEmail}
+                    onChange={e => setResetEmail(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-xs text-[#0f172a] dark:text-[#f8fafc] focus:border-[#cbd5e1] dark:focus:border-[#e2c06d] focus:outline-none"
+                  />
+                  <input
                     type="password"
+                    required
                     placeholder="Enter new 8+ character password..."
                     value={resetNewPassword}
                     onChange={e => setResetNewPassword(e.target.value)}

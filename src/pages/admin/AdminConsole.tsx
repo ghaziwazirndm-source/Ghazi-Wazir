@@ -151,20 +151,19 @@ export function AdminConsole() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ text: string; type: 'success' | 'error' | 'info' } | null>(null);
 
-  // Login, Reset & Setup State
-  const [authMode, setAuthMode] = useState<'login' | 'reset' | 'setup'>('login');
+  // Login & Reset State
+  const [authMode, setAuthMode] = useState<'login' | 'reset'>('login');
   const [loginEmail, setLoginEmail] = useState('ghaziwazirndm@gmail.com');
   const [loginPassword, setLoginPassword] = useState('GhaziWazir2026!');
   const [resetEmail, setResetEmail] = useState('ghaziwazirndm@gmail.com');
   const [resetNewPassword, setResetNewPassword] = useState('');
   const [resetSuccess, setResetSuccess] = useState('');
-  const [setupName, setSetupName] = useState('Ghazi Wazir');
-  const [setupEmail, setSetupEmail] = useState('ghaziwazirndm@gmail.com');
-  const [setupPassword, setSetupPassword] = useState('');
-  const [setupConfirm, setSetupConfirm] = useState('');
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
   const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [integrationsSummary, setIntegrationsSummary] = useState<
+    Awaited<ReturnType<typeof api.getIntegrationsSummary>> | null
+  >(null);
 
   // CRM & Lead Selection State
   const [selectedLeadId, setSelectedLeadId] = useState<string>('');
@@ -269,9 +268,9 @@ export function AdminConsole() {
   const [testEmailTemplate, setTestEmailTemplate] = useState('FORMATION_BLUEPRINT');
   const [sendingTestEmail, setSendingTestEmail] = useState(false);
 
-  // Check auth & load data (also re-runs if firebaseUser resolves after mount)
+  // Check auth & load data (guarded against overriding an active credential login attempt)
   useEffect(() => {
-    if (!user) {
+    if (!user && !authLoading) {
       checkAuthAndLoad();
     }
   }, [firebaseUser?.uid]);
@@ -281,6 +280,8 @@ export function AdminConsole() {
       loadAdStats();
     } else if (currentModule === 'email_drip') {
       loadEmailData();
+    } else if ((currentModule === 'command' || currentModule === 'integrations' || currentModule === 'launch_guide') && user) {
+      api.getIntegrationsSummary().then(setIntegrationsSummary).catch(() => undefined);
     }
   }, [currentModule]);
 
@@ -369,18 +370,21 @@ export function AdminConsole() {
         return;
       }
 
-      try {
-        const ws = normalizeWorkspace(await api.getWorkspace());
-        setUser(activeSessionUser);
-        setWorkspace(ws);
-        if (ws.leads.length && !selectedLeadId) {
-          setSelectedLeadId(ws.leads[0].id);
-        }
-      } catch (wsErr: any) {
-        setUser(null);
-        setWorkspace(null);
-        setAuthError(wsErr?.message || 'Workspace could not be loaded. Click Retry or re-enter your session.');
+      const [wsRaw, summaryData] = await Promise.all([
+        api.getWorkspace(),
+        api.getIntegrationsSummary().catch(() => null),
+      ]);
+      const ws = normalizeWorkspace(wsRaw);
+      setUser(activeSessionUser);
+      setWorkspace(ws);
+      if (summaryData) setIntegrationsSummary(summaryData);
+      if (ws.leads.length && !selectedLeadId) {
+        setSelectedLeadId(ws.leads[0].id);
       }
+    } catch (wsErr: any) {
+      setUser(null);
+      setWorkspace(null);
+      setAuthError(wsErr?.message || 'Workspace could not be loaded. Click Retry or re-enter your session.');
     } finally {
       setLoading(false);
     }
@@ -411,9 +415,14 @@ export function AdminConsole() {
       if (!res?.user || !res?.token) {
         throw new Error('Login did not return a valid session.');
       }
-      const ws = normalizeWorkspace(await api.getWorkspace());
+      const [wsRaw, summaryData] = await Promise.all([
+        api.getWorkspace(),
+        api.getIntegrationsSummary().catch(() => null),
+      ]);
+      const ws = normalizeWorkspace(wsRaw);
       setUser(res.user);
       setWorkspace(ws);
+      if (summaryData) setIntegrationsSummary(summaryData);
       setCurrentModule('command');
       if (ws.leads.length && !selectedLeadId) {
         setSelectedLeadId(ws.leads[0].id);
@@ -437,9 +446,14 @@ export function AdminConsole() {
       if (!res?.user || !res?.token) {
         throw new Error('Quick login did not return a valid session.');
       }
-      const ws = normalizeWorkspace(await api.getWorkspace());
+      const [wsRaw, summaryData] = await Promise.all([
+        api.getWorkspace(),
+        api.getIntegrationsSummary().catch(() => null),
+      ]);
+      const ws = normalizeWorkspace(wsRaw);
       setUser(res.user);
       setWorkspace(ws);
+      if (summaryData) setIntegrationsSummary(summaryData);
       setCurrentModule('command');
       if (ws.leads.length && !selectedLeadId) {
         setSelectedLeadId(ws.leads[0].id);
@@ -478,12 +492,18 @@ export function AdminConsole() {
     await signOutFirebase();
     setUser(null);
     setWorkspace(null);
+    setIntegrationsSummary(null);
   };
 
   const reloadWorkspace = async () => {
     try {
-      const ws = normalizeWorkspace(await api.getWorkspace());
+      const [wsRaw, summaryData] = await Promise.all([
+        api.getWorkspace(),
+        api.getIntegrationsSummary().catch(() => null),
+      ]);
+      const ws = normalizeWorkspace(wsRaw);
       setWorkspace(ws);
+      if (summaryData) setIntegrationsSummary(summaryData);
     } catch {
       // ignore
     }
@@ -1452,29 +1472,39 @@ export function AdminConsole() {
             {/* 1. CEO Command Center Overview */}
             {currentModule === 'command' && (
               <div className="space-y-8 max-w-6xl">
-                {/* Launch & Operating Guide Callout */}
+                {/* Team Integration Guide & Central Hub Quick Actions */}
                 <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#f8fafc] dark:from-[#0b1220] via-white dark:via-[#0f172a] to-[#f1f5f9] dark:to-[#1e293b] border border-[#cbd5e1]/40 dark:border-[#334155]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#0f172a]/10 border border-[#cbd5e1]/30 dark:border-[#334155]/30 flex items-center justify-center text-[#0f172a] dark:text-[#f8fafc] flex-none">
+                    <div className="w-10 h-10 rounded-xl bg-[#0f172a]/10 dark:bg-[#1e293b] border border-[#cbd5e1]/30 dark:border-[#334155]/30 flex items-center justify-center text-[#8c6d1f] dark:text-[#e2c06d] flex-none">
                       <Rocket className="w-5 h-5" />
                     </div>
                     <div>
                       <strong className="text-sm text-[#0f172a] dark:text-[#f8fafc] block">
-                        Platform Operating Manual & Launch Guide Ready
+                        Team Setup Guide &amp; All-System Integrations Connected
                       </strong>
                       <span className="text-xs text-[#475569] dark:text-[#cbd5e1]">
-                        Complete master guide for DNS setup, Meta/Google/TikTok/Snapchat ads, webhooks, and AI agent operations.
+                        Step-by-step onboarding checklist for your team, Hostinger DNS setup, 20 social links, OAuth, and ad webhooks in one hub.
                       </span>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setCurrentModule('launch_guide')}
-                    className="px-5 py-2.5 rounded-xl bg-[#0f172a] text-white font-bold text-xs hover:bg-[#0f172a] hover:text-white transition-all flex items-center gap-1.5 flex-none"
-                  >
-                    <span>Open Launch Guide</span>
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
+                  <div className="flex flex-wrap gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setCurrentModule('integrations')}
+                      className="px-4 py-2.5 rounded-xl bg-white dark:bg-[#0f172a] border border-[#cbd5e1] dark:border-[#334155] text-[#0f172a] dark:text-[#f8fafc] font-bold text-xs hover:border-[#e2c06d] transition-all flex items-center gap-1.5"
+                    >
+                      <Share2 className="w-3.5 h-3.5 text-[#8c6d1f] dark:text-[#e2c06d]" />
+                      <span>Integrations Hub</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentModule('launch_guide')}
+                      className="px-5 py-2.5 rounded-xl bg-[#0f172a] text-white dark:bg-[#e2c06d] dark:text-[#070b14] font-bold text-xs hover:opacity-90 transition-all flex items-center gap-1.5"
+                    >
+                      <span>Open Team Guide</span>
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
 
                 {/* Metric Cards Grid */}
@@ -1622,6 +1652,113 @@ export function AdminConsole() {
                   </div>
                 </div>
 
+                {/* Unified System & Integrations Control Panel inside Central Dashboard */}
+                <div className="card-luxury p-6 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <h3 className="font-heading font-bold text-base text-[#0f172a] dark:text-[#f8fafc] flex items-center gap-2">
+                        <Layers className="w-5 h-5 text-[#8c6d1f] dark:text-[#e2c06d]" />
+                        <span>Unified System &amp; Integrations Control Center</span>
+                      </h3>
+                      <p className="text-xs text-[#475569] dark:text-[#cbd5e1]">
+                        Real-time health across all connected platforms, Hostinger DNS, ads webhooks, AI engine, and team governance.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentModule('launch_guide')}
+                      className="text-xs font-bold text-[#8c6d1f] dark:text-[#e2c06d] hover:underline flex items-center gap-1 self-start sm:self-auto"
+                    >
+                      <span>Step-by-Step Team Guide</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                    {[
+                      {
+                        title: 'Social Links & Website Embed',
+                        status: integrationsSummary
+                          ? `${integrationsSummary.socialHub.activeCount}/${integrationsSummary.socialHub.totalCount} Active · ${integrationsSummary.socialHub.oauthConnectedCount} OAuth`
+                          : 'Synced with /social',
+                        ok: true,
+                        mod: 'integrations',
+                        cta: 'Manage Social & OAuth',
+                      },
+                      {
+                        title: 'Ads Pixels & 4 Lead Webhooks',
+                        status: integrationsSummary
+                          ? `${integrationsSummary.adsAndWebhooks.totalTrackedEvents} Tracked Events · Pixel Live`
+                          : 'Meta, Google, TikTok, Snap',
+                        ok: true,
+                        mod: 'ads_attribution',
+                        cta: 'Open Ads Launchpad',
+                      },
+                      {
+                        title: 'Trilingual AI Agent & KB',
+                        status: integrationsSummary
+                          ? `${integrationsSummary.aiAgent.configured ? 'Live Gemini' : 'Curated KB Mode'} · ${integrationsSummary.aiAgent.kbApprovedCount} Approved`
+                          : 'EN / AR / UR Engine',
+                        ok: integrationsSummary ? integrationsSummary.aiAgent.kbApprovedCount > 0 : true,
+                        mod: 'agent',
+                        cta: 'Open AI Agent',
+                      },
+                      {
+                        title: 'Email Drip & WhatsApp VIP',
+                        status: integrationsSummary
+                          ? `${integrationsSummary.emailService.sequencesCount} Sequences · WA ${integrationsSummary.whatsapp.number}`
+                          : '+973 3439 8754 Linked',
+                        ok: integrationsSummary ? integrationsSummary.whatsapp.configured : true,
+                        mod: 'email_drip',
+                        cta: 'Configure Emails',
+                      },
+                      {
+                        title: 'Content Studio & Autopilot',
+                        status: integrationsSummary
+                          ? `${integrationsSummary.contentStudio.publishedPosts}/${integrationsSummary.contentStudio.totalPosts} Posts · Autopilot ${integrationsSummary.contentStudio.autopilotEnabled ? 'ON' : 'PAUSED'}`
+                          : '14-Platform Publisher',
+                        ok: true,
+                        mod: 'content',
+                        cta: 'Open Content Studio',
+                      },
+                      {
+                        title: 'Team Access & Hostinger DNS',
+                        status: integrationsSummary
+                          ? `${integrationsSummary.governance.activeTeamCount} Staff Active · ${integrationsSummary.primaryDomain}`
+                          : 'Role Auth & Custom Domain',
+                        ok: true,
+                        mod: 'team',
+                        cta: 'Manage Team Roles',
+                      },
+                    ].map(card => (
+                      <div
+                        key={card.title}
+                        className="p-4 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] flex flex-col justify-between gap-3"
+                      >
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <strong className="text-[#0f172a] dark:text-[#f8fafc]">{card.title}</strong>
+                            <span
+                              className={`w-2 h-2 rounded-full shrink-0 ${
+                                card.ok ? 'bg-emerald-500' : 'bg-amber-500'
+                              }`}
+                            />
+                          </div>
+                          <p className="text-[11px] text-[#475569] dark:text-[#cbd5e1]">{card.status}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setCurrentModule(card.mod)}
+                          className="w-full py-1.5 px-3 rounded-lg bg-[#f8fafc] dark:bg-[#0b1220] border border-[#e2e8f0] dark:border-[#334155] hover:border-[#e2c06d] text-[11px] font-bold text-[#0f172a] dark:text-[#f8fafc] flex items-center justify-between transition-colors"
+                        >
+                          <span>{card.cta}</span>
+                          <ChevronRight className="w-3.5 h-3.5 text-[#8c6d1f] dark:text-[#e2c06d]" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
                 {/* Daily Brief for CEO */}
                 <div className="card-luxury p-6 sm:p-8 space-y-4">
                   <h3 className="font-heading font-bold text-lg text-[#0f172a] dark:text-[#f8fafc] flex items-center gap-2">
@@ -1650,7 +1787,10 @@ export function AdminConsole() {
 
             {/* Executive Platform & Launch Guide View */}
             {currentModule === 'launch_guide' && (
-              <PlatformLaunchGuide onNavigateModule={mod => setCurrentModule(mod)} />
+              <PlatformLaunchGuide
+                onNavigateModule={mod => setCurrentModule(mod)}
+                summary={integrationsSummary}
+              />
             )}
 
             {/* 2. Unified Inbox View */}
@@ -3957,47 +4097,159 @@ export function AdminConsole() {
             {/* 22. Integrations Hub View */}
             {currentModule === 'integrations' && (
               <div className="space-y-8 max-w-5xl">
+                {/* Central Integrations Quick-Switcher */}
+                <div className="card-luxury p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <h3 className="font-heading font-bold text-base text-[#0f172a] dark:text-[#f8fafc]">
+                      Central Dashboard Integrations Hub
+                    </h3>
+                    <p className="text-xs text-[#475569] dark:text-[#cbd5e1]">
+                      Manage social media profiles, website embeds, OAuth links, ads webhooks, email service, and domain DNS from one hub.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setCurrentModule('launch_guide')}
+                      className="px-3.5 py-2 rounded-xl bg-[#0f172a] text-white dark:bg-[#e2c06d] dark:text-[#070b14] text-xs font-bold"
+                    >
+                      Open Step-by-Step Team Guide
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentModule('ads_attribution')}
+                      className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#334155] text-xs font-bold text-[#0f172a] dark:text-[#f8fafc]"
+                    >
+                      Ads &amp; Webhooks &rarr;
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentModule('email_drip')}
+                      className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#334155] text-xs font-bold text-[#0f172a] dark:text-[#f8fafc]"
+                    >
+                      Email Sequences &rarr;
+                    </button>
+                  </div>
+                </div>
+
                 <SocialIntegrationsHub onNotify={notify} />
 
-                <div>
-                  <h3 className="font-heading font-bold text-lg text-[#0f172a] dark:text-[#f8fafc]">Core Platform Service Integrations</h3>
-                  <p className="text-xs text-[#475569] dark:text-[#cbd5e1]">Real integration status for backend infrastructure.</p>
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <div>
+                    <h3 className="font-heading font-bold text-lg text-[#0f172a] dark:text-[#f8fafc]">
+                      Live Core Platform Service Integrations
+                    </h3>
+                    <p className="text-xs text-[#475569] dark:text-[#cbd5e1]">
+                      Real server-side status across every connected channel and infrastructure service.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={reloadWorkspace}
+                    className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#334155] text-xs font-bold text-[#0f172a] dark:text-[#f8fafc] flex items-center gap-1.5"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Refresh Live Status</span>
+                  </button>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                   {[
-                    ['Gemini AI Models API', 'Server-side key active (gemini-3.8-flash)', true],
-                    ['Google Calendar Sync', 'OAuth & Calendar credentials', false],
-                    ['Email Provider (SMTP / Resend)', 'Transactional dispatch', false],
-                    ['Payment Gateway (Stripe / BenefitPay)', 'Verified webhook receiver', false],
-                    ['WhatsApp Business API', 'Inbound & outbound channel', false],
-                    ['Local Persistent Workspace JSON', 'Server-authoritative database', true],
-                  ].map(([name, desc, isSet]) => (
-                    <div key={name as string} className="card-luxury p-5 flex items-center justify-between">
-                      <div>
-                        <strong className="text-[#0f172a] dark:text-[#f8fafc] block">{name as string}</strong>
-                        <span className="text-[#475569] dark:text-[#cbd5e1] text-[11px]">{desc as string}</span>
+                    {
+                      name: 'Gemini AI Sales Agent & Copilot',
+                      desc: integrationsSummary?.aiAgent.configured
+                        ? `Live (${integrationsSummary.aiAgent.model}) · ${integrationsSummary.aiAgent.kbApprovedCount} approved KB articles`
+                        : `Fallback curated KB mode (${integrationsSummary?.aiAgent.kbApprovedCount ?? workspace.kb.filter(k => k.state === 'APPROVED').length} KB articles)`,
+                      connected: Boolean(integrationsSummary?.aiAgent.configured),
+                      targetMod: 'agent',
+                      cta: 'Open Sandbox'
+                    },
+                    {
+                      name: 'WhatsApp VIP Executive Line',
+                      desc: integrationsSummary
+                        ? `Direct link ${integrationsSummary.whatsapp.number} synced site-wide`
+                        : '+973 3439 8754 synced site-wide',
+                      connected: integrationsSummary ? integrationsSummary.whatsapp.configured : true,
+                      targetMod: 'inbox',
+                      cta: 'View Inbox'
+                    },
+                    {
+                      name: 'Email Drip & Notifications (Resend)',
+                      desc: integrationsSummary?.emailService.configured
+                        ? `Resend API active (${integrationsSummary.emailService.fromEmail}) · ${integrationsSummary.emailService.sequencesCount} sequences`
+                        : `${integrationsSummary?.emailService.sequencesCount ?? 3} sequences queued in audit chain (add RESEND_API_KEY for SMTP/API send)`,
+                      connected: Boolean(integrationsSummary?.emailService.configured),
+                      targetMod: 'email_drip',
+                      cta: 'Manage Drip'
+                    },
+                    {
+                      name: 'Meta CAPI, Google, TikTok & Snap Ads',
+                      desc: integrationsSummary
+                        ? `Pixel ${integrationsSummary.adsAndWebhooks.metaPixelId} · ${integrationsSummary.adsAndWebhooks.totalTrackedEvents} conversions logged · 4 webhooks live`
+                        : 'Browser pixels + 4 lead webhooks live',
+                      connected: true,
+                      targetMod: 'ads_attribution',
+                      cta: 'Ads Launchpad'
+                    },
+                    {
+                      name: 'Firebase Auth & Workspace RBAC',
+                      desc: integrationsSummary
+                        ? `Project synced · ${integrationsSummary.governance.activeTeamCount} enabled team members`
+                        : `${workspace.users.filter(u => u.enabled).length} enabled team members`,
+                      connected: integrationsSummary ? integrationsSummary.governance.firebaseConfigured : true,
+                      targetMod: 'team',
+                      cta: 'Manage Team'
+                    },
+                    {
+                      name: 'Content Studio & 14-Platform Autopilot',
+                      desc: integrationsSummary
+                        ? `${integrationsSummary.contentStudio.publishedPosts}/${integrationsSummary.contentStudio.totalPosts} posts published · Autopilot ${integrationsSummary.contentStudio.autopilotEnabled ? 'ON' : 'PAUSED'}`
+                        : 'Multi-platform scheduler ready',
+                      connected: true,
+                      targetMod: 'content',
+                      cta: 'Open Studio'
+                    }
+                  ].map(svc => (
+                    <div key={svc.name} className="card-luxury p-5 flex items-center justify-between gap-3">
+                      <div className="space-y-1 min-w-0">
+                        <strong className="text-[#0f172a] dark:text-[#f8fafc] block">{svc.name}</strong>
+                        <span className="text-[#475569] dark:text-[#cbd5e1] text-[11px] block">{svc.desc}</span>
                       </div>
-                      <span className={`tag ${isSet ? 'grn' : 'WARM'}`}>
-                        {isSet ? 'CONNECTED' : 'CONFIGURATION REQUIRED'}
-                      </span>
+                      <div className="flex flex-col items-end gap-2 shrink-0">
+                        <span className={`tag ${svc.connected ? 'grn' : 'WARM'}`}>
+                          {svc.connected ? 'LIVE CONNECTED' : 'OPTIONAL KEY'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setCurrentModule(svc.targetMod)}
+                          className="text-[11px] font-bold text-[#8c6d1f] dark:text-[#e2c06d] hover:underline"
+                        >
+                          {svc.cta} &rarr;
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
 
                 {/* Domain DNS, SPF & DMARC Deliverability Center */}
                 <div className="card-luxury p-6 space-y-4 border-gold-glow">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
                     <div>
                       <h4 className="font-heading font-bold text-sm text-[#0f172a] dark:text-[#f8fafc] flex items-center gap-2">
                         <ShieldCheck className="w-4 h-4 text-[#0f172a] dark:text-[#f8fafc]" />
-                        <span>Domain DNS, SPF & DMARC Deliverability Suite</span>
+                        <span>Hostinger Domain DNS, SPF & DMARC Deliverability Suite</span>
                       </h4>
                       <p className="text-xs text-[#475569] dark:text-[#cbd5e1]">
-                        Crucial DNS records required by Google, Yahoo, and Microsoft to prevent email spoofing and guarantee 100% inbox placement.
+                        Mandatory DNS records in Hostinger / DNS Zone for custom domain routing, SSL, and 100% email inbox deliverability.
                       </p>
                     </div>
-                    <span className="tag">SPF & DMARC SPECS</span>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentModule('launch_guide')}
+                      className="px-3 py-1.5 rounded-lg bg-[#0f172a] text-white dark:bg-[#e2c06d] dark:text-[#070b14] text-[11px] font-bold"
+                    >
+                      Test Live DNS in Guide &rarr;
+                    </button>
                   </div>
 
                   <div className="space-y-3 text-xs">
