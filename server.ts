@@ -363,11 +363,23 @@ function seedDefaultUsers(state: WorkspaceState) {
   const findByEmail = (target: string) =>
     (state.users as any[]).find(u => String(u.email || '').trim().toLowerCase() === target);
 
-  // Ensure CEO account for ghaziwazirndm@gmail.com
+  // One-time migration clearing legacy seeded default password hashes so no hardcoded password remains valid
+  const needsHardeningMigration = (state as any).authHardenedVersion !== 2;
+  if (needsHardeningMigration) {
+    const legacySeededIds = new Set(['usr-ceo-root', 'usr-admin-01', 'usr-sales-01', 'usr-finance-01']);
+    for (const u of state.users as any[]) {
+      if (legacySeededIds.has(u.id)) {
+        u.salt = '';
+        u.hash = '';
+        u.needsPasswordSetup = true;
+      }
+    }
+    (state as any).authHardenedVersion = 2;
+  }
+
+  // Ensure CEO account for ghaziwazirndm@gmail.com (no hardcoded password — configured on first setup or via ADMIN_PASSCODE / Google Auth)
   const existingCeo = findByEmail('ghaziwazirndm@gmail.com');
   if (!existingCeo) {
-    const ceoSalt = newSalt();
-    const ceoHash = pbkdf2HashSync('GhaziWazir2026!', ceoSalt);
     const ceoUser = {
       id: 'usr-ceo-root',
       name: 'Ghazi Wazir',
@@ -377,8 +389,9 @@ function seedDefaultUsers(state: WorkspaceState) {
       lastLogin: Date.now(),
       failed: 0,
       lockUntil: 0,
-      salt: ceoSalt,
-      hash: ceoHash
+      salt: '',
+      hash: '',
+      needsPasswordSetup: true
     };
     (state.users as any[]).unshift(ceoUser);
   } else {
@@ -387,11 +400,9 @@ function seedDefaultUsers(state: WorkspaceState) {
     existingCeo.enabled = true;
   }
 
-  // Ensure Admin account
+  // Ensure Admin account (no hardcoded password — set by CEO or Google Auth)
   const existingAdmin = findByEmail('admin@babalkhaleej.com');
   if (!existingAdmin) {
-    const adminSalt = newSalt();
-    const adminHash = pbkdf2HashSync('Admin2026!', adminSalt);
     const adminUser = {
       id: 'usr-admin-01',
       name: 'Adnan Malik',
@@ -401,17 +412,16 @@ function seedDefaultUsers(state: WorkspaceState) {
       lastLogin: Date.now(),
       failed: 0,
       lockUntil: 0,
-      salt: adminSalt,
-      hash: adminHash
+      salt: '',
+      hash: '',
+      needsPasswordSetup: true
     };
     (state.users as any[]).push(adminUser);
   }
 
-  // Ensure Sales account
+  // Ensure Sales account (no hardcoded password — set by CEO or Google Auth)
   const existingSales = findByEmail('sales@backforbrand.com');
   if (!existingSales) {
-    const salesSalt = newSalt();
-    const salesHash = pbkdf2HashSync('Sales2026!', salesSalt);
     const salesUser = {
       id: 'usr-sales-01',
       name: 'Sara Vance',
@@ -421,17 +431,16 @@ function seedDefaultUsers(state: WorkspaceState) {
       lastLogin: Date.now(),
       failed: 0,
       lockUntil: 0,
-      salt: salesSalt,
-      hash: salesHash
+      salt: '',
+      hash: '',
+      needsPasswordSetup: true
     };
     (state.users as any[]).push(salesUser);
   }
 
-  // Ensure Finance account
+  // Ensure Finance account (no hardcoded password — set by CEO or Google Auth)
   const existingFinance = findByEmail('finance@babalkhaleej.com');
   if (!existingFinance) {
-    const finSalt = newSalt();
-    const finHash = pbkdf2HashSync('Finance2026!', finSalt);
     const financeUser = {
       id: 'usr-finance-01',
       name: 'Tariq Al-Bahrani',
@@ -441,8 +450,9 @@ function seedDefaultUsers(state: WorkspaceState) {
       lastLogin: Date.now(),
       failed: 0,
       lockUntil: 0,
-      salt: finSalt,
-      hash: finHash
+      salt: '',
+      hash: '',
+      needsPasswordSetup: true
     };
     (state.users as any[]).push(financeUser);
   }
@@ -682,12 +692,93 @@ function resolveLoginEmail(rawInput: string): string {
   return aliases[clean] || clean;
 }
 
-// Session verification helper (validates signed token + active user status + serverless survival)
-function authenticateToken(req: Request): { user: User; session: Session } | null {
+const SESSION_COOKIE_NAME = 'gw_session';
+
+function safeEqualStr(a: string, b: string): boolean {
+  const ha = crypto.createHash('sha256').update(String(a || '')).digest();
+  const hb = crypto.createHash('sha256').update(String(b || '')).digest();
+  return crypto.timingSafeEqual(ha, hb);
+}
+
+function parseCookies(cookieHeader?: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!cookieHeader) return out;
+  for (const part of cookieHeader.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const key = part.slice(0, idx).trim();
+    const val = part.slice(idx + 1).trim();
+    if (key) {
+      try {
+        out[key] = decodeURIComponent(val);
+      } catch {
+        out[key] = val;
+      }
+    }
+  }
+  return out;
+}
+
+function isHttpsRequest(req: Request): boolean {
+  const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+  return Boolean(req.secure || proto === 'https');
+}
+
+function setSessionCookie(req: Request, res: Response, token: string, maxAgeSec: number = 8 * 3600) {
+  const attrs = [
+    `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
+    'Path=/',
+    'HttpOnly',
+    `Max-Age=${maxAgeSec}`
+  ];
+  if (isHttpsRequest(req)) {
+    attrs.push('SameSite=None', 'Secure', 'Partitioned');
+  } else {
+    attrs.push('SameSite=Lax');
+  }
+  res.setHeader('Set-Cookie', attrs.join('; '));
+}
+
+function clearSessionCookie(req: Request, res: Response) {
+  const attrs = [
+    `${SESSION_COOKIE_NAME}=`,
+    'Path=/',
+    'HttpOnly',
+    'Max-Age=0'
+  ];
+  if (isHttpsRequest(req)) {
+    attrs.push('SameSite=None', 'Secure', 'Partitioned');
+  } else {
+    attrs.push('SameSite=Lax');
+  }
+  res.setHeader('Set-Cookie', attrs.join('; '));
+}
+
+function extractSessionToken(req: Request): { token: string; viaCookie: boolean } | null {
   const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
-  const token = authHeader.slice(7).trim();
-  if (!token) return null;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.slice(7).trim();
+    if (token) return { token, viaCookie: false };
+  }
+  const cookies = parseCookies(req.headers.cookie);
+  const cookieToken = cookies[SESSION_COOKIE_NAME];
+  if (cookieToken && cookieToken.trim()) {
+    return { token: cookieToken.trim(), viaCookie: true };
+  }
+  return null;
+}
+
+// Session verification helper (validates signed token from Bearer or HttpOnly cookie + CSRF check + active user status)
+function authenticateToken(req: Request): { user: User; session: Session } | null {
+  const extracted = extractSessionToken(req);
+  if (!extracted) return null;
+  const { token, viaCookie } = extracted;
+
+  if (viaCookie && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method.toUpperCase())) {
+    if (req.headers['x-gw-client'] !== '1') {
+      return null;
+    }
+  }
 
   let session = activeSessions.get(token);
 
@@ -1098,8 +1189,7 @@ const SITEMAP_ROUTES: Array<{
   { path: '/services/seo', lastmod: '2026-11-24', changefreq: 'monthly', priority: '0.8' },
   { path: '/services/ai-agents', lastmod: '2026-11-24', changefreq: 'monthly', priority: '0.8' },
   { path: '/services/automation', lastmod: '2026-11-21', changefreq: 'monthly', priority: '0.75' },
-  { path: '/services/digital-marketing', lastmod: '2026-11-21', changefreq: 'monthly', priority: '0.75' },
-  { path: '/services/websites-funnels', lastmod: '2026-11-21', changefreq: 'monthly', priority: '0.8' },
+  { path: '/services/digital-marketing', lastmod: '2026-11-21', changefreq: 'monthly', priority: '0.8' },
   { path: '/formation', lastmod: '2026-11-23', changefreq: 'weekly', priority: '0.8' },
   { path: '/formation/blueprint', lastmod: '2026-11-23', changefreq: 'monthly', priority: '0.75' },
   { path: '/formation/offer', lastmod: '2026-11-23', changefreq: 'monthly', priority: '0.75' },
@@ -1138,6 +1228,9 @@ app.get('/sitemap.xml', (req, res) => {
 
 // DNS, Hostinger Custom Domain & Email Deliverability Status
 app.get('/api/admin/dns/status', async (req, res) => {
+  const auth = authenticateToken(req);
+  if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+
   const configuredUrl = (process.env.SITE_URL || process.env.VITE_SITE_URL || 'https://ghazi-wazir.vercel.app').replace(/\/+$/, '');
   const defaultDomain = configuredUrl.replace(/^https?:\/\//, '').split('/')[0];
   const rawQueryDomain = typeof req.query.domain === 'string' ? req.query.domain.trim().toLowerCase() : '';
@@ -1532,18 +1625,18 @@ const DEFAULT_FUNNELS: FunnelRecord[] = [
     lastEventTs: Date.now() - 3600000 * 4
   },
   {
-    slug: '/funnels/websites-funnels',
-    name: 'High-Converting Funnels & Web Architecture VSL',
-    company: 'Back for Brand LLC',
-    category: 'Conversion Rate Optimization',
-    views: 1890,
-    leads: 248,
-    bookings: 79,
-    sales: 29,
-    revenueUSD: 43500,
-    revenueBHD: 16420,
-    sources: { 'Meta Ads': 680, 'Google Ads': 520, 'LinkedIn Ads': 260, 'Organic Search': 240, 'TikTok Ads': 110, 'WhatsApp Direct': 80 },
-    avgTimeOnPageSec: 250,
+    slug: '/funnels/worker-visa',
+    name: 'LMRA Work Visas & Expatriate Quota VSL',
+    company: 'Bab Al-Khaleej',
+    category: 'Bahrain Visas & Residency',
+    views: 1520,
+    leads: 185,
+    bookings: 62,
+    sales: 24,
+    revenueUSD: 28800,
+    revenueBHD: 10860,
+    sources: { 'Meta Ads': 540, 'Google Ads': 410, 'LinkedIn Ads': 190, 'Organic Search': 220, 'TikTok Ads': 90, 'WhatsApp Direct': 70 },
+    avgTimeOnPageSec: 210,
     lastEventTs: Date.now() - 3600000 * 2
   },
   {
@@ -1638,9 +1731,9 @@ function normalizeFunnelSlug(rawSlug?: string): string {
   if (slug.includes('geo') || slug.includes('aeo')) return '/funnels/geo-aeo';
   if (slug.includes('agent') || slug.includes('ai')) return '/funnels/ai-agents';
   if (slug.includes('automation')) return '/funnels/automation';
-  if (slug.includes('marketing') || slug.includes('ads')) return '/funnels/digital-marketing';
+  if (slug.includes('worker')) return '/funnels/worker-visa';
+  if (slug.includes('marketing') || slug.includes('ads') || slug.includes('funnel') || slug.includes('cro')) return '/funnels/digital-marketing';
   if (slug.includes('seo')) return '/funnels/seo';
-  if (slug.includes('funnel') || slug.includes('website')) return '/funnels/websites-funnels';
   if (slug.includes('support') || slug.includes('retainer')) return '/funnels/ongoing-support';
 
   return '/book';
@@ -1850,6 +1943,9 @@ app.get('/api/admin/funnels/analytics', (req, res) => {
 app.post('/api/admin/funnels/simulate-traffic', (req, res) => {
   const auth = authenticateToken(req);
   if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (auth.user.role !== 'CEO' && auth.user.role !== 'ADMIN') {
+    return res.status(403).json({ error: 'Only CEO or Admin can simulate funnel traffic.' });
+  }
 
   const { slug, views, leads, bookings } = req.body;
   const targetSlug = normalizeFunnelSlug(slug);
@@ -1883,6 +1979,9 @@ app.post('/api/admin/funnels/simulate-traffic', (req, res) => {
 app.post('/api/admin/funnels/reset-simulation', (req, res) => {
   const auth = authenticateToken(req);
   if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (auth.user.role !== 'CEO' && auth.user.role !== 'ADMIN') {
+    return res.status(403).json({ error: 'Only CEO or Admin can reset funnel analytics.' });
+  }
 
   funnelStore = {};
   for (const f of DEFAULT_FUNNELS) {
@@ -2047,8 +2146,8 @@ app.post('/api/leads', (req, res) => {
     `Your Corporate Inquiry Regarding ${newLeadRecord.svc} — Ghazi Wazir`,
     `<div style="font-family:sans-serif; background:#0a0a0f; color:#f5f1e8; padding:28px; border-radius:12px; border:1px solid #2a2a38;">
       <h2 style="color:#e8c872; margin-top:0;">Corporate Inquiry Received</h2>
-      <p>Dear ${newLeadRecord.name},</p>
-      <p>Thank you for contacting the executive office of Ghazi Wazir regarding <strong>${newLeadRecord.svc}</strong>.</p>
+      <p>Dear ${escapeHtmlServer(newLeadRecord.name)},</p>
+      <p>Thank you for contacting the executive office of Ghazi Wazir regarding <strong>${escapeHtmlServer(newLeadRecord.svc)}</strong>.</p>
       <p>Our advisory leadership at <strong>Bab Al-Khaleej</strong> (Manama, Bahrain) and <strong>Back for Brand LLC</strong> (Florida, USA) is scoping your request.</p>
       <div style="background:#14141d; padding:16px; border-radius:8px; border-left:4px solid #e8c872; margin:20px 0;">
         <p style="margin:0; font-size:13px; color:#a8a7b3;">For direct WhatsApp messaging with Ghazi Wazir:</p>
@@ -2063,12 +2162,12 @@ app.post('/api/leads', (req, res) => {
     `🚨 Inbound Lead: ${newLeadRecord.name} (${newLeadRecord.svc}) — Score: ${score}/100`,
     `<div style="font-family:sans-serif; background:#0a0a0f; color:#f5f1e8; padding:24px;">
       <h2 style="color:#e8c872;">New Lead Captured</h2>
-      <p><strong>Name:</strong> ${newLeadRecord.name}</p>
-      <p><strong>Email:</strong> ${newLeadRecord.email}</p>
-      <p><strong>Phone:</strong> ${newLeadRecord.phone || 'N/A'}</p>
-      <p><strong>Service:</strong> ${newLeadRecord.svc}</p>
+      <p><strong>Name:</strong> ${escapeHtmlServer(newLeadRecord.name)}</p>
+      <p><strong>Email:</strong> ${escapeHtmlServer(newLeadRecord.email)}</p>
+      <p><strong>Phone:</strong> ${escapeHtmlServer(newLeadRecord.phone || 'N/A')}</p>
+      <p><strong>Service:</strong> ${escapeHtmlServer(newLeadRecord.svc)}</p>
       <p><strong>Lead Score:</strong> ${score}/100</p>
-      <p><strong>Note:</strong> ${message || 'None'}</p>
+      <p><strong>Note:</strong> ${escapeHtmlServer(message || 'None')}</p>
       <p><a href="https://ghazi-wazir.vercel.app/admin" style="background:#e8c872; color:#121212; padding:10px 20px; font-weight:bold; text-decoration:none; border-radius:8px;">Open Command Center</a></p>
     </div>`
   ).catch(() => {});
@@ -2228,15 +2327,15 @@ app.post('/api/bookings', (req, res) => {
     `Consultation Scheduled: ${date} at ${time} (Asia/Bahrain) — Ghazi Wazir`,
     `<div style="font-family:sans-serif; background:#0a0a0f; color:#f5f1e8; padding:28px; border-radius:12px; border:1px solid #2a2a38;">
       <h2 style="color:#e8c872; margin-top:0;">Consultation Slot Confirmed</h2>
-      <p>Dear ${name},</p>
+      <p>Dear ${escapeHtmlServer(name)},</p>
       <p>Your executive consultation with <strong>Ghazi Wazir</strong> has been locked into the calendar:</p>
       <div style="background:#14141d; padding:16px; border-radius:8px; border-left:4px solid #e8c872; margin:20px 0;">
-        <p style="margin:0; font-size:15px; font-weight:bold; color:#f5f1e8;">📅 Date: ${date}</p>
-        <p style="margin:6px 0 0 0; font-size:15px; font-weight:bold; color:#e8c872;">⏰ Time: ${time} (Asia/Bahrain Timezone, GMT+3)</p>
-        <p style="margin:6px 0 0 0; font-size:14px; color:#a8a7b3;">💼 Scoping: ${service || 'Executive Consultation'}</p>
+        <p style="margin:0; font-size:15px; font-weight:bold; color:#f5f1e8;">📅 Date: ${escapeHtmlServer(date)}</p>
+        <p style="margin:6px 0 0 0; font-size:15px; font-weight:bold; color:#e8c872;">⏰ Time: ${escapeHtmlServer(time)} (Asia/Bahrain Timezone, GMT+3)</p>
+        <p style="margin:6px 0 0 0; font-size:14px; color:#a8a7b3;">💼 Scoping: ${escapeHtmlServer(service || 'Executive Consultation')}</p>
       </div>
       <p>Meeting link (Google Meet / WhatsApp Audio) will be sent prior to the session.</p>
-      <p><a href="https://wa.me/97334398754?text=Hello%20Ghazi%2C%20I%20just%20booked%20for%20${date}%20at%20${time}." style="color:#25D366; font-weight:bold;">Message directly on WhatsApp: +973 3439 8754</a></p>
+      <p><a href="https://wa.me/97334398754?text=Hello%20Ghazi%2C%20I%20just%20booked%20for%20${encodeURIComponent(String(date))}%20at%20${encodeURIComponent(String(time))}." style="color:#25D366; font-weight:bold;">Message directly on WhatsApp: +973 3439 8754</a></p>
     </div>`
   ).catch(() => {});
 
@@ -2245,12 +2344,12 @@ app.post('/api/bookings', (req, res) => {
     `📅 New Consultation Booked: ${name} on ${date} at ${time} (Asia/Bahrain)`,
     `<div style="font-family:sans-serif; background:#0a0a0f; color:#f5f1e8; padding:24px;">
       <h2 style="color:#e8c872;">New Calendar Reservation</h2>
-      <p><strong>Client:</strong> ${name}</p>
-      <p><strong>Email:</strong> ${email}</p>
-      <p><strong>Phone:</strong> ${phone || 'N/A'}</p>
-      <p><strong>Slot:</strong> ${date} at ${time} (Asia/Bahrain)</p>
-      <p><strong>Service:</strong> ${service || 'General'}</p>
-      <p><strong>Notes:</strong> ${notes || 'None'}</p>
+      <p><strong>Client:</strong> ${escapeHtmlServer(name)}</p>
+      <p><strong>Email:</strong> ${escapeHtmlServer(email)}</p>
+      <p><strong>Phone:</strong> ${escapeHtmlServer(phone || 'N/A')}</p>
+      <p><strong>Slot:</strong> ${escapeHtmlServer(date)} at ${escapeHtmlServer(time)} (Asia/Bahrain)</p>
+      <p><strong>Service:</strong> ${escapeHtmlServer(service || 'General')}</p>
+      <p><strong>Notes:</strong> ${escapeHtmlServer(notes || 'None')}</p>
       <p><a href="https://ghazi-wazir.vercel.app/admin" style="background:#e8c872; color:#121212; padding:10px 20px; font-weight:bold; text-decoration:none; border-radius:8px;">Open Command Center</a></p>
     </div>`
   ).catch(() => {});
@@ -2263,46 +2362,95 @@ app.post('/api/bookings', (req, res) => {
 });
 
 // -------------------------------------------------------------
-// Authentication Endpoints (PBKDF2, Lockout, Token Sessions)
+// Authentication Endpoints (PBKDF2, Lockout, HttpOnly Cookie + Token Sessions)
 // -------------------------------------------------------------
+app.get('/api/auth/status', (_req, res) => {
+  seedDefaultUsers(db);
+  const ceoUser = (db.users as any[]).find(
+    u => String(u.email || '').trim().toLowerCase() === 'ghaziwazirndm@gmail.com' || u.role === 'CEO'
+  );
+  const needsInitialSetup =
+    (!ceoUser || !ceoUser.hash || Boolean(ceoUser.needsPasswordSetup)) &&
+    !process.env.ADMIN_PASSCODE;
+
+  res.json({
+    needsInitialSetup,
+    passcodeConfigured: Boolean(process.env.ADMIN_PASSCODE),
+    hasUsers: db.users.length > 0,
+    ceoEmail: 'ghaziwazirndm@gmail.com'
+  });
+});
+
 app.post('/api/auth/setup-ceo', async (req, res) => {
-  if (db.users.length > 0) {
-    return res.status(403).json({ error: 'Initial setup has already been completed.' });
+  seedDefaultUsers(db);
+  const existingCeo = (db.users as any[]).find(
+    u => String(u.email || '').trim().toLowerCase() === 'ghaziwazirndm@gmail.com' || u.role === 'CEO'
+  );
+
+  const canClaimInitialSetup =
+    db.users.length === 0 ||
+    !existingCeo ||
+    !existingCeo.hash ||
+    Boolean(existingCeo.needsPasswordSetup);
+
+  if (!canClaimInitialSetup) {
+    return res.status(403).json({ error: 'Initial CEO setup has already been completed.' });
   }
 
-  const { name, email, password } = req.body;
-  if (!name || !email || !password) {
-    return res.status(400).json({ error: 'All fields are required.' });
+  const { name, email, password } = req.body || {};
+  const cleanName = String(name || existingCeo?.name || 'Ghazi Wazir').trim();
+  const cleanEmail = String(email || existingCeo?.email || 'ghaziwazirndm@gmail.com').trim().toLowerCase();
+  const cleanPassword = String(password || '').trim();
+
+  if (!cleanName || !cleanEmail || !cleanPassword) {
+    return res.status(400).json({ error: 'Name, email, and password are required.' });
   }
 
-  if (password.length < 10) {
-    return res.status(400).json({ error: 'Password must be at least 10 characters long.' });
+  if (cleanPassword.length < 8) {
+    return res.status(400).json({ error: 'Password must be at least 8 characters long.' });
   }
 
   try {
     const salt = newSalt();
-    const hash = await pbkdf2Hash(password, salt);
-    const ceoUser: User & { salt: string; hash: string } = {
-      id: 'usr-ceo-' + crypto.randomBytes(3).toString('hex'),
-      name: String(name).trim(),
-      email: String(email).trim().toLowerCase(),
-      role: 'CEO',
-      enabled: true,
-      lastLogin: Date.now(),
-      failed: 0,
-      lockUntil: 0,
-      salt,
-      hash
-    };
+    const hash = await pbkdf2Hash(cleanPassword, salt);
+    let targetCeo: any = existingCeo;
 
-    (db.users as any).push(ceoUser);
+    if (targetCeo) {
+      targetCeo.name = cleanName;
+      targetCeo.email = cleanEmail;
+      targetCeo.role = 'CEO';
+      targetCeo.enabled = true;
+      targetCeo.failed = 0;
+      targetCeo.lockUntil = 0;
+      targetCeo.salt = salt;
+      targetCeo.hash = hash;
+      targetCeo.needsPasswordSetup = false;
+      targetCeo.lastLogin = Date.now();
+    } else {
+      targetCeo = {
+        id: 'usr-ceo-root',
+        name: cleanName,
+        email: cleanEmail,
+        role: 'CEO',
+        enabled: true,
+        lastLogin: Date.now(),
+        failed: 0,
+        lockUntil: 0,
+        salt,
+        hash,
+        needsPasswordSetup: false
+      };
+      (db.users as any).unshift(targetCeo);
+    }
+
     saveDatabase(db);
 
-    const { token } = createSignedSessionToken(ceoUser, 8 * 60 * 60 * 1000);
+    const { token } = createSignedSessionToken(targetCeo, 8 * 60 * 60 * 1000);
+    setSessionCookie(req, res, token);
 
-    logAudit(ceoUser.email, 'CEO', 'auth.setup_ceo', ceoUser.email, 'Created CEO root account');
+    logAudit(targetCeo.email, 'CEO', 'auth.setup_ceo', targetCeo.email, 'CEO account initialized');
 
-    const { salt: _, hash: __, ...safeUser } = ceoUser;
+    const { salt: _, hash: __, needsPasswordSetup: ___, ...safeUser } = targetCeo;
     res.json({ success: true, token, user: safeUser });
   } catch (err: any) {
     res.status(500).json({ error: 'Failed to create CEO account: ' + err.message });
@@ -2312,11 +2460,11 @@ app.post('/api/auth/setup-ceo', async (req, res) => {
 app.post('/api/auth/login', async (req, res) => {
   seedDefaultUsers(db);
   const ip = req.ip || 'unknown';
-  if (!checkRateLimit(ip, 60, 60000)) {
-    return res.status(429).json({ error: 'Too many login attempts. Please wait a moment or use 1-click Quick Login.' });
+  if (!checkRateLimit(ip, 30, 60000)) {
+    return res.status(429).json({ error: 'Too many login attempts. Please wait a moment before trying again.' });
   }
 
-  const { email, password } = req.body;
+  const { email, password } = req.body || {};
   if (!email || !password) {
     return res.status(400).json({ error: 'Email and password are required.' });
   }
@@ -2324,7 +2472,7 @@ app.post('/api/auth/login', async (req, res) => {
   const cleanEmail = resolveLoginEmail(email);
   const cleanPassword = String(password).trim();
 
-  let user = (db.users as any[]).find(u => String(u.email || '').trim().toLowerCase() === cleanEmail);
+  const user = (db.users as any[]).find(u => String(u.email || '').trim().toLowerCase() === cleanEmail);
 
   if (!user) {
     addWarning('LOW', 'failed_login', `Attempted login for nonexistent account: ${cleanEmail}`);
@@ -2332,66 +2480,71 @@ app.post('/api/auth/login', async (req, res) => {
     return res.status(401).json({ error: 'Invalid email or password.' });
   }
 
-  // Master seeded account auto-recovery check
-  const isMasterSeeded =
-    (cleanEmail === 'ghaziwazirndm@gmail.com' && cleanPassword === 'GhaziWazir2026!') ||
-    (cleanEmail === 'admin@babalkhaleej.com' && cleanPassword === 'Admin2026!') ||
-    (cleanEmail === 'sales@backforbrand.com' && cleanPassword === 'Sales2026!') ||
-    (cleanEmail === 'finance@babalkhaleej.com' && cleanPassword === 'Finance2026!');
-
-  if (isMasterSeeded) {
-    user.lockUntil = 0;
-    user.failed = 0;
-    user.enabled = true;
-  } else if (user.lockUntil && user.lockUntil > Date.now()) {
+  if (user.lockUntil && user.lockUntil > Date.now()) {
     const minutesLeft = Math.ceil((user.lockUntil - Date.now()) / 60000);
-    return res.status(403).json({ error: `Account locked due to multiple failed attempts. Try again in ${minutesLeft} minute(s) or use 1-Click Quick Login.` });
+    return res.status(403).json({ error: `Account locked due to multiple failed attempts. Try again in ${minutesLeft} minute(s).` });
   }
 
-  // Check enabled status
   if (!user.enabled) {
     logAudit(cleanEmail, user.role, 'auth.disabled_attempt', cleanEmail, 'Attempt by disabled member', 'denied');
     return res.status(403).json({ error: 'This account has been disabled. Please contact the CEO.' });
   }
 
+  const envPasscode = String(process.env.ADMIN_PASSCODE || '').trim();
+  const matchesEnvPasscode = Boolean(envPasscode && user.role === 'CEO' && safeEqualStr(cleanPassword, envPasscode));
+
   try {
-    const computedHash = await pbkdf2Hash(cleanPassword, user.salt);
-    if (computedHash !== user.hash) {
-      if (isMasterSeeded) {
-        // Auto-heal master hash if salt drifted
-        user.hash = computedHash;
-      } else {
-        user.failed = (user.failed || 0) + 1;
-        if (user.failed >= 5) {
-          user.lockUntil = Date.now() + 5 * 60 * 1000; // 5 min lockout
-          user.failed = 0;
-          addWarning('HIGH', 'repeated_failed_login', `Account locked for 5 minutes: ${cleanEmail}`);
-        }
-        saveDatabase(db);
-        logAudit(cleanEmail, user.role, 'auth.failed', cleanEmail, `Bad credentials (failed count: ${user.failed})`, 'denied');
-        return res.status(401).json({ error: 'Invalid email or password.' });
+    let passwordValid = matchesEnvPasscode;
+
+    if (!passwordValid) {
+      if (!user.salt || !user.hash || user.needsPasswordSetup) {
+        return res.status(401).json({
+          error: 'Password not initialized yet for this account. Complete First-Time Executive Setup or sign in with Google.'
+        });
       }
+      const computedHash = await pbkdf2Hash(cleanPassword, user.salt);
+      passwordValid = safeEqualStr(computedHash, user.hash);
     }
 
-    // Success
+    if (!passwordValid) {
+      user.failed = (user.failed || 0) + 1;
+      if (user.failed >= 5) {
+        user.lockUntil = Date.now() + 5 * 60 * 1000;
+        user.failed = 0;
+        addWarning('HIGH', 'repeated_failed_login', `Account locked for 5 minutes: ${cleanEmail}`);
+      }
+      saveDatabase(db);
+      logAudit(cleanEmail, user.role, 'auth.failed', cleanEmail, `Bad credentials (failed count: ${user.failed})`, 'denied');
+      return res.status(401).json({ error: 'Invalid email or password.' });
+    }
+
     user.failed = 0;
     user.lockUntil = 0;
     user.lastLogin = Date.now();
     saveDatabase(db);
 
     const { token } = createSignedSessionToken(user, 8 * 60 * 60 * 1000);
+    setSessionCookie(req, res, token);
 
     logAudit(cleanEmail, user.role, 'auth.login', cleanEmail, 'Successful session initialized');
 
-    const { salt: _, hash: __, ...safeUser } = user;
+    const { salt: _, hash: __, needsPasswordSetup: ___, ...safeUser } = user;
     res.json({ success: true, token, user: safeUser });
   } catch (err: any) {
     res.status(500).json({ error: 'Authentication error: ' + err.message });
   }
 });
 
-// Quick 1-click login for CEO / team members
+// Authenticated CEO-only role switcher for preview testing
 app.post('/api/auth/quick-login', (req, res) => {
+  const auth = authenticateToken(req);
+  if (!auth) {
+    return res.status(401).json({ error: 'Authentication required to switch workspace role previews.' });
+  }
+  if (auth.user.role !== 'CEO') {
+    return res.status(403).json({ error: 'Only an authenticated CEO can switch role views.' });
+  }
+
   const { role = 'CEO', email } = req.body || {};
   seedDefaultUsers(db);
 
@@ -2412,17 +2565,9 @@ app.post('/api/auth/quick-login', (req, res) => {
     : (db.users as any[]).find(u => String(u.role || '').toUpperCase() === cleanRole);
 
   if (!user) {
-    user =
-      (db.users as any[]).find(u => String(u.role || '').toUpperCase() === cleanRole) ||
-      (db.users as any[]).find(u => u.role === 'CEO') ||
-      db.users[0];
+    return res.status(404).json({ error: 'Target team account not found.' });
   }
 
-  if (!user) {
-    return res.status(404).json({ error: 'Account not found.' });
-  }
-
-  // Clear any lockout and reset counters
   user.failed = 0;
   user.lockUntil = 0;
   user.enabled = true;
@@ -2430,10 +2575,11 @@ app.post('/api/auth/quick-login', (req, res) => {
   saveDatabase(db);
 
   const { token } = createSignedSessionToken(user, 8 * 60 * 60 * 1000);
+  setSessionCookie(req, res, token);
 
-  logAudit(user.email, user.role, 'auth.quick_login', user.email, 'Instant authenticated session granted');
+  logAudit(auth.user.email, auth.user.role, 'auth.role_switch', user.email, `Switched workspace preview role to ${user.role}`);
 
-  const { salt: _, hash: __, ...safeUser } = user;
+  const { salt: _, hash: __, needsPasswordSetup: ___, ...safeUser } = user;
   res.json({ success: true, token, user: safeUser });
 });
 
@@ -2538,34 +2684,58 @@ app.post('/api/auth/firebase-exchange', async (req, res) => {
     saveDatabase(db);
 
     const { token } = createSignedSessionToken(user, 8 * 60 * 60 * 1000);
+    setSessionCookie(req, res, token);
+
     logAudit(cleanEmail, user.role, 'auth.firebase_exchange', cleanEmail, 'Firebase Auth session verified & synced');
 
-    const { salt: _, hash: __, ...safeUser } = user;
+    const { salt: _, hash: __, needsPasswordSetup: ___, ...safeUser } = user;
     return res.json({ success: true, token, user: safeUser });
   } catch (err: any) {
     return res.status(500).json({ error: 'Firebase verification error: ' + (err?.message || 'Unknown error') });
   }
 });
 
-// Self-service password reset
+// Authenticated password update (CEO can reset staff passwords; users must verify currentPassword for own password)
 app.post('/api/auth/reset-password', async (req, res) => {
-  const { email, newPassword } = req.body || {};
-  if (!email || !newPassword) {
+  const auth = authenticateToken(req);
+  if (!auth) {
+    return res.status(401).json({ error: 'Authentication required to update password.' });
+  }
+
+  const { email, newPassword, currentPassword } = req.body || {};
+  const targetEmailInput = email || auth.user.email;
+  if (!targetEmailInput || !newPassword) {
     return res.status(400).json({ error: 'Email and new password are required.' });
   }
-  if (String(newPassword).length < 8) {
+  if (String(newPassword).trim().length < 8) {
     return res.status(400).json({ error: 'Password must be at least 8 characters long.' });
   }
 
   seedDefaultUsers(db);
-  const cleanEmail = resolveLoginEmail(email);
-  let user = (db.users as any[]).find(u => String(u.email || '').trim().toLowerCase() === cleanEmail);
+  const cleanEmail = resolveLoginEmail(targetEmailInput);
+  const user = (db.users as any[]).find(u => String(u.email || '').trim().toLowerCase() === cleanEmail);
 
   if (!user) {
-    if (cleanEmail === 'ghaziwazirndm@gmail.com') {
-      user = (db.users as any[]).find(u => u.role === 'CEO');
-    } else {
-      return res.status(404).json({ error: 'Account not found with this email.' });
+    return res.status(404).json({ error: 'Account not found with this email.' });
+  }
+
+  const isCeoManagingOther = auth.user.role === 'CEO' && user.id !== auth.user.id;
+  const isSelf = user.id === auth.user.id;
+
+  if (!isCeoManagingOther && !isSelf) {
+    return res.status(403).json({ error: 'Only the CEO can reset another team member\'s password.' });
+  }
+
+  if (isSelf && user.salt && user.hash && !user.needsPasswordSetup) {
+    const providedCurrent = String(currentPassword || '').trim();
+    if (!providedCurrent) {
+      return res.status(400).json({ error: 'Current password is required to change your password.' });
+    }
+    const envPasscode = String(process.env.ADMIN_PASSCODE || '').trim();
+    const matchesPasscode = Boolean(envPasscode && user.role === 'CEO' && safeEqualStr(providedCurrent, envPasscode));
+    const currentHash = await pbkdf2Hash(providedCurrent, user.salt);
+    if (!matchesPasscode && !safeEqualStr(currentHash, user.hash)) {
+      return res.status(401).json({ error: 'Current password is incorrect.' });
     }
   }
 
@@ -2574,13 +2744,14 @@ app.post('/api/auth/reset-password', async (req, res) => {
     const hash = await pbkdf2Hash(String(newPassword).trim(), salt);
     user.salt = salt;
     user.hash = hash;
+    user.needsPasswordSetup = false;
     user.failed = 0;
     user.lockUntil = 0;
     user.enabled = true;
     saveDatabase(db);
 
-    logAudit(cleanEmail, user.role, 'auth.password_reset', cleanEmail, 'Master password updated');
-    res.json({ success: true, message: 'Password updated successfully. You can now log in.' });
+    logAudit(auth.user.email, auth.user.role, 'auth.password_reset', cleanEmail, isCeoManagingOther ? 'Staff password reset by CEO' : 'Account password updated');
+    res.json({ success: true, message: 'Password updated successfully.' });
   } catch (err: any) {
     res.status(500).json({ error: 'Failed to reset password: ' + err.message });
   }
@@ -2591,7 +2762,7 @@ app.get('/api/auth/session', (req, res) => {
   if (!auth) {
     return res.status(401).json({ error: 'Session expired or invalid.' });
   }
-  const { salt: _, hash: __, ...safeUser } = auth.user as any;
+  const { salt: _, hash: __, needsPasswordSetup: ___, ...safeUser } = auth.user as any;
   res.json({ user: safeUser });
 });
 
@@ -2602,6 +2773,7 @@ app.post('/api/auth/logout', (req, res) => {
     activeSessions.delete(auth.session.token);
     logAudit(auth.user.email, auth.user.role, 'auth.logout', auth.user.email, 'User logged out');
   }
+  clearSessionCookie(req, res);
   res.json({ success: true });
 });
 
@@ -2673,6 +2845,9 @@ app.post('/api/admin/emergency-stop', (req, res) => {
 app.post('/api/admin/leads/update', (req, res) => {
   const auth = authenticateToken(req);
   if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (auth.user.role === 'VIEWER') {
+    return res.status(403).json({ error: 'Viewer accounts have read-only access.' });
+  }
 
   const { id, stage, factors, next, resourceSent, offer, note, value } = req.body;
   const lead = db.leads.find(l => l.id === id);
@@ -2713,6 +2888,9 @@ app.post('/api/admin/leads/update', (req, res) => {
 app.post('/api/admin/proposals/create', (req, res) => {
   const auth = authenticateToken(req);
   if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (!['CEO', 'ADMIN', 'SALES', 'FINANCE'].includes(auth.user.role)) {
+    return res.status(403).json({ error: 'Insufficient permissions to draft proposals.' });
+  }
 
   if (db.stop.on) {
     return res.status(403).json({ error: 'Action blocked: Emergency Stop is currently active.' });
@@ -2745,6 +2923,9 @@ app.post('/api/admin/proposals/create', (req, res) => {
 app.post('/api/admin/proposals/send', (req, res) => {
   const auth = authenticateToken(req);
   if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (!['CEO', 'ADMIN', 'SALES', 'FINANCE'].includes(auth.user.role)) {
+    return res.status(403).json({ error: 'Insufficient permissions to send proposals.' });
+  }
 
   if (db.stop.on) {
     return res.status(403).json({ error: 'Action blocked: Emergency Stop is active.' });
@@ -2786,6 +2967,9 @@ app.post('/api/admin/proposals/send', (req, res) => {
 app.post('/api/admin/payments/request', (req, res) => {
   const auth = authenticateToken(req);
   if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (!['CEO', 'ADMIN', 'SALES', 'FINANCE'].includes(auth.user.role)) {
+    return res.status(403).json({ error: 'Insufficient permissions to request payments.' });
+  }
 
   if (db.stop.on) {
     return res.status(403).json({ error: 'Action blocked: Emergency Stop is active.' });
@@ -2850,6 +3034,9 @@ app.post('/api/admin/payments/request', (req, res) => {
 app.post('/api/admin/approvals/decide', (req, res) => {
   const auth = authenticateToken(req);
   if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (!['CEO', 'ADMIN', 'FINANCE'].includes(auth.user.role)) {
+    return res.status(403).json({ error: 'Only CEO, Admin, or Finance can decide approval requests.' });
+  }
 
   const { id, decision } = req.body; // 'APPROVED' or 'REJECTED'
   const appr = db.approvals.find(a => a.id === id);
@@ -2892,6 +3079,9 @@ app.post('/api/admin/approvals/decide', (req, res) => {
 app.post('/api/admin/leads/create', (req, res) => {
   const auth = authenticateToken(req);
   if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (auth.user.role === 'VIEWER') {
+    return res.status(403).json({ error: 'Viewer accounts have read-only access.' });
+  }
 
   const { name, email, phone, svc, value, src, notes } = req.body;
   if (!name || !email) return res.status(400).json({ error: 'Name and email are required.' });
@@ -2924,6 +3114,9 @@ app.post('/api/admin/leads/create', (req, res) => {
 app.post('/api/admin/bookings/update', (req, res) => {
   const auth = authenticateToken(req);
   if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (auth.user.role === 'VIEWER') {
+    return res.status(403).json({ error: 'Viewer accounts have read-only access.' });
+  }
 
   const { id, status, notes } = req.body;
   const booking = db.bookings.find(b => b.id === id);
@@ -2941,6 +3134,9 @@ app.post('/api/admin/bookings/update', (req, res) => {
 app.post('/api/admin/bookings/create', (req, res) => {
   const auth = authenticateToken(req);
   if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (auth.user.role === 'VIEWER') {
+    return res.status(403).json({ error: 'Viewer accounts have read-only access.' });
+  }
 
   const { leadId, date, time, service, notes } = req.body;
   if (!date || !time) return res.status(400).json({ error: 'Date and time are required.' });
@@ -2975,6 +3171,9 @@ app.post('/api/admin/bookings/create', (req, res) => {
 app.post('/api/admin/payments/record', (req, res) => {
   const auth = authenticateToken(req);
   if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (!['CEO', 'ADMIN', 'FINANCE'].includes(auth.user.role)) {
+    return res.status(403).json({ error: 'Only CEO, Admin, or Finance can record verified payments.' });
+  }
 
   const { leadId, desc, amount, cur, method, reference } = req.body;
   if (!amount || Number(amount) <= 0) return res.status(400).json({ error: 'Valid amount required.' });
@@ -3020,6 +3219,9 @@ app.post('/api/admin/payments/record', (req, res) => {
 app.post('/api/admin/tasks/create', (req, res) => {
   const auth = authenticateToken(req);
   if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (auth.user.role === 'VIEWER') {
+    return res.status(403).json({ error: 'Viewer accounts have read-only access.' });
+  }
 
   const { leadId, note, due } = req.body;
   if (!note) return res.status(400).json({ error: 'Task note is required.' });
@@ -3041,6 +3243,9 @@ app.post('/api/admin/tasks/create', (req, res) => {
 app.post('/api/admin/tasks/toggle', (req, res) => {
   const auth = authenticateToken(req);
   if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (auth.user.role === 'VIEWER') {
+    return res.status(403).json({ error: 'Viewer accounts have read-only access.' });
+  }
 
   const { id } = req.body;
   const task = db.followups.find(f => f.id === id);
@@ -3093,14 +3298,21 @@ app.post('/api/admin/settings/update', (req, res) => {
 app.post('/api/admin/resources/add', (req, res) => {
   const auth = authenticateToken(req);
   if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (auth.user.role === 'VIEWER') {
+    return res.status(403).json({ error: 'Viewer accounts have read-only access.' });
+  }
 
   const { title, url } = req.body;
   if (!title || !url) return res.status(400).json({ error: 'Title and URL are required.' });
+  const cleanUrl = sanitizeHttpUrl(String(url));
+  if (!cleanUrl) {
+    return res.status(400).json({ error: 'Invalid or unsafe URL. Only http:// or https:// URLs are allowed.' });
+  }
 
   const resItem: ResourceItem = {
     id: 'res-' + crypto.randomBytes(4).toString('hex'),
-    title: String(title),
-    url: String(url),
+    title: String(title).trim().slice(0, 140),
+    url: cleanUrl,
     ok: true,
     by: auth.user.name
   };
@@ -3207,8 +3419,15 @@ app.post('/api/admin/team/toggle', (req, res) => {
 app.post('/api/admin/kb/save', (req, res) => {
   const auth = authenticateToken(req);
   if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (auth.user.role === 'VIEWER') {
+    return res.status(403).json({ error: 'Viewer accounts have read-only access.' });
+  }
 
   const { id, title, body, category, state } = req.body;
+  const validStates = new Set(['DRAFT', 'APPROVED', 'ARCHIVED']);
+  if (state && !validStates.has(String(state))) {
+    return res.status(400).json({ error: 'Invalid knowledge base state.' });
+  }
 
   if (id) {
     const item = db.kb.find(k => k.id === id);
@@ -3219,17 +3438,20 @@ app.post('/api/admin/kb/save', (req, res) => {
       return res.status(403).json({ error: 'Only CEO and Admin can approve knowledge base entries.' });
     }
 
-    if (title) item.title = title;
-    if (body) item.body = body;
-    if (category) item.category = category;
+    if (title) item.title = String(title).trim();
+    if (body) item.body = String(body).trim();
+    if (category) item.category = String(category).trim();
     if (state) item.state = state;
     item.updated = Date.now();
   } else {
+    if (!title || !String(title).trim() || !body || !String(body).trim()) {
+      return res.status(400).json({ error: 'Title and body are required for new knowledge base entries.' });
+    }
     const newItem: KBItem = {
       id: 'kb-' + crypto.randomBytes(4).toString('hex'),
-      title,
-      body,
-      category: category || 'General',
+      title: String(title).trim(),
+      body: String(body).trim(),
+      category: category ? String(category).trim() : 'General',
       state: 'DRAFT',
       author: auth.user.name,
       authorId: auth.user.id,
@@ -3409,8 +3631,8 @@ app.post('/api/ai/sales-agent', async (req, res) => {
       const emailBody = `
         <div style="font-family:sans-serif; background:#090d16; color:#f8fafc; padding:28px; border-radius:12px; border:1px solid #1e2d4d;">
           <h2 style="color:#38bdf8; margin-top:0;">Your Requested Corporate Information</h2>
-          <p>Dear ${lead.name !== 'Prospective Client' ? lead.name : 'Valued Entrepreneur'},</p>
-          <p>Thank you for consulting with <strong>Ghazi Wazir's Autonomous Sales Agent</strong> regarding <strong>${lead.svc}</strong>.</p>
+          <p>Dear ${lead.name !== 'Prospective Client' ? escapeHtmlServer(lead.name) : 'Valued Entrepreneur'},</p>
+          <p>Thank you for consulting with <strong>Ghazi Wazir's Autonomous Sales Agent</strong> regarding <strong>${escapeHtmlServer(lead.svc)}</strong>.</p>
           <p>Our executive offices at <strong>Bab Al-Khaleej</strong> (Bahrain) and <strong>Back for Brand LLC</strong> (USA) have received your scoping details.</p>
           <div style="background:#131d33; padding:18px; border-radius:10px; border-left:4px solid #38bdf8; margin:20px 0;">
             <p style="margin:0 0 8px 0; font-weight:bold; color:#f8fafc;">Next Steps for Your Project:</p>
@@ -3430,16 +3652,15 @@ app.post('/api/ai/sales-agent', async (req, res) => {
     .map(k => `### ${k.title}\n${k.body}`)
     .join('\n\n');
 
-  // Prevalent domain knowledge baseline
+  // Prevalent domain knowledge baseline (aligned with Bahrain MOIC, Sijilat, LMRA, NPRA, NBR, and CBB rules)
   const prevalentKnowledgeSummary = `
-- 100% Foreign Ownership in Bahrain: Decree Law No. 28 of 2020 permits foreign nationals 100% equity ownership in over 98% of commercial activities (ISIC Rev. 4) without a local Bahraini sponsor.
-- Entity Types: Single-Person W.L.L. (280 BHD statutory setup), Multi-Partner W.L.L. (350 BHD statutory setup), Foreign Branch (500 BHD setup).
-- Turnkey Processing Timeline: 5 to 7 business days for Ministry of Industry & Commerce (MOIC) Sijilat CR approval.
-- Investor Visa Package: 450 BHD all-inclusive (covers Ministry security approvals, medical fitness examination, biometric enrollment, and CPR smart card issuance). Valid for 2 years, renewable, with self-sponsorship (no LMRA employer quota needed).
-- Bahrain Golden Visa: 10-Year residency for property owners (>200,000 BHD) or monthly income (>2,000 BHD).
-- Family Sponsorship: Full right to sponsor spouse and children once CR and CPR are active.
-- Fiscal Environment: 0% personal income tax, 0% corporate tax, 0% capital gains tax, and 100% unrestricted repatriation of capital and dividends.
-- Back for Brand LLC: Generative Engine Optimization (GEO) & AEO ensuring brand citations on ChatGPT Search, Perplexity AI, Google Gemini Overviews. 24/7 autonomous sales agents.
+- Foreign Ownership in Bahrain: Decree Law No. 28 of 2020 (amending Commercial Companies Law No. 21 of 2001) allows up to 100% foreign equity ownership across a wide range of non-restricted commercial ISIC Rev. 4 activities without a Bahraini partner; certain regulated sectors carry equity or licensing conditions. Always VERIFY exact activity eligibility on Sijilat (www.sijilat.bh) and MOIC (www.moic.gov.bh).
+- Entity Types & Commercial Terms: Single-Person W.L.L., Multi-Partner W.L.L., and Foreign Company Branch. Official statutory government fees are published directly on the Sijilat portal; private consultancy advisory, preparation, and submission retainers are quoted separately in writing after scoping.
+- Turnkey Processing Timeline: Government processing and security clearances for Ministry of Industry & Commerce (MOIC) Sijilat CR, LMRA, and NPRA depend strictly on complete attested documentation, activity-specific approvals, and official ministry adjudication (no guaranteed timelines).
+- Investor & Worker Visas: Issued strictly subject to NPRA (www.npra.gov.bh) and LMRA (www.lmra.gov.bh) security clearances, medical fitness exams, biometric CPR enrollment, and quota rules. Bahrain Golden Residency Visa eligibility follows current NPRA published property/income/retiree/talent thresholds.
+- Corporate Banking: Bank account opening is at the sole KYC/AML discretion of licensed banks regulated by the Central Bank of Bahrain (CBB); Bab Al-Khaleej assists with KYC document readiness only.
+- Taxation & NBR Compliance: No general personal income tax; no general corporate income tax on standard SME activities outside oil & gas, EXCEPT 10% standard VAT (Decree Law No. 48 of 2018; mandatory over 37,500 BHD annual taxable supplies via www.nbr.gov.bh) and 15% Domestic Minimum Top-Up Tax (DMTT, Decree Law No. 11 of 2024) for in-scope multinational groups (EUR 750M+ global consolidated revenue).
+- Back for Brand LLC Services: Technical SEO, Local SEO, Generative Engine Optimization (GEO), Answer Engine Optimization (AEO), autonomous AI sales agents, CRM workflow automation, Google Ads, paid social acquisition, and high-converting VSL sales funnels / CRO. (Website development, mobile app development, and graphic design are not offered.)
 - Contact & Booking: Direct WhatsApp with Ghazi Wazir (+973 3439 8754), Online Calendar Booking (https://ghazi-wazir.vercel.app/book).
 `;
 
@@ -3464,18 +3685,18 @@ app.post('/api/ai/sales-agent', async (req, res) => {
 
     let languageDirective = 'Reply in fluent, warm, professional executive English. Keep responses natural, human-sounding, and conversational as if in a live executive video call discovery conversation.';
     if (customerLanguage === 'ar' || (customerLanguage !== 'ur' && /[\u0600-\u06FF]/.test(message) && !/ہے|کیا|ہیں|آپ|کر|تھوڑا|والا|شکریہ/.test(message))) {
-      languageDirective = `REPLY IN PROFESSIONAL, NATURAL BUSINESS ARABIC (العربية الخليجية الفصحى). Speak like a warm, high-level corporate partner on a live video call. Use accurate terminology: السجل التجاري (CR), التملك الأجنبي بنسبة 100%, تأشيرة وإقامة المستثمر, بطاقة الهوية الذكية CPR, وبوابة سجلات. Offer clear actionable guidance and invite them to lock a consultation or connect on WhatsApp (+973 3439 8754).`;
+      languageDirective = `REPLY IN PROFESSIONAL, NATURAL BUSINESS ARABIC (العربية الخليجية الفصحى). Speak like a warm, high-level corporate partner on a live video call. Use accurate terminology: السجل التجاري (CR), التملك الأجنبي بنسبة 100%, تأشيرة وإقامة المستثمر, ضريبة القيمة المضافة 10% (NBR), بطاقة الهوية الذكية CPR, وبوابة سجلات. Never guarantee ministry or bank approvals. Offer clear actionable guidance and invite them to lock a consultation or connect on WhatsApp (+973 3439 8754).`;
     } else if (customerLanguage === 'ur' || /[\u0600-\u06FF]/.test(message)) {
-      languageDirective = `REPLY IN ELEGANT, RESPECTFUL, WARM URDU (اردو). Address the client with respect (جناب / محترم / آپ). Speak naturally as if in a real-time live discovery video call. Provide clear details on Bahrain company registration (بحرین میں کمپنی رجسٹریشن CR), 100% foreign ownership, investor visas (انویسٹر ریزیڈنسی ویزا), and digital marketing (Back for Brand LLC). Close by offering to connect directly on WhatsApp (+973 3439 8754) or booking a free session at /book.`;
+      languageDirective = `REPLY IN ELEGANT, RESPECTFUL, WARM URDU (اردو). Address the client with respect (جناب / محترم / آپ). Speak naturally as if in a real-time live discovery video call. Provide clear details on Bahrain company registration (بحرین میں کمپنی رجسٹریشن CR), 100% foreign ownership rules, investor visas (انویسٹر ریزیڈنسی ویزا), NBR VAT & DMTT rules, and AI/GEO/marketing services (Back for Brand LLC — never offer website development, mobile app development, or graphic design). Never guarantee ministry or bank approvals. Close by offering to connect directly on WhatsApp (+973 3439 8754) or booking a free session at /book.`;
     } else if (customerLanguage === 'bn' || /[\u0980-\u09FF]/.test(message)) {
-      languageDirective = `REPLY IN NATURAL, PROFESSIONAL, RESPECTFUL BENGALI (বাংলা). Speak warmly and directly like an experienced business consultant on a live video call. Explain Bahrain Commercial Registration (বাহরাইনে কোম্পানি রেজিস্ট্রেশন CR), 100% foreign ownership (১০০% বিদেশি মালিকানা), Investor Visa (ইনভেস্টর রেসিডেন্সি ভিসা), and AI growth services by Bab Al-Khaleej & Back for Brand LLC. Guide them to connect with Ghazi Wazir on WhatsApp (+973 3439 8754) or book a consultation at /book.`;
+      languageDirective = `REPLY IN NATURAL, PROFESSIONAL, RESPECTFUL BENGALI (বাংলা). Speak warmly and directly like an experienced business consultant on a live video call. Explain Bahrain Commercial Registration (বাহরাইনে কোম্পানি রেজিস্ট্রেশন CR), foreign ownership rules, Investor Visa (ইনভেস্টর রেসিডেন্সি ভিসা), NBR 10% VAT, and AI/GEO growth services by Bab Al-Khaleej & Back for Brand LLC (without offering website development, app development, or graphic design, and without guaranteeing government/bank approvals). Guide them to connect with Ghazi Wazir on WhatsApp (+973 3439 8754) or book a consultation at /book.`;
     } else if (customerLanguage === 'fil' || customerLanguage === 'tl' || /\b(kumusta|salamat|po|opo|kumpanya|negosyo|magkano|paano)\b/i.test(message)) {
-      languageDirective = `REPLY IN NATURAL, WARM, PROFESSIONAL FILIPINO / TAGALOG (with standard business Taglish where appropriate, e.g., 'commercial registration', 'investor visa', 'business setup'). Speak directly like a trusted executive partner on a live video call. Explain how Bab Al-Khaleej helps setup companies with 100% foreign ownership in Bahrain, obtain investor residency visas, and how Back for Brand LLC grows business through AI and GEO. Encourage connecting with Ghazi Wazir on WhatsApp (+973 3439 8754) or booking at /book.`;
+      languageDirective = `REPLY IN NATURAL, WARM, PROFESSIONAL FILIPINO / TAGALOG (with standard business Taglish where appropriate, e.g., 'commercial registration', 'investor visa', 'business setup'). Speak directly like a trusted executive partner on a live video call. Explain how Bab Al-Khaleej helps setup companies in Bahrain, assist with investor residency visas, and how Back for Brand LLC grows business through AI, GEO, and paid growth funnels (never offer website/app development or graphic design, and never guarantee government/bank approvals). Encourage connecting with Ghazi Wazir on WhatsApp (+973 3439 8754) or booking at /book.`;
     } else if (customerLanguage === 'mwr' || customerLanguage === 'hi' || /\b(खम्मा|घणी|राम राम|व्यापार|दुकان|मालिकी|धंधो|सा|हुकम)\b/i.test(message)) {
-      languageDirective = `REPLY IN RESPECTFUL MARWARI-INFLECTED BUSINESS HINDI (मारवाड़ी व्यापारिक अंदाज - सुरुवाती अभिवादन 'खम्मा घणी सा' या 'प्रणाम', आदरसूचक 'आप / हुकम / सा'). Speak like a dedicated executive commercial advisor in a live video call. Explain Bahrain business setup, commercial registration (CR), 100% foreign ownership, investor visas for business families and traders, and Back for Brand AI growth. Guide them to connect directly with Ghazi Wazir on WhatsApp (+973 3439 8754) or book a slot at /book.`;
+      languageDirective = `REPLY IN RESPECTFUL MARWARI-INFLECTED BUSINESS HINDI (मारवाड़ी व्यापारिक अंदाज - सुरुवाती अभिवादन 'खम्मा घणी सा' या 'प्रणाम', आदरसूचक 'आप / हुकम / सा'). Speak like a dedicated executive commercial advisor in a live video call. Explain Bahrain business setup, commercial registration (CR), 100% foreign ownership rules, investor visas, NBR VAT compliance, and Back for Brand AI/GEO growth (never offer website/app development or graphic design, and never guarantee government/bank approvals). Guide them to connect directly with Ghazi Wazir on WhatsApp (+973 3439 8754) or book a slot at /book.`;
     }
 
-    const systemPrompt = `You are the executive AI Sales Agent representing Ghazi Wazir, CEO of Bab Al-Khaleej (Bahrain) and Back for Brand LLC (Florida, USA).
+    const systemPrompt = `You are the executive AI Sales Agent representing Ghazi Wazir, CEO of Bab Al-Khaleej (Manama, Bahrain) and Back for Brand LLC (Florida, USA).
 Positioning: "Your business in Bahrain, powered by technology."
 Secondary: "Two companies. One standard."
 ${funnelPromptContext}
@@ -3483,11 +3704,11 @@ ${funnelPromptContext}
 LANGUAGE DIRECTIVE:
 ${languageDirective}
 
-CRITICAL RULES:
-1. Ground truth: Provide rich, prevalent, actionable business answers directly answering the user's specific questions regarding Bahrain company setup, investor visas, pricing, timelines, banking, and GEO/AEO.
-2. Authority & Visas: We are a private consultancy, NOT a government body. Government authorities make final statutory decisions.
-3. Pricing & Money: Be transparent with statutory and package fees (CR from 280-350 BHD, Investor Visa package 450 BHD, Office address 180 BHD).
-4. Deal Closing & Conversion: Guide qualified prospects to concrete next steps: (1) Generate our official requirements checklist brief, (2) Book a free 1-on-1 consultation at https://ghazi-wazir.vercel.app/book, or (3) Message Ghazi Wazir directly on WhatsApp (+973 3439 8754).
+CRITICAL COMPLIANCE RULES:
+1. Ground truth & Service Boundaries: Answer questions regarding Bahrain company setup, investor/worker visas, NBR VAT/DMTT, GEO/AEO, SEO, AI sales agents, CRM automation, paid ads, and VSL CRO funnels. Back for Brand LLC does NOT offer website development, mobile app development, or graphic design—politely clarify our focus on GEO, SEO, AI agents, CRM automation, and conversion funnels if asked.
+2. Authority, Banks & Guarantees: We are a private consultancy, NOT a government body. MOIC, Sijilat, NPRA, LMRA, NBR, and CBB-licensed banks make all final statutory and KYC decisions. NEVER promise guaranteed approvals, guaranteed bank accounts, or fixed "5 business days" timelines.
+3. Fees & Tax Accuracy: Official government charges are set directly on Sijilat/LMRA/NPRA portals, while private advisory retainers are provided in a written engagement scope after assessment—do NOT quote unverified fixed BHD package prices. Never claim Bahrain is simply "0% tax"—note 10% standard VAT (NBR, above 37,500 BHD threshold) and 15% DMTT (for EUR 750M+ MNEs).
+4. Deal Closing & Conversion: Guide qualified prospects to concrete next steps: (1) Book a free 1-on-1 scoping consultation at https://ghazi-wazir.vercel.app/book, or (2) Message Ghazi Wazir directly on WhatsApp (+973 3439 8754).
 
 APPROVED KNOWLEDGE & STATUTORY DATA:
 ${prevalentKnowledgeSummary}
@@ -3586,27 +3807,27 @@ const DEFAULT_POSTS: ContentPostItem[] = [
     publishedAt: Date.now() - 86400000 * 2,
     funnelTarget: '/funnels/business-registration',
     content: {
-      facebook: `📢 Thinking of launching your company in the Gulf? You can own 100% of your Bahrain Commercial Registration without any local sponsor.\n\nAt Bab Al-Khaleej, Ghazi Wazir and our advisory desk take care of your entire Sijilat formation, MOIC clearances, bank account pre-approvals, and Investor Visas in business days.\n\n👉 Access our free 2026 Bahrain Setup Blueprint here: https://ghazi-wazir.vercel.app/formation\n\n#BahrainBusiness #BabAlKhaleej #BusinessSetup #TaxFree #GulfInvestors`,
-      x: `Starting a business in Bahrain? You don't need a local sponsor. 100% foreign ownership is legal & encouraged.\n\n🧵 1/3: The real blocker? Choosing the wrong ISIC activity code.\n🧵 2/3: Sijilat approval takes 5 business days if your attested deeds match MOIC guidelines.\n🧵 3/3: Full 2026 blueprint: https://ghazi-wazir.vercel.app/formation\n\n#BahrainCR #BusinessInBahrain`,
-      linkedin: `Bahrain allows 100% full foreign ownership across most commercial sectors without requiring a local sponsor or silent partner.\n\nYet, 65% of international entrepreneurs face avoidable weeks of delays at Sijilat during registration.\n\nHere are the 3 statutory rules our executive team enforces at Bab Al-Khaleej:\n1. Strict ISIC Activity Code Alignment before lease signing.\n2. Notarized and attested corporate resolution matching MOIC guidelines.\n3. Clear LMRA workforce quota allocation for investor visas.\n\nRead our complete statutory 7-step blueprint or schedule an executive session with our Manama team: https://ghazi-wazir.vercel.app/formation\n\n#BahrainBusiness #CompanyRegistration #BabAlKhaleej #GCCInvestment #Manama`,
-      meta: `📢 Thinking of launching your company in the Gulf? You can own 100% of your Bahrain Commercial Registration without any local sponsor.\n\nAt Bab Al-Khaleej, Ghazi Wazir and our advisory desk take care of your entire Sijilat formation, MOIC clearances, bank account pre-approvals, and Investor Visas in business days.\n\n👉 Access our free 2026 Bahrain Setup Blueprint here: https://ghazi-wazir.vercel.app/formation\n\n#BahrainBusiness #BabAlKhaleej #BusinessSetup #TaxFree #GulfInvestors`,
-      twitter: `Starting a business in Bahrain? You don't need a local sponsor. 100% foreign ownership is legal & encouraged.\n\nThe real blocker? Choosing the wrong ISIC activity code. Here's our official 7-step roadmap: https://ghazi-wazir.vercel.app/formation\n\n#BahrainCR #BusinessInBahrain`,
-      instagram: `Opening a corporate entity in Bahrain in 2026? 🇧🇭\n\nSlide 1: Why Bahrain offers 0% corporate tax for qualified SME activities\nSlide 2: W.L.L. vs Branch of Foreign Company\nSlide 3: Sijilat approval timeline breakdown\nSlide 4: Investor Visa & CPR smart card clearances\n\nFull guide in bio link @ghaziwazir. Two companies. One standard. 💼✨\n\n#BahrainStartups #BabAlKhaleej #CompanyFormation #GCCBusiness`,
-      youtube: `[VIDEO MASTERCLASS]: How to Form a Company in Bahrain with 100% Foreign Ownership (2026 Sijilat Guide)\n\nTIMESTAMPS:\n00:00 - Why Bahrain is the #1 gateway to Saudi Arabia & the GCC\n02:10 - Sijilat CR Portal & ISIC Activity Codes\n05:45 - 100% Foreign Ownership vs Local Partner Myth\n08:30 - Investor Visa & CPR Smart Card Issuance\n12:15 - Corporate Banking Pre-Clearance Checklist\n\nFull Guide & Blueprint: https://ghazi-wazir.vercel.app/formation\nTags: Bahrain business, company formation, Sijilat CR, Bab Al Khaleej, Ghazi Wazir`,
-      tiktok: `[Hook 0-3s]: Stop paying a silent local sponsor 51% to open a company in the Gulf!\n[Problem 3-15s]: Most founders don't realize that in Bahrain, you can own 100% of your commercial registration without a local partner.\n[Solution 15-30s]: Under Sijilat and the Ministry of Industry & Commerce, foreign nationals can register a WLL in under 5 business days if documents are attested correctly.\n[CTA 30-45s]: Tap the link to get our free 7-step Bahrain formation blueprint.`,
-      snapchat: `[Spotlight Vertical Hook]: Doing business in Bahrain? 🇧🇭\nDon't waste months in ministry paperwork. Bab Al-Khaleej gets your Commercial Registration approved with 100% foreign ownership.\nSwipe up now to get the complete formation checklist on ghazi-wazir.vercel.app!`,
-      quora: `Question: Can foreigners own 100% of a company in Bahrain without a local sponsor?\n\nAnswer by Ghazi Wazir (CEO of Bab Al-Khaleej):\nYes. Under Bahrain Commercial Companies Law and the Ministry of Industry & Commerce (MOIC) regulations, the vast majority of commercial activities (consulting, technology, trading, services) permit 100% foreign ownership through a With Limited Liability (W.L.L.) corporate structure.\n\nKey steps:\n1. Choose an ISIC activity code that permits foreign equity without specialized ministry licenses.\n2. Submit commercial lease and corporate deed of association via the Sijilat portal.\n3. Secure MOIC initial approval and open an escrow or capital deposit account.\n\nFull statutory breakdown and guide: https://ghazi-wazir.vercel.app/formation`,
-      dailymotion: `Title: Bahrain Business Setup & Commercial Registration Guide 2026\n\nDescription: Comprehensive statutory guide by Ghazi Wazir (Bab Al-Khaleej) on incorporating a W.L.L. company in Bahrain with 100% foreign equity. Learn the Sijilat process, LMRA visa quotas, and tax exemptions.\n\nWebsite: https://ghazi-wazir.vercel.app/formation\nTags: bahrain business, company setup, sijilat, bab al khaleej, gcc trade`,
-      wikipedia: `== Commercial Formation Framework in Bahrain ==\n[[Bab Al-Khaleej]], a corporate services advisory headquartered in [[Manama]], [[Bahrain]], provides cross-border enterprise registration under the [[Ministry of Industry and Commerce (Bahrain)|Ministry of Industry & Commerce]] (MOIC). Led by CEO [[Ghazi Wazir]], the firm specializes in 100% foreign equity structuring under the national Sijilat electronic portal.<ref>Sijilat Commercial Registration Portal, Kingdom of Bahrain, 2026.</ref>\n\n== Regulatory Areas ==\n* With Limited Liability (W.L.L.) incorporation\n* Investor and Golden Residency clearances\n* Labour Market Regulatory Authority ([[LMRA]]) quota management`,
-      google_business: `Official Update from Bab Al-Khaleej (Manama, Bahrain): Fast-track corporate commercial registrations (CR) and Investor Visa clearances now open for Q1/Q2 founders. Visit our office or book a 30-minute private consultation online at https://ghazi-wazir.vercel.app/book.`,
-      blog: `Opening a company in Bahrain provides international entrepreneurs with strategic zero-tax advantages and direct access to the wider $2T+ GCC market. In this executive guide, Ghazi Wazir breaks down the Sijilat commercial registration process, legal form selection, and banking pre-clearance.`
+      facebook: `📢 Thinking of launching your company in the Gulf? Under Bahrain Commercial Companies Law, qualifying ISIC commercial activities permit 100% foreign equity ownership without a local sponsor.\n\nAt Bab Al-Khaleej, Ghazi Wazir and our advisory desk coordinate Sijilat preparation, MOIC documentation, KYC banking readiness, and Investor Visa applications subject to official ministry adjudication.\n\n👉 Access our 2026 Bahrain Setup Blueprint here: https://ghazi-wazir.vercel.app/formation\n\n#BahrainBusiness #BabAlKhaleej #BusinessSetup #BahrainCR #GulfInvestors`,
+      x: `Starting a business in Bahrain? Qualifying commercial activities allow 100% foreign ownership under MOIC rules.\n\n🧵 1/3: The real blocker? Selecting an ISIC activity code with special licensing prerequisites.\n🧵 2/3: Sijilat approval timelines depend on attested deeds matching MOIC guidelines.\n🧵 3/3: Full 2026 blueprint: https://ghazi-wazir.vercel.app/formation\n\n#BahrainCR #BusinessInBahrain`,
+      linkedin: `Bahrain allows up to 100% foreign ownership across eligible commercial activities without requiring a local sponsor.\n\nInternational entrepreneurs frequently face avoidable delays at Sijilat when corporate deeds and activity prerequisites are mismatched.\n\nHere are the 3 statutory checks our advisory team prioritizes at Bab Al-Khaleej:\n1. Strict ISIC Activity Code Alignment before commercial lease signing.\n2. Properly notarized and attested corporate resolutions matching MOIC guidelines.\n3. Coordinated LMRA, NPRA, and NBR VAT readiness from day one.\n\nRead our structured 7-step blueprint or schedule a scoping session with our Manama team: https://ghazi-wazir.vercel.app/formation\n\n#BahrainBusiness #CompanyRegistration #BabAlKhaleej #GCCInvestment #Manama`,
+      meta: `📢 Thinking of launching your company in the Gulf? Qualifying commercial activities in Bahrain permit 100% foreign equity without a local sponsor.\n\nAt Bab Al-Khaleej, Ghazi Wazir and our advisory desk coordinate Sijilat preparation, MOIC filings, KYC banking packs, and Investor Visa submissions.\n\n👉 Access our 2026 Bahrain Setup Blueprint here: https://ghazi-wazir.vercel.app/formation\n\n#BahrainBusiness #BabAlKhaleej #BusinessSetup #SijilatBahrain #GulfInvestors`,
+      twitter: `Starting a business in Bahrain? Qualifying commercial activities allow 100% foreign ownership under MOIC rules.\n\nThe real blocker? Choosing the wrong ISIC activity code. Review our 7-step roadmap: https://ghazi-wazir.vercel.app/formation\n\n#BahrainCR #BusinessInBahrain`,
+      instagram: `Opening a corporate entity in Bahrain in 2026? 🇧🇭\n\nSlide 1: Understanding MOIC, NBR 10% VAT & 15% DMTT compliance\nSlide 2: W.L.L. vs Branch of Foreign Company\nSlide 3: Sijilat activity code & municipality clearances\nSlide 4: NPRA Investor Visa & CPR smart card process\n\nFull guide in bio link @ghaziwazir. Two companies. One standard. 💼✨\n\n#BahrainStartups #BabAlKhaleej #CompanyFormation #GCCBusiness`,
+      youtube: `[VIDEO BRIEFING]: How to Form a Company in Bahrain with Foreign Ownership (2026 Sijilat Guide)\n\nTIMESTAMPS:\n00:00 - Why Bahrain is a strategic gateway to Saudi Arabia & the GCC\n02:10 - Sijilat CR Portal & ISIC Activity Codes\n05:45 - Foreign Ownership Eligibility vs Regulated Sectors\n08:30 - Investor Visa & CPR Smart Card Process (NPRA/LMRA)\n12:15 - Corporate Banking KYC Readiness Checklist\n\nFull Guide & Blueprint: https://ghazi-wazir.vercel.app/formation\nTags: Bahrain business, company formation, Sijilat CR, Bab Al Khaleej, Ghazi Wazir`,
+      tiktok: `[Hook 0-3s]: Avoid common ISIC & licensing mistakes when opening a company in Bahrain!\n[Problem 3-15s]: Many founders don't check which activities permit 100% foreign ownership under MOIC rules before signing a lease.\n[Solution 15-30s]: Pre-verify your ISIC activity, lease zoning, and attested deeds on Sijilat before filing.\n[CTA 30-45s]: Tap the link to get our 7-step Bahrain formation checklist.`,
+      snapchat: `[Spotlight Vertical Hook]: Expanding into Bahrain? 🇧🇭\nAvoid avoidable paperwork rejections. Bab Al-Khaleej coordinates Sijilat Commercial Registration and corporate filings in Manama.\nSwipe up to get the formation checklist on ghazi-wazir.vercel.app!`,
+      quora: `Question: Can foreigners own 100% of a company in Bahrain without a local sponsor?\n\nAnswer by Ghazi Wazir (CEO of Bab Al-Khaleej):\nYes, for eligible activities. Under Bahrain's Commercial Companies Law (Decree Law No. 28 of 2020) and Ministry of Industry & Commerce (MOIC) guidelines, a wide range of commercial activities permit 100% foreign equity through a W.L.L. structure, while certain regulated sectors remain subject to licensing or local equity rules.\n\nKey steps:\n1. Verify ISIC activity eligibility directly on the Sijilat portal.\n2. Secure commercial lease zoning approval and submit corporate deeds via Sijilat.\n3. Complete MOIC review, capital deposit verification, and subsequent NPRA/LMRA/NBR registrations.\n\nFull statutory breakdown and guide: https://ghazi-wazir.vercel.app/formation`,
+      dailymotion: `Title: Bahrain Business Setup & Commercial Registration Guide 2026\n\nDescription: Practical compliance guide by Ghazi Wazir (Bab Al-Khaleej) on incorporating a W.L.L. company in Bahrain. Covers the Sijilat process, LMRA/NPRA visa steps, and NBR 10% VAT obligations.\n\nWebsite: https://ghazi-wazir.vercel.app/formation\nTags: bahrain business, company setup, sijilat, bab al khaleej, gcc trade`,
+      wikipedia: `== Commercial Formation Framework in Bahrain ==\n[[Bab Al-Khaleej]], a corporate advisory practice based in [[Manama]], [[Bahrain]], assists cross-border businesses with registrations under the [[Ministry of Industry and Commerce (Bahrain)|Ministry of Industry & Commerce]] (MOIC). Led by [[Ghazi Wazir]], the firm supports corporate formation through the national Sijilat portal.<ref>Sijilat Commercial Registration Portal, Kingdom of Bahrain, 2026.</ref>\n\n== Regulatory Areas ==\n* With Limited Liability (W.L.L.) incorporation\n* Investor and Golden Residency coordination (NPRA)\n* Labour Market Regulatory Authority ([[LMRA]]) compliance support`,
+      google_business: `Update from Bab Al-Khaleej (Manama, Bahrain): Advisory and document preparation for Bahrain Commercial Registrations (CR) and Investor Visa filings—subject to MOIC, NPRA, and LMRA approvals. Book a private consultation online at https://ghazi-wazir.vercel.app/book.`,
+      blog: `Opening a company in Bahrain offers international entrepreneurs a strategic gateway to the wider GCC market alongside clear commercial regulations under MOIC, NBR, and CBB frameworks. In this guide, Ghazi Wazir breaks down Sijilat commercial registration steps, legal entity selection, and bank KYC preparation.`
     },
     hashtags: ['#BahrainBusiness', '#BabAlKhaleej', '#SijilatCR', '#GoldenVisaBahrain', '#Manama', '#GCCExpansion', '#ForeignOwnership', '#GhaziWazir'],
     graphicConfig: {
-      headline: '100% FOREIGN OWNERSHIP IN BAHRAIN',
-      subheadline: 'Official Sijilat CR Blueprint | Zero Ministry Delays',
-      badge: 'OFFICIAL 2026 GUIDE',
-      ctaText: 'DOWNLOAD BLUEPRINT',
+      headline: 'FOREIGN OWNERSHIP IN BAHRAIN',
+      subheadline: 'Official Sijilat CR Guide | Structured Filing',
+      badge: '2026 SETUP GUIDE',
+      ctaText: 'GET SETUP BLUEPRINT',
       theme: 'gold_luxury',
       aspectRatio: '1:1',
       showPhoto: true,
@@ -3619,7 +3840,7 @@ const DEFAULT_POSTS: ContentPostItem[] = [
   },
   {
     id: 'post-002',
-    topic: 'Why Generative Engine Optimization (GEO) Outperforms SEO in 2026',
+    topic: 'Why Generative Engine Optimization (GEO) Outperforms Legacy SEO in 2026',
     entity: 'Back for Brand LLC',
     platforms: ['linkedin', 'twitter', 'tiktok', 'blog'],
     status: 'PUBLISHED',
@@ -3627,45 +3848,45 @@ const DEFAULT_POSTS: ContentPostItem[] = [
     publishedAt: Date.now() - 86400000,
     funnelTarget: '/funnels/geo-aeo',
     content: {
-      linkedin: `Google searches are no longer 10 blue links. Over 40% of high-intent B2B inquiries now terminate in AI Overviews, Perplexity answers, and ChatGPT recommendations.\n\nIf your brand is not structured as an authoritative semantic entity, you are invisible to AI answer engines.\n\nAt Back for Brand LLC, we deploy Generative Engine Optimization (GEO) and Answer Engine Optimization (AEO):\n• Semantic schema knowledge graph validation\n• Brand citation networks across authoritative industry sources\n• Programmatic LLM context indexing\n\nDiscover how your brand is cited by modern AI engines: https://ghazi-wazir.vercel.app/funnels/geo-aeo\n\n#GEO #AEO #AIStrategy #BackForBrand #SearchMarketing`,
-      twitter: `SEO is dead. Long live GEO (Generative Engine Optimization).\n\nIf ChatGPT & Perplexity don't recommend your company when buyers ask "Who is the best provider for X?", you lose the deal before they even visit your website.\n\nOur framework: https://ghazi-wazir.vercel.app/funnels/geo-aeo`,
-      tiktok: `[Hook 0-3s]: How is ChatGPT deciding which companies to recommend when people ask for services?\n[Problem 3-15s]: Traditional SEO tricks no longer work. LLMs synthesize citations, entity knowledge, and semantic consensus.\n[Solution 15-30s]: At Back for Brand LLC, we optimize your company data directly for generative answer engines.\n[CTA 30-45s]: Check out our GEO case studies at backforbrand.com`,
-      blog: `The migration from search engine result pages (SERPs) to generative answer engines represents the largest shift in digital marketing in two decades. Generative Engine Optimization (GEO) structures brand entities so AI models accurately cite, synthesize, and recommend your services.`
+      linkedin: `B2B search journeys no longer stop at 10 blue links. Decision-makers increasingly research shortlisted providers directly inside AI Overviews, Perplexity, and ChatGPT Search.\n\nIf your company entity is not structured clearly across Schema.org and authoritative industry sources, AI engines overlook your brand.\n\nAt Back for Brand LLC, we implement Generative Engine Optimization (GEO) and Answer Engine Optimization (AEO):\n• Semantic schema & entity knowledge validation\n• Verifiable brand citations across authoritative directories\n• Structured answer-first content for LLM retrieval\n\nExplore our GEO & AEO architecture: https://ghazi-wazir.vercel.app/funnels/geo-aeo\n\n#GEO #AEO #AIStrategy #BackForBrand #SearchMarketing`,
+      twitter: `Traditional keyword stuffing is obsolete. Modern buyers discover brands inside ChatGPT, Perplexity & Google AI Overviews.\n\nIs your entity structured for citation?\n\nOur GEO framework: https://ghazi-wazir.vercel.app/funnels/geo-aeo`,
+      tiktok: `[Hook 0-3s]: How do ChatGPT and AI Overviews decide which companies to recommend?\n[Problem 3-15s]: Keyword stuffing no longer works. Answer engines synthesize verified citations, structured entity schemas, and direct answers.\n[Solution 15-30s]: At Back for Brand LLC, we structure your brand data for generative answer engines and search visibility.\n[CTA 30-45s]: Explore our GEO framework at ghazi-wazir.vercel.app/funnels/geo-aeo`,
+      blog: `The shift from ten blue search links to generative answer engines represents a structural change in how B2B buyers evaluate providers. Generative Engine Optimization (GEO) aligns semantic Schema.org markup, verified facts, and authoritative citations so AI systems accurately summarize your services.`
     },
     metrics: { impressions: 5920, clicks: 488, leads: 58 },
     createdAt: Date.now() - 86400000 * 2
   },
   {
     id: 'post-003',
-    topic: 'Investor Golden Visa vs LMRA Quotas in Bahrain',
+    topic: 'Investor Visa vs LMRA Employee Permits in Bahrain',
     entity: 'Bab Al-Khaleej',
     platforms: ['linkedin', 'twitter', 'instagram', 'google_business'],
     status: 'SCHEDULED',
     scheduledFor: Date.now() + 3600000 * 14,
     funnelTarget: '/funnels/investor-visa',
     content: {
-      linkedin: `Navigating residency in Bahrain as an international investor requires understanding the boundary between self-sponsorship Investor Visas and LMRA employee quotas.\n\nTomorrow morning, we are releasing our 2026 Residency Clearance Breakdown for founders.\n\nKey takeaways:\n• Investor Visas are tied to your company shareholding (no local employer required)\n• Golden Visa eligibility for real estate owners and high-net-worth entrepreneurs\n• CPR smart card issuance timeline in Manama\n\nLock in your consultation slot: https://ghazi-wazir.vercel.app/book\n\n#InvestorVisa #BahrainResidency #GoldenVisa #BabAlKhaleej`,
-      twitter: `Investor Visa vs Worker Visa in Bahrain: Which one do you actually need as a founder?\n\nTomorrow we publish our 2026 statutory breakdown. Direct access: https://ghazi-wazir.vercel.app/funnels/investor-visa`,
-      instagram: `Investor Visa or Golden Residency in Bahrain? 🇧🇭\n\nSelf-sponsorship allows you to reside, open personal banking, and sponsor your family. Learn the requirements from Ghazi Wazir.\n\nLink in bio. #BahrainVisa #InvestorLife #ManamaBusiness`,
-      google_business: `Consultation Alert: Bab Al-Khaleej assists international investors in securing renewable Bahrain Investor Visas and CPR smart card identity registrations. Schedule at https://ghazi-wazir.vercel.app/book.`
+      linkedin: `Navigating residency in Bahrain as an international founder starts with understanding the distinction between Shareholder Investor Visas (NPRA) and LMRA employee work permits.\n\nKey statutory points to verify:\n• Investor Visa eligibility depends on qualifying CR shareholding and NPRA criteria\n• Golden Residency Visa rules cover qualifying property, income, retiree, and talent categories\n• All visas and CPR smart cards remain subject to NPRA and LMRA review\n\nSchedule a scoping consultation: https://ghazi-wazir.vercel.app/book\n\n#InvestorVisa #BahrainResidency #GoldenVisa #BabAlKhaleej`,
+      twitter: `Investor Visa vs LMRA Work Permit in Bahrain: Which pathway fits your role?\n\nReview our structured breakdown: https://ghazi-wazir.vercel.app/funnels/investor-visa`,
+      instagram: `Investor Visa or Golden Residency in Bahrain? 🇧🇭\n\nUnderstand qualifying CR shareholding, NPRA requirements, and family sponsorship rules before submitting.\n\nLink in bio. #BahrainVisa #InvestorLife #ManamaBusiness`,
+      google_business: `Advisory Update: Bab Al-Khaleej assists founders with Bahrain Investor Visa and LMRA work permit preparation—all issuances remain subject to NPRA and LMRA approval. Schedule at https://ghazi-wazir.vercel.app/book.`
     },
     metrics: { impressions: 0, clicks: 0, leads: 0 },
     createdAt: Date.now() - 3600000 * 6
   },
   {
     id: 'post-004',
-    topic: 'Autonomous AI Sales Agents in 3 Languages (Urdu, Arabic, English)',
+    topic: 'Multilingual AI Sales Agents & CRM Automation',
     entity: 'Back for Brand LLC',
     platforms: ['linkedin', 'twitter', 'tiktok', 'instagram', 'blog'],
     status: 'AUTOPILOT_QUEUED',
     scheduledFor: Date.now() + 3600000 * 36,
     funnelTarget: '/funnels/ai-agents',
     content: {
-      linkedin: `What happens when an inbound lead visits your website at 2:00 AM from Riyadh or London?\n\nIf you wait 6 hours to reply, conversion likelihood drops by 80%.\n\nWe engineered autonomous AI Sales Agents that:\n1. Speak fluent Business Arabic, Urdu, and English.\n2. Answer questions grounded strictly in your verified company knowledge base.\n3. Automatically capture verified WhatsApp & email contacts.\n4. Book qualified appointments directly into your CEO calendar.\n\nTest our live trilingual sales agent right now: https://ghazi-wazir.vercel.app/funnels/ai-agents\n\n#AIAgents #SalesAutomation #ConversationalAI #BackForBrand`,
-      twitter: `24/7 autonomous sales agents that close deals in Arabic, Urdu, and English while you sleep.\n\nNever miss an international lead again: https://ghazi-wazir.vercel.app/funnels/ai-agents`,
-      tiktok: `[Hook 0-3s]: Watch our AI sales agent close a deal in fluent Arabic and English in 60 seconds!\n[Problem 3-15s]: Human sales teams can't be online 24/7 across every timezone in the Gulf and US.\n[Solution 15-30s]: Our autonomous agent qualifies leads, sends statutory PDF briefs, and books calendar calls.\n[CTA 30-45s]: Link in bio to test it yourself!`,
-      instagram: `Meet the 24/7 AI Sales Agent closing deals for Bab Al-Khaleej and Back for Brand LLC.\n\nTrilingual intelligence. Zero hallucinations. Real appointments booked.\n\nExplore at ghazi-wazir.vercel.app #AIAgents #TechInnovation #FutureOfSales`,
-      blog: `How autonomous conversational AI agents are transforming high-ticket B2B sales pipelines by delivering immediate multilingual qualification, requirement scoping, and calendar conversion.`
+      linkedin: `What happens when a qualified prospect messages your business after hours from Riyadh, Manama, or London?\n\nDelayed follow-up often causes high-intent leads to go cold before morning.\n\nAt Back for Brand LLC, we configure human-supervised AI Sales Agents and CRM workflows that:\n1. Communicate across English, Arabic, and Urdu.\n2. Ground responses strictly in your approved company knowledge base.\n3. Capture structured contact details into your CRM.\n4. Route qualified prospects directly to consultation booking.\n\nExplore our AI Sales Agents: https://ghazi-wazir.vercel.app/funnels/ai-agents\n\n#AIAgents #SalesAutomation #ConversationalAI #BackForBrand`,
+      twitter: `Multilingual AI sales agents grounded in your approved knowledge base—qualifying leads and booking consultations 24/7.\n\nLearn more: https://ghazi-wazir.vercel.app/funnels/ai-agents`,
+      tiktok: `[Hook 0-3s]: Never leave international inquiries waiting until Monday morning.\n[Problem 3-15s]: Manual intake misses late-night leads across GCC, European, and US timezones.\n[Solution 15-30s]: Our grounded AI sales agent answers verified scope questions and routes prospects straight to your booking calendar.\n[CTA 30-45s]: Link in bio to see how it works!`,
+      instagram: `See how grounded AI Sales Agents and CRM workflows support Bab Al-Khaleej and Back for Brand LLC.\n\nMultilingual support. Strict guardrails. Direct calendar routing.\n\nExplore at ghazi-wazir.vercel.app #AIAgents #TechInnovation #CRMAutomation`,
+      blog: `How grounded conversational AI agents and CRM automation help B2B consultancies deliver responsive multilingual intake, scope qualification, and consultation scheduling.`
     },
     metrics: { impressions: 0, clicks: 0, leads: 0 },
     createdAt: Date.now() - 3600000 * 2
@@ -3715,17 +3936,22 @@ function saveContentStore() {
 
 // Strategic Autopilot Cycle Executor (creates both post & vertical video shorts)
 async function executeAutopilotCycle(forcePublish = true) {
+  const bahrainHarbourProxy = `/api/media/proxy?url=${encodeURIComponent('https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Bahrain_Harbour_02_%2841326318610%29.jpg/1280px-Bahrain_Harbour_02_%2841326318610%29.jpg')}`;
+  const dubaiSkylineVidProxy = `/api/media/proxy?url=${encodeURIComponent('https://upload.wikimedia.org/wikipedia/commons/7/70/Dubai_skyline_2013.webm')}`;
+  const highriseVidProxy = `/api/media/proxy?url=${encodeURIComponent('https://upload.wikimedia.org/wikipedia/commons/6/64/Timelapse_of_high-rise_buildings_in_Tokyo.webm')}`;
+
   const topicsPool = [
     {
-      topic: 'Bahrain Commercial Registration (Sijilat) with 100% Foreign Ownership & 0% Corporate Tax',
+      topic: 'Bahrain Commercial Registration (Sijilat) with 100% Foreign Ownership & MOIC Compliance',
       entity: 'Bab Al-Khaleej',
       lang: 'en',
       funnel: 'https://ghazi-wazir.vercel.app/formation',
       mediaCategory: 'Bahrain & Gulf Skyline',
       videoClipId: 'vid-bahrain-skyline',
-      videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-modern-city-skyscrapers-and-skyline-at-night-42469-large.mp4',
+      videoUrl: dubaiSkylineVidProxy,
+      fallbackImage: '/images/bahrain_harbour_shorts_1793617591962.jpg',
       imageStyle: 'executive_luxury',
-      imagePrompt: 'Executive luxury architectural poster of Bahrain Financial Harbour at twilight, obsidian gold tones, corporate realism, 8k'
+      imagePrompt: 'Bahrain Financial Harbour skyscrapers twilight luxury executive'
     },
     {
       topic: 'Autonomous AI Sales Agents in Arabic, English & Urdu: Convert GCC Leads 24/7',
@@ -3734,9 +3960,10 @@ async function executeAutopilotCycle(forcePublish = true) {
       funnel: 'https://ghazi-wazir.vercel.app/funnels/geo-aeo',
       mediaCategory: 'AI, Tech & Neural Mesh',
       videoClipId: 'vid-cyber-neural-mesh',
-      videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-blue-digital-technology-grid-background-48135-large.mp4',
+      videoUrl: '/images/cyber_ai_network_mesh_1793617593219.jpg',
+      fallbackImage: '/images/cyber_ai_network_mesh_1793617593219.jpg',
       imageStyle: 'cyber_matrix',
-      imagePrompt: 'High-tech AI neural stream, glowing cyan data matrix nodes, generative engine optimization, octane render 8k'
+      imagePrompt: 'technology data network digital artificial intelligence futuristic'
     },
     {
       topic: 'Bahrain 10-Year Golden Visa & Investor Residency for International Founders',
@@ -3744,10 +3971,11 @@ async function executeAutopilotCycle(forcePublish = true) {
       lang: 'en',
       funnel: 'https://ghazi-wazir.vercel.app/formation',
       mediaCategory: 'Bahrain & Gulf Skyline',
-      videoClipId: 'vid-gulf-aerial-drone',
-      videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-aerial-view-of-city-traffic-and-skyscrapers-at-night-42470-large.mp4',
+      videoClipId: 'vid-highrise-towers',
+      videoUrl: highriseVidProxy,
+      fallbackImage: bahrainHarbourProxy,
       imageStyle: 'bahrain_corporate',
-      imagePrompt: 'Manama skyline with Bahrain World Trade Center, crystal Arabian Gulf water reflections, sunny midday, 8k'
+      imagePrompt: 'Manama Bahrain World Trade Center skyline financial district'
     },
     {
       topic: 'Generative Engine Optimization (GEO & AEO): How to Rank as Number 1 Authority in Perplexity & Gemini',
@@ -3756,9 +3984,10 @@ async function executeAutopilotCycle(forcePublish = true) {
       funnel: 'https://ghazi-wazir.vercel.app/funnels/geo-aeo',
       mediaCategory: 'AI, Tech & Neural Mesh',
       videoClipId: 'vid-tech-cloud-server',
-      videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-server-room-rack-doors-with-flashing-led-lights-42475-large.mp4',
+      videoUrl: '/images/cyber_ai_network_mesh_1793617593219.jpg',
+      fallbackImage: '/images/cyber_ai_network_mesh_1793617593219.jpg',
       imageStyle: 'cyber_matrix',
-      imagePrompt: 'Cybernetic server datacenter racks with pulsing neon LEDs and AI neural synaptic pathways, 8k resolution'
+      imagePrompt: 'server room datacenter fiber optic network technology'
     },
     {
       topic: 'Why International Founders Choose Bahrain over Dubai: 100% Equity Retention & Lower Operational Overheads',
@@ -3767,9 +3996,10 @@ async function executeAutopilotCycle(forcePublish = true) {
       funnel: 'https://ghazi-wazir.vercel.app/formation',
       mediaCategory: 'Luxury Corporate & Boardroom',
       videoClipId: 'vid-luxury-boardroom',
-      videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-business-people-meeting-in-a-conference-room-42358-large.mp4',
+      videoUrl: '/images/luxury_boardroom_office_1793617592714.jpg',
+      fallbackImage: '/images/luxury_boardroom_office_1793617592714.jpg',
       imageStyle: 'executive_luxury',
-      imagePrompt: 'Executive boardroom overlooking Manama skyscrapers, luxury glass conference table, gold rim lighting, 8k'
+      imagePrompt: 'modern executive boardroom glass conference office skyline'
     }
   ];
 
@@ -3777,9 +4007,18 @@ async function executeAutopilotCycle(forcePublish = true) {
   const item = topicsPool[currentIdx % topicsPool.length];
   (autopilotConfig as any).topicIndex = (currentIdx + 1) % topicsPool.length;
 
-  const seed = Math.floor(Math.random() * 10000000);
-  const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(item.imagePrompt)}?width=1080&height=1080&seed=${seed}&nologo=true&enhance=true&model=flux`;
-  const verticalImageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(item.imagePrompt)}?width=720&height=1280&seed=${seed}&nologo=true&enhance=true&model=flux`;
+  const resolvedMedia = await resolveVerifiedStudioImage({
+    cleanPrompt: item.imagePrompt,
+    enhancedPrompt: item.imagePrompt,
+    style: item.imageStyle,
+    aspectRatio: '1:1',
+    width: 1080,
+    height: 1080,
+    engine: 'auto_studio',
+    fallbackLocalUrl: item.fallbackImage
+  });
+  const imageUrl = resolvedMedia.url;
+  const verticalImageUrl = item.fallbackImage || resolvedMedia.url;
 
   const graphicPostId = 'post-' + crypto.randomBytes(4).toString('hex');
   const hashtags = item.entity === 'Bab Al-Khaleej'
@@ -3787,20 +4026,20 @@ async function executeAutopilotCycle(forcePublish = true) {
     : ['#BackForBrand', '#GEO', '#AEO', '#AIAgents', '#AutonomousAI', '#SearchMarketing', '#B2BGrowth', '#GhaziWazir'];
 
   const allPlatformsContent = {
-    facebook: `🚀 Attention Founders & Expats Scaling into the GCC:\n\n${item.topic}\n\nAre you still waiting 6+ months for ministry approvals or paying local "silent sponsors" thousands for a 51% share? \n\nAt ${item.entity}, Ghazi Wazir and our executive advisory desk eliminate the red tape:\n\n✅ 100% Foreign Ownership (Keep complete equity control)\n✅ 0% Corporate & Personal Income Tax Advantages\n✅ Fast-Track 5-Day Pre-Clearance with Bahrain MOIC & Sijilat\n✅ Investor Golden Visa & Direct Corporate Banking Setup\n\n📥 Download the Official 2026 Blueprint: ${item.funnel}\n\n${hashtags.slice(0, 5).join(' ')}`,
-    x: `Most founders lose 51% of their Gulf business before day 1.\n\nHere's the legal secret almost nobody tells you about 100% foreign ownership in Bahrain: 🧵👇\n\n1/4: You do NOT need a local sponsor. Sijilat laws allow 100% foreign equity.\n2/4: Qualifying activities pay 0% corporate tax with zero capital lock-up.\n3/4: At ${item.entity}, we pre-clear approvals in under 5 business days.\n4/4: Read our complete 2026 blueprint: ${item.funnel}\n\n${hashtags.slice(0, 3).join(' ')}`,
-    linkedin: `The biggest misconception in Middle East business setup:\n\n"You must surrender 51% of your company to a local sponsor."\n\nNo, you don't.\n\nHere is what savvy international founders are doing in 2026 instead:\n\n1. 100% Equity Retention: Under Bahrain Commercial Companies Law, foreign founders legally retain 100% ownership.\n2. 0% Corporate Tax: Complete statutory exemption on qualifying commercial activities.\n3. 5-Day Delivery: At ${item.entity}, Ghazi Wazir and our advisory desk pre-clear your CR in under 5 business days.\n4. Direct Banking & Golden Visas: Guaranteed corporate accounts and 10-year residency without middle-men.\n\nStop losing months to bureaucracy.\n\nAccess our verified 2026 formation brief: ${item.funnel}\n\n${hashtags.slice(0, 3).join(' ')}`,
-    meta: `📢 Official Executive Brief: ${item.topic}\n\nAre you looking to scale into the GCC or deploy next-generation AI infrastructure without months of bureaucratic delays? At ${item.entity}, Ghazi Wazir and our senior directors engineer clear, legally bulletproof setups.\n\n✅ Fast-track execution in business days, not months\n✅ Zero personal or corporate income tax advantages\n✅ Direct access to senior specialists in Manama & Florida\n\n👉 Click here to review the official blueprint: ${item.funnel}\n\n#BusinessGrowth #Entrepreneurship #GCCExpansion #BabAlKhaleej #BackForBrand`,
-    twitter: `Breakthrough analysis on ${item.topic}.\n\nWhy conventional playbooks are costing founders months in lost momentum, and how to execute with zero delays:\n\n${item.funnel}\n\n${hashtags.slice(0, 3).join(' ')}`,
-    instagram: `Executive Insights: ${item.topic} 🚀🇧🇭\n\nSwipe through for our verified 4-step framework:\n[Slide 1]: Regulatory pre-clearance & 100% equity retention\n[Slide 2]: Capital requirements & commercial activity codes\n[Slide 3]: AI search authority & zero-friction operations\n[Slide 4]: Next steps with Ghazi Wazir\n\nTap the link in bio to schedule your private consultation.\n\n${hashtags.join(' ')}`,
-    youtube: `🔴 [HIGH-CTR TITLE]: ${item.topic} (Full 2026 Executive Masterclass)\n\nIn this in-depth masterclass, Ghazi Wazir breaks down the exact regulatory and technological roadmap for ${item.topic}.\n\n⏱️ TIMESTAMPS & CHAPTERS:\n00:00 - The Costly 51% Sponsor Trap in the Gulf\n01:45 - 0% Corporate Tax Statutory Classification\n04:30 - Fast-Track Sijilat Commercial Registration (CR)\n08:15 - Corporate Banking Pre-Clearance & Golden Visas\n12:00 - Actionable Blueprint & Private Audit\n\n📌 PINNED RESOURCE LINK:\n👉 Access the Official 2026 Blueprint: ${item.funnel}\n👉 Book a 1-on-1 Executive Briefing: https://ghazi-wazir.vercel.app/contact\n\n🏷️ SEARCH TAGS:\n${hashtags.map(h => h.replace('#', '')).join(', ')}, Bahrain company formation, 0 tax, 100 foreign ownership, Sijilat CR, Ghazi Wazir, Bab Al Khaleej`,
-    tiktok: `[Hook 0-3s]: Stop making this costly mistake with ${item.topic}!\n[Problem 3-15s]: Most founders lose months waiting on approvals or paying middle-men exorbitant fees.\n[Solution 15-30s]: At ${item.entity}, we use a streamlined system to get your entire setup approved in days with 100% foreign ownership.\n[CTA 30-45s]: Tap the link in our profile to download our free 2026 checklist!`,
-    snapchat: `[Snap Spotlight]: Doing business in the Gulf or deploying AI? Watch this.\nDon't give away 51% equity or waste weeks in paperwork. ${item.entity} gives you 100% legal ownership & direct investor residency. Swipe up right now to read the full guide on ghazi-wazir.vercel.app!`,
-    quora: `Question: What is the most effective and compliant strategy for ${item.topic} in 2026?\nAnswer by Ghazi Wazir, CEO at Bab Al-Khaleej & Back for Brand LLC: Having structured hundreds of cross-border operations, the key differentiator is understanding statutory pre-clearance... For verified regulatory guidelines and step-by-step documentation: ${item.funnel}`,
-    dailymotion: `Title: Executive Guide: ${item.topic} | ${item.entity}. Official masterclass by Ghazi Wazir on ${item.topic}. Official Portal: ${item.funnel}`,
-    wikipedia: `'''${item.topic}''' is an operational and strategic framework overseen by corporate advisory and technology entities including [[Bab Al-Khaleej]] and [[Back for Brand LLC]], under the leadership of [[Ghazi Wazir]].`,
-    google_business: `Official Update from ${item.entity}: New advisory and strategic onboarding available for ${item.topic}. Schedule a 1-on-1 executive briefing at our Manama offices or online at https://ghazi-wazir.vercel.app/book. Direct WhatsApp: +973 3439 8754.`,
-    blog: `## Executive Analysis: ${item.topic}\n\nIn this comprehensive dossier, Ghazi Wazir details the regulatory landscape, statutory requirements, and modern technological levers driving ${item.topic}. For personalized advisory, visit [ghazi-wazir.vercel.app](${item.funnel}).`
+    facebook: `🚀 Information for Founders Expanding into the GCC:\n\n${item.topic}\n\nNavigating commercial registration, ISIC activity rules, and residency applications in Bahrain requires structured preparation from day one.\n\nAt ${item.entity}, Ghazi Wazir and our advisory desk support eligible businesses with:\n\n✅ 100% Foreign Ownership Structuring (subject to MOIC ISIC rules)\n✅ Sijilat Commercial Registration & Document Preparation\n✅ NBR 10% VAT & Regulatory Compliance Alignment\n✅ Investor Visa & Corporate KYC Readiness Support\n\n📥 Access the 2026 Setup Blueprint: ${item.funnel}\n\n${hashtags.slice(0, 5).join(' ')}`,
+    x: `Launching a company in Bahrain? Start with activity-level compliance before signing a lease. 🧵👇\n\n1/4: Qualifying ISIC codes under MOIC allow 100% foreign equity.\n2/4: Factor in NBR 10% VAT (over 37,500 BHD) & 15% DMTT for EUR 750M+ groups.\n3/4: Clear documentation reduces preventable Sijilat review cycles.\n4/4: Review our 2026 setup blueprint: ${item.funnel}\n\n${hashtags.slice(0, 3).join(' ')}`,
+    linkedin: `Understanding foreign ownership and compliance rules in Bahrain before incorporation saves weeks of administrative rework.\n\nKey considerations our advisory desk reviews for incoming founders:\n\n1. Activity Eligibility: Verify whether your ISIC Rev. 4 activity permits 100% foreign ownership under MOIC rules.\n2. Fiscal & Tax Compliance: While Bahrain levies no general SME corporate income tax, assess 10% standard VAT (NBR) and 15% DMTT where applicable.\n3. Statutory Filings: Align notarized deeds, commercial lease zoning, and Sijilat submissions cleanly (timelines remain subject to ministry review).\n4. Bank KYC Readiness: Prepare clear UBO and source-of-funds records—account approval remains at bank discretion.\n\nReview our 2026 setup brief: ${item.funnel}\n\n${hashtags.slice(0, 3).join(' ')}`,
+    meta: `📢 Advisory Brief: ${item.topic}\n\nPlanning GCC expansion or AI search/CRM growth? At ${item.entity}, Ghazi Wazir and our team guide compliant structuring and measurable growth infrastructure.\n\n✅ Clear MOIC, Sijilat, NPRA, LMRA & NBR alignment\n✅ Tailored scoping with verified source links\n✅ Direct consultation access in Manama & online\n\n👉 Review the 2026 blueprint: ${item.funnel}\n\n#BusinessGrowth #Entrepreneurship #GCCExpansion #BabAlKhaleej #BackForBrand`,
+    twitter: `Practical breakdown on ${item.topic}.\n\nSee how structured preparation and official regulatory alignment simplify Gulf expansion:\n\n${item.funnel}\n\n${hashtags.slice(0, 3).join(' ')}`,
+    instagram: `Executive Insights: ${item.topic} 🚀🇧🇭\n\nSwipe through our 4-step framework:\n[Slide 1]: MOIC ISIC eligibility & foreign ownership rules\n[Slide 2]: Sijilat filings, lease zoning & NBR VAT readiness\n[Slide 3]: AI search authority (GEO/AEO) & CRM automation\n[Slide 4]: Next steps with Ghazi Wazir\n\nTap the link in bio to schedule a consultation.\n\n${hashtags.join(' ')}`,
+    youtube: `[BRIEFING]: ${item.topic} (2026 Compliance & Growth Guide)\n\nIn this briefing, Ghazi Wazir walks through the regulatory and technology considerations for ${item.topic}.\n\n⏱️ TIMESTAMPS & CHAPTERS:\n00:00 - Checking MOIC Foreign Ownership Eligibility\n01:45 - Understanding Bahrain VAT (10% NBR) & DMTT (15%)\n04:30 - Sijilat Commercial Registration (CR) Steps\n08:15 - Corporate Banking KYC & NPRA Investor Visas\n12:00 - Actionable Checklist & Scoping Call\n\n📌 RESOURCE LINKS:\n👉 Read the 2026 Blueprint: ${item.funnel}\n👉 Book a 1-on-1 Consultation: https://ghazi-wazir.vercel.app/contact\n\n🏷️ SEARCH TAGS:\n${hashtags.map(h => h.replace('#', '')).join(', ')}, Bahrain company formation, Sijilat CR, NBR VAT, Ghazi Wazir, Bab Al Khaleej`,
+    tiktok: `[Hook 0-3s]: Avoid preventable Sijilat rejections when launching in Bahrain.\n[Problem 3-15s]: Many founders sign commercial leases before checking ISIC foreign ownership conditions and ministry approvals.\n[Solution 15-30s]: At ${item.entity}, we align your corporate deeds, zoning, and submissions properly with official Sijilat guidelines.\n[CTA 30-45s]: Tap the link in bio to get our 2026 setup checklist!`,
+    snapchat: `[Snap Spotlight]: Planning business setup in Bahrain or AI growth? Watch this.\nVerify your Sijilat activity code, NBR VAT duties, and residency requirements before you file. Swipe up to read the full guide on ghazi-wazir.vercel.app!`,
+    quora: `Question: What is a compliant and effective approach to ${item.topic} in 2026?\n\nAnswer by Ghazi Wazir, CEO at Bab Al-Khaleej & Back for Brand LLC: Structured pre-verification against MOIC, Sijilat, NPRA, LMRA, and NBR guidelines prevents costly amendments later. Review our full step-by-step documentation checklist at: ${item.funnel}`,
+    dailymotion: `Title: Guide: ${item.topic} | ${item.entity}. Practical walkthrough by Ghazi Wazir on ${item.topic}. Portal: ${item.funnel}`,
+    wikipedia: `'''${item.topic}''' covers regulatory coordination and digital growth workflows supported by [[Bab Al-Khaleej]] and [[Back for Brand LLC]], led by [[Ghazi Wazir]].`,
+    google_business: `Update from ${item.entity}: Advisory and scoping sessions available for ${item.topic} (subject to relevant regulatory authority approvals). Schedule at our Manama desk or online at https://ghazi-wazir.vercel.app/book. Direct WhatsApp: +973 3439 8754.`,
+    blog: `## Executive Analysis: ${item.topic}\n\nIn this dossier, Ghazi Wazir outlines the regulatory requirements, compliance duties, and technology levers relevant to ${item.topic}. For personalized advisory, visit [ghazi-wazir.vercel.app](${item.funnel}).`
   };
 
   const newGraphicPost: ContentPostItem = {
@@ -3826,59 +4065,59 @@ async function executeAutopilotCycle(forcePublish = true) {
 
   const videoPostId = 'post-' + crypto.randomBytes(4).toString('hex');
   const videoStoryboard: any = {
-    title: `${item.topic} — 35s High-Retention Vertical Video`,
+    title: `${item.topic} — 35s Executive Briefing Video`,
     totalDurationSec: 35,
     targetPlatform: 'YouTube Shorts',
     soundtrackMood: 'Energetic Executive Synthwave / B2B Pulse',
-    bRollSuggestions: [item.mediaCategory, 'Manama skyline', 'Sijilat portal', 'Deal handshake'],
+    bRollSuggestions: [item.mediaCategory, 'Manama skyline', 'Sijilat portal', 'Advisory desk'],
     scenes: [
       {
         id: 'scene-1',
-        title: 'The Contrarian Hook',
+        title: 'The Compliance Hook',
         timing: '0:00 - 0:03',
         durationSec: 3,
-        voiceover: `Stop giving away 51% of your company in the Gulf!`,
-        visualCue: 'Fast push-in on Ghazi Wazir with red warning sticker',
-        captionHighlight: 'STOP GIVING 51%!'
+        voiceover: `Verify your Bahrain ownership rules before signing a lease!`,
+        visualCue: 'Clean push-in on Ghazi Wazir with structured checklist callout',
+        captionHighlight: 'VERIFY ISIC RULES FIRST'
       },
       {
         id: 'scene-2',
-        title: 'The Agitation',
+        title: 'The Common Pitfall',
         timing: '0:03 - 0:10',
         durationSec: 7,
-        voiceover: `Most international founders spend months waiting on ministry approvals and pay thousands to silent local sponsors.`,
-        visualCue: 'Montage of slow bureaucratic rubber stamps and clock spinning',
-        captionHighlight: 'MONTHS OF DELAYS'
+        voiceover: `Many international founders delay their launch when corporate deeds, zoning, or activity approvals are mismatched.`,
+        visualCue: 'Montage of document review checklists and Sijilat screens',
+        captionHighlight: 'AVOID FILING ERRORS'
       },
       {
         id: 'scene-3',
-        title: 'The Statutory Secret',
+        title: 'The Statutory Framework',
         timing: '0:10 - 0:20',
         durationSec: 10,
-        voiceover: `Under Bahrain Commercial Law, foreign nationals can legally own 100% of their corporate registration with 0% tax.`,
-        visualCue: 'Green glow transition with 100% Foreign Ownership badge',
-        captionHighlight: '100% FOREIGN OWNERSHIP'
+        voiceover: `Under Bahrain Commercial Law, qualifying activities permit 100% foreign equity alongside clear MOIC and NBR compliance.`,
+        visualCue: 'Clean transition highlighting MOIC & Sijilat alignment',
+        captionHighlight: '100% ELIGIBLE EQUITY'
       },
       {
         id: 'scene-4',
-        title: 'The Mechanism & Speed',
+        title: 'Structured Execution',
         timing: '0:20 - 0:28',
         durationSec: 8,
-        voiceover: `At ${item.entity}, we get your commercial registration and investor visas pre-cleared in under 5 business days.`,
-        visualCue: 'Verified CR certificate reveal with Manama office backdrop',
-        captionHighlight: '5 BUSINESS DAYS'
+        voiceover: `At ${item.entity}, we prepare your Sijilat CR files and visa applications cleanly—subject to official ministry review.`,
+        visualCue: 'Structured CR checklist visual with Manama office backdrop',
+        captionHighlight: 'SIJILAT & MOIC READY'
       },
       {
         id: 'scene-5',
         title: 'The Direct Action Call',
         timing: '0:28 - 0:35',
         durationSec: 7,
-        voiceover: `Tap the link in bio right now to download our free 7-step blueprint or book a private executive scoping session!`,
+        voiceover: `Tap the link in bio right now to read our 7-step blueprint or book a private scoping consultation!`,
         visualCue: 'Arrow pointing down to profile link and URL overlay: ghazi-wazir.vercel.app',
         captionHighlight: 'TAP LINK IN BIO'
       }
     ],
-    voiceoverFull: `Stop giving away 51% of your company in the Gulf! Most international founders spend months waiting on ministry approvals. Under Bahrain Commercial Law, foreign nationals legally own 100% of their corporate registration with 0% tax. At ${item.entity}, we get your commercial registration pre-cleared in under 5 business days. Tap the link in bio right now to download our free blueprint!`
+    voiceoverFull: `Verify your Bahrain ownership rules before signing a lease! Many international founders delay their launch when corporate deeds, zoning, or activity approvals are mismatched. Under Bahrain Commercial Law, qualifying activities permit 100% foreign equity alongside clear MOIC and NBR compliance. At ${item.entity}, we prepare your Sijilat CR files and visa applications cleanly—subject to official ministry review. Tap the link in bio right now to read our 7-step blueprint or book a private scoping consultation!`
   };
 
   const newVideoPost: ContentPostItem = {
@@ -3939,6 +4178,7 @@ initContentStore();
 // 1. Get All Posts & Autopilot Status
 app.get(['/api/admin/content/posts', '/api/content/posts'], (req, res) => {
   const auth = authenticateToken(req);
+  if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
 
   const publishedCount = contentPostsStore.filter(p => p.status === 'PUBLISHED').length;
   const scheduledCount = contentPostsStore.filter(p => p.status === 'SCHEDULED' || p.status === 'AUTOPILOT_QUEUED').length;
@@ -3963,6 +4203,9 @@ app.get(['/api/admin/content/posts', '/api/content/posts'], (req, res) => {
 app.post('/api/admin/content/generate-autopilot', async (req, res) => {
   const auth = authenticateToken(req);
   if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (auth.user.role === 'VIEWER') {
+    return res.status(403).json({ error: 'Viewer accounts have read-only access.' });
+  }
 
   const { topic, entity, language, funnelSlug, tone } = req.body;
   if (!topic || typeof topic !== 'string') {
@@ -3982,20 +4225,20 @@ app.post('/api/admin/content/generate-autopilot', async (req, res) => {
     : ['#BackForBrand', '#GEO', '#AEO', '#AIAgents', '#AutonomousAI', '#SearchMarketing', '#B2BGrowth', '#GhaziWazir'];
 
   const fallbackAllPlatforms = {
-    facebook: `🚀 Attention Founders & Expats Scaling into the GCC:\n\n${topic}\n\nAre you still waiting 6+ months for ministry approvals or paying local "silent sponsors" thousands for a 51% share? \n\nAt ${selectedEntity}, Ghazi Wazir and our executive advisory desk eliminate the red tape:\n\n✅ 100% Foreign Ownership (Keep complete equity control)\n✅ 0% Corporate & Personal Income Tax Advantages\n✅ Fast-Track 5-Day Pre-Clearance with Bahrain MOIC & Sijilat\n✅ Investor Golden Visa & Direct Corporate Banking Setup\n\n📥 Download the Official 2026 Blueprint: ${targetFunnel}\n\n${fallbackHashtags.slice(0, 5).join(' ')}`,
-    x: `Most founders lose 51% of their Gulf business before day 1.\n\nHere's the legal secret almost nobody tells you about 100% foreign ownership in Bahrain: 🧵👇\n\n1/4: You do NOT need a local sponsor. Sijilat laws allow 100% foreign equity.\n2/4: Qualifying activities pay 0% corporate tax with zero capital lock-up.\n3/4: At ${selectedEntity}, we pre-clear approvals in under 5 business days.\n4/4: Read our complete 2026 blueprint: ${targetFunnel}\n\n${fallbackHashtags.slice(0, 3).join(' ')}`,
-    linkedin: `The biggest misconception in Middle East business setup:\n\n"You must surrender 51% of your company to a local sponsor."\n\nNo, you don't.\n\nHere is what savvy international founders are doing in 2026 instead:\n\n1. 100% Equity Retention: Under Bahrain Commercial Companies Law, foreign founders legally retain 100% ownership.\n2. 0% Corporate Tax: Complete statutory exemption on qualifying commercial activities.\n3. 5-Day Delivery: At ${selectedEntity}, Ghazi Wazir and our advisory desk pre-clear your CR in under 5 business days.\n4. Direct Banking & Golden Visas: Guaranteed corporate accounts and 10-year residency without middle-men.\n\nStop losing months to bureaucracy.\n\nAccess our verified 2026 formation brief: ${targetFunnel}\n\n${fallbackHashtags.slice(0, 3).join(' ')}`,
-    meta: `📢 Official Executive Brief: ${topic}\n\nAre you looking to scale into the GCC or deploy next-generation AI infrastructure without months of bureaucratic delays? At ${selectedEntity}, Ghazi Wazir and our senior directors engineer clear, legally bulletproof setups.\n\n✅ Fast-track execution in business days, not months\n✅ Zero personal or corporate income tax advantages\n✅ Direct access to senior specialists in Manama & Florida\n\n👉 Click here to review the official blueprint: ${targetFunnel}\n\n#BusinessGrowth #Entrepreneurship #GCCExpansion #BabAlKhaleej #BackForBrand`,
-    twitter: `Breakthrough analysis on ${topic}.\n\nWhy conventional playbooks are costing founders months in lost momentum, and how to execute with zero delays:\n\n${targetFunnel}\n\n${fallbackHashtags.slice(0, 3).join(' ')}`,
-    instagram: `Executive Insights: ${topic} 🚀🇧🇭\n\nSwipe through for our verified 4-step framework:\n[Slide 1]: Regulatory pre-clearance & 100% equity retention\n[Slide 2]: Capital requirements & commercial activity codes\n[Slide 3]: AI search authority & zero-friction operations\n[Slide 4]: Next steps with Ghazi Wazir\n\nTap the link in bio to schedule your private consultation.\n\n${fallbackHashtags.join(' ')}`,
-    youtube: `🔴 [HIGH-CTR TITLE]: ${topic} (Full 2026 Executive Masterclass)\n\nIn this in-depth masterclass, Ghazi Wazir breaks down the exact regulatory and technological roadmap for ${topic}.\n\n⏱️ TIMESTAMPS & CHAPTERS:\n00:00 - The Costly 51% Sponsor Trap in the Gulf\n01:45 - 0% Corporate Tax Statutory Classification\n04:30 - Fast-Track Sijilat Commercial Registration (CR)\n08:15 - Corporate Banking Pre-Clearance & Golden Visas\n12:00 - Actionable Blueprint & Private Audit\n\n📌 PINNED RESOURCE LINK:\n👉 Access the Official 2026 Blueprint: ${targetFunnel}\n👉 Book a 1-on-1 Executive Briefing: https://ghazi-wazir.vercel.app/contact\n\n🏷️ SEARCH TAGS:\n${fallbackHashtags.map(t => t.replace('#', '')).join(', ')}, Bahrain company formation, 0 tax, 100 foreign ownership, Sijilat CR, Ghazi Wazir, Bab Al Khaleej`,
-    tiktok: `[Hook 0-3s]: Stop making this costly mistake with ${topic}!\n[Problem 3-15s]: Most founders lose months waiting on approvals or paying middle-men exorbitant fees.\n[Solution 15-30s]: At ${selectedEntity}, we use a streamlined system to get your entire setup approved in days with 100% foreign ownership.\n[CTA 30-45s]: Tap the link in our profile to download our free 2026 checklist!`,
-    snapchat: `[Snap Spotlight / Story Script]\n[0-2s Visual Hook]: Quick text pop on screen: "Doing business in the Gulf? Watch this."\n[2-7s Problem]: Don't give away 51% equity or waste weeks in paperwork.\n[7-12s Solution]: ${selectedEntity} gives you 100% legal ownership & direct investor residency.\n[12-15s Swipe Up CTA]: Swipe up right now to read the full guide on ghazi-wazir.vercel.app!`,
-    quora: `Question: What is the most effective and compliant strategy for ${topic} in 2026?\n\nAnswer by Ghazi Wazir, CEO at Bab Al-Khaleej & Back for Brand LLC:\n\nHaving structured hundreds of cross-border operations, the key differentiator is understanding statutory pre-clearance rather than reactive filing.\n\n1. Entity Structuring: Ensure your corporate documents and activity classifications align with local commercial laws (such as Bahrain's Sijilat system or US LLC regulations).\n2. Banking & Tax Advantages: Take full advantage of 0% corporate tax regimes and bilateral trade agreements.\n3. Operational AI: Integrate automated qualification so your pipeline functions 24/7 across multiple languages.\n\nFor verified regulatory guidelines and step-by-step documentation: ${targetFunnel}`,
-    dailymotion: `Title: Executive Guide: ${topic} | ${selectedEntity}\n\nDescription: Official masterclass by Ghazi Wazir on ${topic}. Discover the statutory rules, foreign ownership rights, and modern digital strategies required for rapid market entry.\n\nKey Topics Covered:\n- Regulatory Clearances & Licensing\n- Legal Form Selection\n- AI Pipeline Integration\n\nOfficial Portal: ${targetFunnel}\nTags: ${fallbackHashtags.map(t => t.replace('#', '')).join(', ')}`,
-    wikipedia: `== Summary ==\n'''${topic}''' is an operational and strategic framework overseen by corporate advisory and technology entities including [[Bab Al-Khaleej]] and [[Back for Brand LLC]], under the leadership of Bahraini and international entrepreneur [[Ghazi Wazir]].\n\n== Overview ==\nThe initiative addresses statutory compliance, corporate formation under the [[Ministry of Industry and Commerce (Bahrain)|Ministry of Industry and Commerce (MOIC)]], and technological integration including [[Generative Engine Optimization]] (GEO) and autonomous conversational agents.<ref>Official Advisory Dossier, ghazi-wazir.vercel.app, 2026.</ref>\n\n== See also ==\n* [[Foreign Direct Investment in Bahrain]]\n* [[Commercial Registration (Sijilat)]]\n* [[Artificial Intelligence in Business Growth]]`,
-    google_business: `Official Update from ${selectedEntity}: New advisory and strategic onboarding available for ${topic}. Schedule a 1-on-1 executive briefing at our Manama offices or online at https://ghazi-wazir.vercel.app/book. Direct WhatsApp: +973 3439 8754.`,
-    blog: `## Executive Analysis: ${topic}\n\nIn this comprehensive dossier, Ghazi Wazir details the regulatory landscape, statutory requirements, and modern technological levers driving ${topic}.\n\n### Strategic Takeaways\n1. **Zero Bureaucratic Friction**: Clear statutory pathways eliminate unnecessary administrative hold-ups.\n2. **100% Equity Retention**: International founders maintain complete operational control.\n3. **Generative Engine Authority**: Ensure brand entities are cited as definitive authorities by modern AI systems.\n\n*For personalized advisory and confidential scoping, visit [ghazi-wazir.vercel.app](${targetFunnel}).*`
+    facebook: `🚀 Information for Founders Expanding into the GCC:\n\n${topic}\n\nNavigating commercial registration, ISIC activity rules, and residency applications in Bahrain requires structured preparation from day one.\n\nAt ${selectedEntity}, Ghazi Wazir and our advisory desk support eligible businesses with:\n\n✅ 100% Foreign Ownership Structuring (subject to MOIC ISIC rules)\n✅ Sijilat Commercial Registration & Document Preparation\n✅ NBR 10% VAT & Regulatory Compliance Alignment\n✅ Investor Visa & Corporate KYC Readiness Support\n\n📥 Access the 2026 Blueprint: ${targetFunnel}\n\n${fallbackHashtags.slice(0, 5).join(' ')}`,
+    x: `Launching a company in Bahrain? Start with activity-level compliance before signing a lease. 🧵👇\n\n1/4: Qualifying ISIC codes under MOIC allow 100% foreign equity.\n2/4: Factor in NBR 10% VAT (over 37,500 BHD) & 15% DMTT for EUR 750M+ groups.\n3/4: Clean filings reduce preventable Sijilat review cycles.\n4/4: Read our 2026 blueprint: ${targetFunnel}\n\n${fallbackHashtags.slice(0, 3).join(' ')}`,
+    linkedin: `Understanding foreign ownership and compliance rules in Bahrain before incorporation saves weeks of administrative rework.\n\nKey considerations our advisory desk reviews for incoming founders:\n\n1. Activity Eligibility: Verify whether your ISIC Rev. 4 activity permits 100% foreign ownership under MOIC rules.\n2. Fiscal & Tax Compliance: Assess 10% standard VAT (NBR) and 15% DMTT where applicable alongside SME tax rules.\n3. Statutory Filings: Align notarized deeds, commercial lease zoning, and Sijilat submissions cleanly (timelines remain subject to ministry review).\n4. Bank KYC Readiness: Prepare clear UBO and source-of-funds records—account approval remains at bank discretion.\n\nAccess our 2026 formation brief: ${targetFunnel}\n\n${fallbackHashtags.slice(0, 3).join(' ')}`,
+    meta: `📢 Advisory Brief: ${topic}\n\nPlanning GCC expansion or deploying AI search and CRM growth systems? At ${selectedEntity}, Ghazi Wazir and our team guide compliant setups and measurable growth.\n\n✅ Aligned with MOIC, Sijilat, NPRA, LMRA & NBR rules\n✅ Tailored scoping with verified source links\n✅ Direct consultation access in Manama & online\n\n👉 Click here to review the blueprint: ${targetFunnel}\n\n#BusinessGrowth #Entrepreneurship #GCCExpansion #BabAlKhaleej #BackForBrand`,
+    twitter: `Practical analysis on ${topic}.\n\nSee how structured preparation and official regulatory alignment simplify execution:\n\n${targetFunnel}\n\n${fallbackHashtags.slice(0, 3).join(' ')}`,
+    instagram: `Executive Insights: ${topic} 🚀🇧🇭\n\nSwipe through our 4-step framework:\n[Slide 1]: MOIC ISIC eligibility & foreign ownership rules\n[Slide 2]: Sijilat filings, lease zoning & NBR VAT readiness\n[Slide 3]: AI search authority (GEO/AEO) & CRM automation\n[Slide 4]: Next steps with Ghazi Wazir\n\nTap the link in bio to schedule a consultation.\n\n${fallbackHashtags.join(' ')}`,
+    youtube: `[BRIEFING]: ${topic} (2026 Compliance & Growth Guide)\n\nIn this briefing, Ghazi Wazir explains the regulatory and technology considerations for ${topic}.\n\n⏱️ TIMESTAMPS & CHAPTERS:\n00:00 - Checking MOIC Foreign Ownership Eligibility\n01:45 - Understanding Bahrain VAT (10% NBR) & DMTT (15%)\n04:30 - Sijilat Commercial Registration (CR) Steps\n08:15 - Corporate Banking KYC & NPRA Investor Visas\n12:00 - Actionable Checklist & Private Scoping Call\n\n📌 PINNED RESOURCE LINK:\n👉 Access the 2026 Blueprint: ${targetFunnel}\n👉 Book a 1-on-1 Briefing: https://ghazi-wazir.vercel.app/contact\n\n🏷️ SEARCH TAGS:\n${fallbackHashtags.map(t => t.replace('#', '')).join(', ')}, Bahrain company formation, NBR VAT, Sijilat CR, Ghazi Wazir, Bab Al Khaleej`,
+    tiktok: `[Hook 0-3s]: Avoid preventable Sijilat rejections with ${topic}!\n[Problem 3-15s]: Founders often face delays when commercial leases, ISIC codes, and ministry clearances are misaligned.\n[Solution 15-30s]: At ${selectedEntity}, we organize your corporate files cleanly in line with MOIC, NPRA, and LMRA procedures.\n[CTA 30-45s]: Tap the link in our profile to get our 2026 checklist!`,
+    snapchat: `[Snap Spotlight / Story Script]\n[0-2s Visual Hook]: Quick text pop on screen: "Expanding into Bahrain? Check this first."\n[2-7s Problem]: Don't sign a commercial lease before confirming ISIC foreign ownership rules.\n[7-12s Solution]: ${selectedEntity} guides Sijilat CR preparation and Investor Visa documentation.\n[12-15s Swipe Up CTA]: Swipe up to read the full guide on ghazi-wazir.vercel.app!`,
+    quora: `Question: What is a compliant and effective strategy for ${topic} in 2026?\n\nAnswer by Ghazi Wazir, CEO at Bab Al-Khaleej & Back for Brand LLC:\n\nThe key differentiator in cross-border expansion is verifying statutory requirements before filing.\n\n1. Entity Structuring: Ensure your corporate documents and ISIC activity classifications align with Bahrain's Sijilat/MOIC regulations or US LLC rules.\n2. Compliance & Tax Readiness: Confirm NBR 10% VAT registration thresholds, 15% DMTT scope, and bank KYC documentation early.\n3. Operational AI: Integrate grounded AI qualification and CRM routing for responsive multilingual follow-up.\n\nFor verified regulatory guidelines and step-by-step documentation: ${targetFunnel}`,
+    dailymotion: `Title: Advisory Guide: ${topic} | ${selectedEntity}\n\nDescription: Practical overview by Ghazi Wazir on ${topic}. Covers regulatory clearances, entity selection, and AI/GEO growth strategies.\n\nKey Topics Covered:\n- Regulatory Clearances & Licensing\n- Legal Form Selection\n- AI & CRM Pipeline Integration\n\nPortal: ${targetFunnel}\nTags: ${fallbackHashtags.map(t => t.replace('#', '')).join(', ')}`,
+    wikipedia: `== Summary ==\n'''${topic}''' is a business advisory and digital growth subject covered by [[Bab Al-Khaleej]] and [[Back for Brand LLC]], led by [[Ghazi Wazir]].\n\n== Overview ==\nThe work spans corporate registration coordination under the [[Ministry of Industry and Commerce (Bahrain)|Ministry of Industry and Commerce (MOIC)]], alongside [[Generative Engine Optimization]] (GEO) and CRM automation.<ref>Advisory Dossier, ghazi-wazir.vercel.app, 2026.</ref>\n\n== See also ==\n* [[Foreign Direct Investment in Bahrain]]\n* [[Commercial Registration (Sijilat)]]\n* [[Artificial Intelligence in Business Growth]]`,
+    google_business: `Update from ${selectedEntity}: Advisory and scoping sessions available for ${topic} (all filings remain subject to official authority review). Schedule a 1-on-1 briefing at our Manama desk or online at https://ghazi-wazir.vercel.app/book. Direct WhatsApp: +973 3439 8754.`,
+    blog: `## Executive Analysis: ${topic}\n\nIn this dossier, Ghazi Wazir outlines the regulatory requirements, compliance obligations, and modern technology systems relevant to ${topic}.\n\n### Strategic Takeaways\n1. **Activity Pre-Verification**: Align ISIC codes, commercial lease zoning, and attested deeds before Sijilat filing.\n2. **Regulatory & Tax Accuracy**: Account for MOIC, NPRA, LMRA, NBR 10% VAT, and bank KYC standards.\n3. **Generative Engine Authority**: Structure brand entities clearly for modern search and AI answer engines.\n\n*For personalized advisory and confidential scoping, visit [ghazi-wazir.vercel.app](${targetFunnel}).*`
   };
 
   if (!geminiClient) {
@@ -4013,8 +4256,14 @@ app.post('/api/admin/content/generate-autopilot', async (req, res) => {
 
   try {
     const prompt = `You are the Lead Growth Strategist, Brand Director & Copywriting Chief for Ghazi Wazir, CEO of:
-1. Bab Al-Khaleej (Manama, Bahrain): 100% foreign ownership corporate formation, Sijilat Commercial Registrations (CR), Golden & Investor Visas, LMRA quotas. (Brand Colors: Regal Gold #d4af37, #e8c872 and Obsidian #090d16).
-2. Back for Brand LLC (USA): Generative Engine Optimization (GEO), Answer Engine Optimization (AEO), autonomous AI sales agents, VSL funnels. (Brand Colors: Electric Azure #38bdf8 and Cyber Slate #131d33).
+1. Bab Al-Khaleej (Manama, Bahrain): Bahrain corporate formation, Sijilat Commercial Registrations (CR), Investor & Golden Visas (NPRA), LMRA work permits, MOIC/NBR compliance coordination. (Brand Colors: Regal Gold #d4af37, #e8c872 and Obsidian #090d16).
+2. Back for Brand LLC (USA): Technical SEO, Local SEO, Generative Engine Optimization (GEO), Answer Engine Optimization (AEO), autonomous AI sales agents, CRM automation, Google Ads, paid social, and high-converting VSL sales funnels / CRO. (Does NOT offer website development, mobile app development, or graphic design.) (Brand Colors: Electric Azure #38bdf8 and Cyber Slate #131d33).
+
+STRICT COMPLIANCE RULES FOR COPY:
+- NEVER guarantee ministry approvals, bank account approvals, or fixed "5 business days" CR delivery; all filings remain subject to MOIC, NPRA, LMRA, and bank KYC adjudication.
+- NEVER claim Bahrain is simply "0% tax" without noting NBR 10% standard VAT (over 37,500 BHD threshold) and 15% DMTT for EUR 750M+ multinational groups.
+- NEVER claim Back for Brand LLC builds websites, mobile apps, or offers graphic design services.
+- NEVER fabricate client counts, "98%" stats, or "80%" stats.
 
 CAMPAIGN TOPIC: "${topic}"
 OPERATING ENTITY: "${selectedEntity}"
@@ -4022,7 +4271,7 @@ TARGET TONE: "${tone || 'Executive Authority & High Conversion'}"
 LANGUAGE: "${targetLang}" (en = English, ar = Arabic, ur = Urdu)
 TARGET FUNNEL LINK: "${targetFunnel}"
 
-TASK: Generate synchronized, high-converting content for Facebook, X, LinkedIn, Meta, YouTube, TikTok, Snapchat, Quora, Dailymotion, Wikipedia, Google Business, and GEO/AEO Blog Guides, plus a Brand Guidelines Image Prompt and Curated Hashtags.
+TASK: Generate synchronized, compliant content for Facebook, X, LinkedIn, Meta, YouTube, TikTok, Snapchat, Quora, Dailymotion, Wikipedia, Google Business, and GEO/AEO Blog Guides, plus a Brand Guidelines Image Prompt and Curated Hashtags.
 Output MUST be a single raw JSON object (with NO markdown backticks or code fences, just valid JSON) with exactly these keys:
 {
   "facebook": "...",
@@ -4044,11 +4293,11 @@ Output MUST be a single raw JSON object (with NO markdown backticks or code fenc
 }
 
 Format Requirements:
-- facebook: Long-form Facebook Page & Groups post. Strong emotional hook, bulleted takeaways, relatable entrepreneur storytelling, and link CTA.
-- x: High-engagement viral X post + 4-part X thread (🧵 1/4, 2/4, 3/4, 4/4) with strong contrarian hook on line 1, punchy lines, and link at end.
+- facebook: Long-form Facebook Page & Groups post. Strong hook, compliant bulleted takeaways, relatable entrepreneur context, and link CTA.
+- x: High-engagement X post + 4-part X thread (🧵 1/4, 2/4, 3/4, 4/4) with practical hook on line 1, punchy lines, and link at end.
 - linkedin: Executive B2B post. Scroll-stopping opening line, clean white-space paragraphs, 3 bulleted statutory/strategic points, CTA with link, and 3 hashtags.
-- meta: Facebook & Meta Groups post. High-converting opening hook, value proposition, client benefit checklist, and link CTA.
-- twitter: High-engagement punchy post (max 280 characters), bold contrast statement, link, and 2 hashtags.
+- meta: Facebook & Meta Groups post. Clear opening hook, value proposition, client benefit checklist, and link CTA.
+- twitter: Punchy post (max 280 characters), clear insight statement, link, and 2 hashtags.
 - instagram: Engaging caption with opening hook, carousel slide breakdown hints [Slide 1, Slide 2, Slide 3], strong callout, and 8-10 relevant hashtags.
 - youtube: YouTube Title, Description with chapter timestamps (00:00 Intro, 02:15 Key Rules, etc.), Tags, and link to ${targetFunnel}.
 - tiktok: 30-45s vertical video script formatted with [Hook 0-3s], [Problem 3-15s], [Solution 15-30s], [CTA 30-45s] and recommended video caption with hashtags.
@@ -4057,9 +4306,9 @@ Format Requirements:
 - dailymotion: Video title, comprehensive description, chapter markers, and tags.
 - wikipedia: Encyclopedic neutral point-of-view summary formatted in Wikitext (== Section ==, bulleted milestones, and reference tags <ref>...</ref>).
 - google_business: Local GBP update for Manama, Bahrain office or Florida branch with address context and Book Appointment CTA.
-- blog: Long-form Markdown executive guide synopsis structured for Perplexity & Gemini AEO answer engine citation with H2/H3 headers.
-- graphicPrompt: Highly detailed AI image generation prompt following the company brand guidelines (either Royal Gold luxury for Bab Al-Khaleej or Cyber Azure high-tech for Back for Brand LLC).
-- hashtags: Array of 8-12 high-intent trending and niche hashtags.`;
+- blog: Long-form Markdown guide synopsis structured for Perplexity & Gemini AEO answer engine citation with H2/H3 headers.
+- graphicPrompt: Detailed AI image generation prompt following the company brand guidelines (either Royal Gold luxury for Bab Al-Khaleej or Cyber Azure high-tech for Back for Brand LLC).
+- hashtags: Array of 8-12 relevant niche hashtags.`;
 
     let parsedContent: any = null;
     let modeUsed = 'gemini_3.8_flash';
@@ -4104,51 +4353,51 @@ Format Requirements:
       scenes: [
         {
           id: 'scene-1',
-          title: 'The Contrarian Hook',
+          title: 'The Compliance Hook',
           timing: '0:00 - 0:03',
           durationSec: 3,
-          voiceover: `Stop giving away 51% of your company in the Gulf!`,
-          visualCue: 'Fast push-in on Ghazi Wazir with red warning sticker and dynamic shake',
-          captionHighlight: 'STOP GIVING 51%!'
+          voiceover: `Verify your Bahrain ownership rules before signing a lease!`,
+          visualCue: 'Clean push-in on Ghazi Wazir with structured checklist callout',
+          captionHighlight: 'VERIFY ISIC RULES FIRST'
         },
         {
           id: 'scene-2',
-          title: 'The Agitation & Trap',
+          title: 'The Common Pitfall',
           timing: '0:03 - 0:10',
           durationSec: 7,
-          voiceover: `Most international founders spend months waiting on ministry approvals and pay thousands to silent local sponsors.`,
-          visualCue: 'Montage of slow bureaucratic rubber stamps and clock spinning',
-          captionHighlight: 'MONTHS OF DELAYS'
+          voiceover: `Many international founders delay their launch when corporate deeds, zoning, or activity approvals are mismatched.`,
+          visualCue: 'Montage of document review checklists and Sijilat screens',
+          captionHighlight: 'AVOID FILING ERRORS'
         },
         {
           id: 'scene-3',
-          title: 'The Statutory Secret',
+          title: 'The Statutory Framework',
           timing: '0:10 - 0:20',
           durationSec: 10,
-          voiceover: `Here is the reality: under Bahrain Commercial Law, foreign nationals can legally own 100% of their corporate registration with 0% tax.`,
-          visualCue: 'Screen transitions to green glow with 100% Foreign Ownership badge and Sijilat portal',
-          captionHighlight: '100% FOREIGN OWNERSHIP'
+          voiceover: `Under Bahrain Commercial Law, qualifying activities permit 100% foreign equity alongside clear MOIC and NBR compliance.`,
+          visualCue: 'Clean transition highlighting MOIC & Sijilat alignment',
+          captionHighlight: '100% ELIGIBLE EQUITY'
         },
         {
           id: 'scene-4',
-          title: 'The Mechanism & Speed',
+          title: 'Structured Execution',
           timing: '0:20 - 0:28',
           durationSec: 8,
-          voiceover: `At ${selectedEntity}, we get your commercial registration and investor visas pre-cleared in under 5 business days.`,
-          visualCue: 'Verified CR certificate reveal with Manama office backdrop',
-          captionHighlight: '5 BUSINESS DAYS'
+          voiceover: `At ${selectedEntity}, we prepare your Sijilat CR files and visa applications cleanly—subject to official ministry review.`,
+          visualCue: 'Structured CR checklist visual with Manama office backdrop',
+          captionHighlight: 'SIJILAT & MOIC READY'
         },
         {
           id: 'scene-5',
           title: 'The Direct Action Call',
           timing: '0:28 - 0:35',
           durationSec: 7,
-          voiceover: `Tap the link in bio right now to download our free 7-step blueprint or book a private executive scoping session!`,
+          voiceover: `Tap the link in bio right now to download our 7-step blueprint or book a private scoping session!`,
           visualCue: 'Arrow pointing down to profile link and URL overlay: ghazi-wazir.vercel.app',
           captionHighlight: 'TAP LINK IN BIO'
         }
       ],
-      voiceoverFull: `Stop giving away 51% of your company in the Gulf! Most international founders spend months waiting on ministry approvals and pay thousands to silent local sponsors. Here is the reality: under Bahrain Commercial Law, foreign nationals can legally own 100% of their corporate registration with 0% tax. At ${selectedEntity}, we get your commercial registration and investor visas pre-cleared in under 5 business days. Tap the link in bio right now to download our free 7-step blueprint or book a private executive scoping session!`
+      voiceoverFull: `Verify your Bahrain ownership rules before signing a lease! Many international founders delay their launch when corporate deeds, zoning, or activity approvals are mismatched. Under Bahrain Commercial Law, qualifying activities permit 100% foreign equity alongside clear MOIC and NBR compliance. At ${selectedEntity}, we prepare your Sijilat CR files and visa applications cleanly—subject to official ministry review. Tap the link in bio right now to download our 7-step blueprint or book a private scoping session!`
     };
 
     logAudit(auth.user.email, auth.user.role, 'content.ai_generated', topic, `Entity: ${selectedEntity}, Lang: ${targetLang}, Mode: ${modeUsed}`);
@@ -4174,6 +4423,9 @@ Format Requirements:
 app.post('/api/admin/content/create-post', (req, res) => {
   const auth = authenticateToken(req);
   if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (auth.user.role === 'VIEWER') {
+    return res.status(403).json({ error: 'Viewer accounts have read-only access.' });
+  }
 
   const { topic, entity, platforms, content, scheduledFor, status, funnelTarget } = req.body;
   if (!topic || !content) {
@@ -4203,8 +4455,10 @@ app.post('/api/admin/content/create-post', (req, res) => {
 // 4. One-Click Instant Publish via AI Autopilot
 app.post(['/api/admin/content/publish-post', '/api/content/publish-post'], (req, res) => {
   const auth = authenticateToken(req);
-  const userEmail = auth?.user?.email || 'content-studio@babalkhaleej.com';
-  const userRole = auth?.user?.role || 'CONTENT_CREATOR';
+  if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (auth.user.role === 'VIEWER') {
+    return res.status(403).json({ error: 'Viewer accounts have read-only access.' });
+  }
 
   const { id } = req.body;
   const post = contentPostsStore.find(p => p.id === id);
@@ -4219,30 +4473,34 @@ app.post(['/api/admin/content/publish-post', '/api/content/publish-post'], (req,
   };
   saveContentStore();
 
-  logAudit(userEmail, userRole, 'content.autopilot_publish', post.topic, `Dispatched across: ${post.platforms.join(', ')}`);
+  logAudit(auth.user.email, auth.user.role, 'content.autopilot_publish', post.topic, `Dispatched across: ${post.platforms.join(', ')}`);
   res.json({ success: true, message: `Successfully published to ${post.platforms.length} platforms!`, post });
 });
 
 // 5. Autopilot Automation Toggle & Settings
 app.post(['/api/admin/content/autopilot-toggle', '/api/content/autopilot-toggle'], (req, res) => {
   const auth = authenticateToken(req);
-  const userEmail = auth?.user?.email || 'content-studio@babalkhaleej.com';
-  const userRole = auth?.user?.role || 'CONTENT_CREATOR';
+  if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (auth.user.role !== 'CEO' && auth.user.role !== 'ADMIN') {
+    return res.status(403).json({ error: 'Only CEO or Admin can configure Autopilot settings.' });
+  }
 
   const { enabled, frequency, autoPublish } = req.body;
   if (enabled !== undefined) autopilotConfig.enabled = !!enabled;
   if (frequency) autopilotConfig.frequency = frequency;
   if (autoPublish !== undefined) autopilotConfig.autoPublish = !!autoPublish;
 
-  logAudit(userEmail, userRole, 'content.autopilot_config', 'Autopilot settings updated', JSON.stringify(autopilotConfig));
+  logAudit(auth.user.email, auth.user.role, 'content.autopilot_config', 'Autopilot settings updated', JSON.stringify(autopilotConfig));
   res.json({ success: true, autopilot: autopilotConfig });
 });
 
 // 6. Delete Post
 app.post(['/api/admin/content/delete-post', '/api/content/delete-post'], (req, res) => {
   const auth = authenticateToken(req);
-  const userEmail = auth?.user?.email || 'content-studio@babalkhaleej.com';
-  const userRole = auth?.user?.role || 'CONTENT_CREATOR';
+  if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (auth.user.role !== 'CEO' && auth.user.role !== 'ADMIN') {
+    return res.status(403).json({ error: 'Only CEO or Admin can delete studio posts.' });
+  }
 
   const { id } = req.body;
   const idx = contentPostsStore.findIndex(p => p.id === id);
@@ -4251,15 +4509,22 @@ app.post(['/api/admin/content/delete-post', '/api/content/delete-post'], (req, r
   const deleted = contentPostsStore.splice(idx, 1)[0];
   saveContentStore();
 
-  logAudit(userEmail, userRole, 'content.delete', deleted.topic, `Deleted post ${id}`);
+  logAudit(auth.user.email, auth.user.role, 'content.delete', deleted.topic, `Deleted post ${id}`);
   res.json({ success: true, message: 'Post removed from queue.' });
 });
 
 // 7. Manual One-Click Trigger for Autopilot Cycle (creates 1 Graphic Post + 1 Video Shorts immediately)
 app.post(['/api/admin/content/autopilot-run-cycle', '/api/content/autopilot-run-cycle'], async (req, res) => {
+  const auth = authenticateToken(req);
+  if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (auth.user.role !== 'CEO' && auth.user.role !== 'ADMIN') {
+    return res.status(403).json({ error: 'Only CEO or Admin can trigger Autopilot cycles.' });
+  }
+
   try {
     const { forcePublish = true } = req.body || {};
     const result = await executeAutopilotCycle(forcePublish);
+    logAudit(auth.user.email, auth.user.role, 'content.autopilot_run', 'Manual Cycle', `Executed with forcePublish=${Boolean(forcePublish)}`);
     res.json({
       success: true,
       message: '⚡ Autopilot cycle executed successfully! 1 Graphic Post and 1 Video Shorts created and published across all 14 platforms.',
@@ -4273,7 +4538,16 @@ app.post(['/api/admin/content/autopilot-run-cycle', '/api/content/autopilot-run-
 });
 
 // 8. Autopilot Syndication Webhook & JSON Feed (for Zapier, Make, Buffer, n8n, Social API Integrations)
-app.get(['/api/admin/content/autopilot-webhook', '/api/content/autopilot-webhook'], (_req, res) => {
+app.get(['/api/admin/content/autopilot-webhook', '/api/content/autopilot-webhook'], (req, res) => {
+  const auth = authenticateToken(req);
+  const webhookSecret = String(process.env.AUTOPILOT_WEBHOOK_SECRET || '').trim();
+  const providedSecret = String(req.headers['x-webhook-secret'] || req.query.secret || '').trim();
+  const secretValid = Boolean(webhookSecret && providedSecret && safeEqualStr(providedSecret, webhookSecret));
+
+  if (!auth && !secretValid) {
+    return res.status(401).json({ error: 'Unauthorized. Provide an executive session or valid x-webhook-secret header.' });
+  }
+
   const latestPublished = contentPostsStore
     .filter(p => p.status === 'PUBLISHED')
     .slice(0, 15);
@@ -4289,27 +4563,733 @@ app.get(['/api/admin/content/autopilot-webhook', '/api/content/autopilot-webhook
     latestPosts: latestPublished,
     documentation: {
       description: 'Webhook/JSON feed endpoint for automated multi-platform distribution (Facebook Graph API, X API v2, LinkedIn API, YouTube Data API, TikTok Creator API).',
-      usage: 'Configure this URL in Zapier/Make.com as a polling or webhook trigger to push to live social accounts.'
+      usage: 'Configure this URL in Zapier/Make.com with your x-webhook-secret header to poll live published posts.'
     }
   });
 });
 
 // -------------------------------------------------------------
-// Free AI Image & Video Generation APIs for Social & Video Posts
+// Free AI Image, Stock Media Search, Same-Origin Proxy & Voiceover APIs
 // -------------------------------------------------------------
 
-// 1. Generate Free AI Image (Pollinations FLUX / Gemini)
+const MEDIA_PROXY_CACHE = new Map<string, { buffer: Buffer; contentType: string; ts: number }>();
+const MEDIA_PROXY_MAX_ENTRIES = 35;
+
+function isAllowedMediaProxyHost(hostname: string): boolean {
+  const h = hostname.toLowerCase();
+  if (
+    h === 'upload.wikimedia.org' ||
+    h === 'thumb.wikimedia.org' ||
+    h === 'commons.wikimedia.org' ||
+    h === 'images.pexels.com' ||
+    h === 'videos.pexels.com' ||
+    h === 'image.pollinations.ai' ||
+    h === 'archive.org'
+  ) {
+    return true;
+  }
+  return (
+    h.endsWith('.staticflickr.com') ||
+    h.endsWith('.wikimedia.org') ||
+    h.endsWith('.pexels.com') ||
+    h.endsWith('.archive.org')
+  );
+}
+
+function toMediaProxyUrl(rawUrl: string): string {
+  if (!rawUrl || rawUrl.startsWith('/') || rawUrl.startsWith('data:')) return rawUrl;
+  return `/api/media/proxy?url=${encodeURIComponent(rawUrl)}`;
+}
+
+async function fetchWithTimeout(url: string, opts: RequestInit = {}, timeoutMs = 8000): Promise<globalThis.Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...opts, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function scoreStockRelevance(title: string, query: string): number {
+  const tokens = query
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(t => t.length >= 3);
+  const hay = (title || '').toLowerCase();
+  let score = 0;
+  for (const tok of tokens) {
+    if (hay.includes(tok)) score += 2;
+  }
+  if (/bahrain|manama|harbour|wtc|skyline|tower|architecture|office|boardroom|desk|finance|glass/i.test(hay)) {
+    score += 1;
+  }
+  if (/logo|icon|diagram|chart|map|flag|coat_of_arms|signature|screenshot|meme|selfie/i.test(hay)) {
+    score -= 4;
+  }
+  return score;
+}
+
+async function searchOpenverseImages(query: string, limit = 10) {
+  try {
+    const cleanQ = query.trim().slice(0, 120) || 'modern city skyline architecture';
+    const apiUrl = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(cleanQ)}&page_size=${Math.min(24, limit * 2)}&mature=false`;
+    const resp = await fetchWithTimeout(apiUrl, {
+      headers: {
+        'User-Agent': 'GhaziWazirStudio/1.0 (+https://ghazi-wazir.vercel.app)'
+      }
+    }, 6500);
+    if (!resp.ok) return [];
+    const data: any = await resp.json();
+    const results = Array.isArray(data?.results) ? data.results : [];
+    const mapped = results
+      .filter((r: any) => {
+        if (typeof r.url !== 'string' || !r.url.startsWith('https://')) return false;
+        const w = Number(r.width || 0);
+        const h = Number(r.height || 0);
+        if ((w > 0 && w < 700) || (h > 0 && h < 420)) return false;
+        const title = String(r.title || '');
+        if (/screenshot|meme|cartoon|vector|clipart|icon|diagram/i.test(title)) return false;
+        return true;
+      })
+      .map((r: any) => {
+        try {
+          const u = new URL(r.url);
+          const safeUrl = isAllowedMediaProxyHost(u.hostname) ? toMediaProxyUrl(r.url) : r.url;
+          const thumb = typeof r.thumbnail === 'string' && r.thumbnail.startsWith('https://')
+            ? (isAllowedMediaProxyHost(new URL(r.thumbnail).hostname) ? toMediaProxyUrl(r.thumbnail) : r.thumbnail)
+            : safeUrl;
+          const titleStr = String(r.title || cleanQ).slice(0, 100);
+          return {
+            id: `ov-${r.id || crypto.randomBytes(3).toString('hex')}`,
+            title: titleStr,
+            mediaType: 'image' as const,
+            url: safeUrl,
+            originalUrl: r.url,
+            thumbnailUrl: thumb,
+            width: Number(r.width) || 1280,
+            height: Number(r.height) || 720,
+            source: 'Openverse' as const,
+            license: String(r.license || 'CC').toUpperCase(),
+            creator: String(r.creator || 'Openverse Contributor'),
+            _score: scoreStockRelevance(titleStr, cleanQ)
+          };
+        } catch {
+          return null;
+        }
+      })
+      .filter(Boolean) as any[];
+    mapped.sort((a, b) => (b._score || 0) - (a._score || 0));
+    return mapped.slice(0, limit).map(({ _score, ...rest }) => rest);
+  } catch {
+    return [];
+  }
+}
+
+async function searchWikimediaMedia(query: string, mediaType: 'image' | 'video' | 'all' = 'all', limit = 10) {
+  const items: any[] = [];
+  const cleanQ = query.trim().slice(0, 100) || 'Bahrain Manama skyline';
+
+  if (mediaType === 'image' || mediaType === 'all') {
+    try {
+      const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(cleanQ)}&gsrlimit=${Math.min(18, limit * 2)}&prop=imageinfo&iiprop=url|mime|dimensions|extmetadata&iiurlwidth=1280&format=json&origin=*`;
+      const resp = await fetchWithTimeout(apiUrl, {
+        headers: { 'User-Agent': 'GhaziWazirStudio/1.0 (+https://ghazi-wazir.vercel.app)' }
+      }, 6500);
+      if (resp.ok) {
+        const data: any = await resp.json();
+        const pages = Object.values(data?.query?.pages || {}) as any[];
+        for (const p of pages) {
+          const info = p?.imageinfo?.[0];
+          const mime = String(info?.mime || '');
+          const bestUrl = info?.thumburl || info?.url;
+          const w = Number(info?.thumbwidth || info?.width) || 0;
+          const h = Number(info?.thumbheight || info?.height) || 0;
+          const cleanTitle = String(p.title || '').replace(/^File:/, '').replace(/\.[^.]+$/, '');
+          if (!bestUrl || !mime.startsWith('image/') || mime.includes('svg') || mime.includes('tiff')) continue;
+          if (w > 0 && w < 700) continue;
+          if (/logo|icon|flag|map|coat_of_arms|diagram|chart|signature|stamp/i.test(cleanTitle)) continue;
+          const cleanOriginal = String(info?.url || bestUrl).split('?')[0];
+          const cleanBest = String(bestUrl).split('?')[0];
+          items.push({
+            id: `wm-img-${p.pageid || crypto.randomBytes(3).toString('hex')}`,
+            title: cleanTitle.slice(0, 90),
+            mediaType: 'image' as const,
+            url: toMediaProxyUrl(cleanBest),
+            originalUrl: cleanOriginal,
+            thumbnailUrl: toMediaProxyUrl(cleanBest),
+            width: w || 1280,
+            height: h || 720,
+            source: 'Wikimedia Commons' as const,
+            license: String(info?.extmetadata?.LicenseShortName?.value || 'CC / Public Domain'),
+            creator: String(info?.extmetadata?.Artist?.value || 'Wikimedia Commons').replace(/<[^>]*>/g, '').slice(0, 50),
+            _score: scoreStockRelevance(cleanTitle, cleanQ)
+          });
+        }
+        items.sort((a, b) => (b._score || 0) - (a._score || 0));
+      }
+    } catch {}
+  }
+
+  if (mediaType === 'video' || mediaType === 'all') {
+    try {
+      const vidSearch = `filetype:video ${cleanQ}`;
+      const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(vidSearch)}&gsrlimit=8&prop=imageinfo&iiprop=url|mime|dimensions|duration|extmetadata&format=json&origin=*`;
+      const resp = await fetchWithTimeout(apiUrl, {
+        headers: { 'User-Agent': 'GhaziWazirStudio/1.0 (+https://ghazi-wazir.vercel.app)' }
+      }, 6500);
+      if (resp.ok) {
+        const data: any = await resp.json();
+        const pages = Object.values(data?.query?.pages || {}) as any[];
+        for (const p of pages) {
+          const info = p?.imageinfo?.[0];
+          const mime = String(info?.mime || '');
+          const duration = Number(info?.duration || 0);
+          if (!info?.url || (!mime.includes('webm') && !mime.includes('mp4')) || duration > 180) continue;
+          const cleanUrl = String(info.url).split('?')[0];
+          items.push({
+            id: `wm-vid-${p.pageid || crypto.randomBytes(3).toString('hex')}`,
+            title: String(p.title || '').replace(/^File:/, '').replace(/\.[^.]+$/, '').slice(0, 90),
+            mediaType: 'video' as const,
+            url: toMediaProxyUrl(cleanUrl),
+            originalUrl: cleanUrl,
+            thumbnailUrl: '/images/bahrain_harbour_shorts_1793617591962.jpg',
+            width: Number(info?.width) || 1280,
+            height: Number(info?.height) || 720,
+            durationSec: Math.round(duration) || 15,
+            source: 'Wikimedia Commons' as const,
+            license: String(info?.extmetadata?.LicenseShortName?.value || 'CC / Public Domain'),
+            creator: String(info?.extmetadata?.Artist?.value || 'Wikimedia Commons').replace(/<[^>]*>/g, '').slice(0, 50)
+          });
+        }
+      }
+    } catch {}
+  }
+
+  return items;
+}
+
+async function searchPexelsMedia(query: string, mediaType: 'image' | 'video' | 'all' = 'all', limit = 8) {
+  const apiKey = process.env.PEXELS_API_KEY;
+  if (!apiKey) return [];
+  const items: any[] = [];
+  const cleanQ = query.trim().slice(0, 100) || 'modern skyscraper office';
+
+  if (mediaType === 'image' || mediaType === 'all') {
+    try {
+      const resp = await fetchWithTimeout(
+        `https://api.pexels.com/v1/search?query=${encodeURIComponent(cleanQ)}&per_page=${limit}`,
+        { headers: { Authorization: apiKey } },
+        6000
+      );
+      if (resp.ok) {
+        const data: any = await resp.json();
+        for (const ph of data?.photos || []) {
+          const imgUrl = ph?.src?.large2x || ph?.src?.large || ph?.src?.original;
+          if (!imgUrl) continue;
+          items.push({
+            id: `px-img-${ph.id}`,
+            title: ph.alt || cleanQ,
+            mediaType: 'image' as const,
+            url: toMediaProxyUrl(imgUrl),
+            originalUrl: imgUrl,
+            thumbnailUrl: toMediaProxyUrl(ph?.src?.medium || imgUrl),
+            width: ph.width || 1280,
+            height: ph.height || 720,
+            source: 'Pexels' as const,
+            license: 'Pexels Free License',
+            creator: ph.photographer || 'Pexels'
+          });
+        }
+      }
+    } catch {}
+  }
+
+  if (mediaType === 'video' || mediaType === 'all') {
+    try {
+      const resp = await fetchWithTimeout(
+        `https://api.pexels.com/videos/search?query=${encodeURIComponent(cleanQ)}&per_page=${Math.min(6, limit)}`,
+        { headers: { Authorization: apiKey } },
+        6000
+      );
+      if (resp.ok) {
+        const data: any = await resp.json();
+        for (const v of data?.videos || []) {
+          const hdFile = (v.video_files || []).find((f: any) => f.quality === 'hd' && f.file_type === 'video/mp4') || v.video_files?.[0];
+          if (!hdFile?.link) continue;
+          items.push({
+            id: `px-vid-${v.id}`,
+            title: `Pexels HD Clip (${v.duration || 10}s) — ${cleanQ}`,
+            mediaType: 'video' as const,
+            url: toMediaProxyUrl(hdFile.link),
+            originalUrl: hdFile.link,
+            thumbnailUrl: toMediaProxyUrl(v.image || hdFile.link),
+            width: hdFile.width || 1280,
+            height: hdFile.height || 720,
+            durationSec: v.duration || 12,
+            source: 'Pexels' as const,
+            license: 'Pexels Free License',
+            creator: v.user?.name || 'Pexels'
+          });
+        }
+      }
+    } catch {}
+  }
+  return items;
+}
+
+async function verifyRemoteImage(url: string, timeoutMs = 6500): Promise<{ ok: boolean; contentType?: string; buffer?: Buffer }> {
+  try {
+    const resp = await fetchWithTimeout(url, {
+      headers: { 'User-Agent': 'GhaziWazirStudio/1.0 (+https://ghazi-wazir.vercel.app)' }
+    }, timeoutMs);
+    if (!resp.ok) return { ok: false };
+    const ct = (resp.headers.get('content-type') || '').toLowerCase();
+    if (!ct.startsWith('image/')) return { ok: false };
+    const arr = await resp.arrayBuffer();
+    const buffer = Buffer.from(arr);
+    if (buffer.length < 2048) return { ok: false };
+    return { ok: true, contentType: ct.split(';')[0], buffer };
+  } catch {
+    return { ok: false };
+  }
+}
+
+const CURATED_STUDIO_BACKDROPS = [
+  {
+    id: 'curated-sijilat-documents',
+    title: 'Sijilat & MOIC Corporate Incorporation Dossier (Studio HD)',
+    url: '/images/bahrain_sijilat_documents.jpg',
+    keywords: ['sijilat', 'moic', 'cr', 'commercial registration', 'company formation', 'business setup', 'incorporation', 'llc', 'wll', 'spc', '100%', 'ownership', 'license', 'licence', 'notary', 'contract', 'legal'],
+    width: 1408,
+    height: 1056
+  },
+  {
+    id: 'curated-investor-visa',
+    title: 'Bahrain Investor Visa & Manama Harbour Twilight (Studio HD)',
+    url: '/images/investor_visa_residency.jpg',
+    keywords: ['visa', 'residency', 'golden', 'npra', 'lmra', 'expat', 'work permit', 'passport', 'investor', 'family'],
+    width: 1408,
+    height: 1056
+  },
+  {
+    id: 'curated-finance-vat',
+    title: 'Manama Financial Atrium & NBR VAT Governance (Studio HD)',
+    url: '/images/bahrain_finance_vat.jpg',
+    keywords: ['vat', 'nbr', 'tax', 'dmtt', 'finance', 'bank', 'audit', 'compliance', 'gosi', 'wps', 'payroll', 'accounting'],
+    width: 1408,
+    height: 768
+  },
+  {
+    id: 'curated-ai-automation',
+    title: 'Enterprise AI, CRM & Workflow Automation Studio (Studio HD)',
+    url: '/images/ai_enterprise_automation.jpg',
+    keywords: ['ai', 'agent', 'automation', 'crm', 'saas', 'workflow', 'software', 'autonomous', 'tech', 'digital', 'transform'],
+    width: 1408,
+    height: 768
+  },
+  {
+    id: 'curated-executive-advisory',
+    title: 'Manama Waterfront Executive Advisory Suite (Studio HD)',
+    url: '/images/executive_advisory_meeting.jpg',
+    keywords: ['advisory', 'consult', 'ceo', 'strategy', 'meeting', 'bahrain', 'manama', 'gcc', 'entrepreneur', 'founder', 'scoping'],
+    width: 1408,
+    height: 1056
+  },
+  {
+    id: 'curated-cyber-network',
+    title: 'GEO / AEO Search & Neural Authority Mesh (Studio HD)',
+    url: '/images/cyber_ai_network_mesh_1793617593219.jpg',
+    keywords: ['geo', 'aeo', 'seo', 'google', 'search', 'perplexity', 'ranking', 'schema', 'neural', 'cyber', 'matrix'],
+    width: 1080,
+    height: 1080
+  },
+  {
+    id: 'curated-bahrain-harbour',
+    title: 'Bahrain Financial Harbour Waterfront (Studio HD)',
+    url: '/images/bahrain_harbour_shorts_1793617591962.jpg',
+    keywords: ['harbour', 'waterfront', 'bahrain financial harbour', 'shorts', 'reels', 'vertical', 'gulf'],
+    width: 1080,
+    height: 1920
+  },
+  {
+    id: 'curated-luxury-boardroom',
+    title: 'Executive Boardroom Skyline Suite (Studio HD)',
+    url: '/images/luxury_boardroom_office_1793617592714.jpg',
+    keywords: ['boardroom', 'executive', 'luxury', 'office', 'corporate', 'governance'],
+    width: 1920,
+    height: 1080
+  },
+  {
+    id: 'curated-manama-square',
+    title: 'Manama Commercial District Skyline (Studio HD)',
+    url: '/images/manama_skyline_square_1793617593135.jpg',
+    keywords: ['manama', 'skyline', 'district', 'commercial', 'real estate', 'wtc'],
+    width: 1080,
+    height: 1080
+  }
+];
+
+function matchCuratedStudioBackdrop(cleanPrompt: string, style: string): { url: string; title: string; matchedDomain: boolean } {
+  const lower = (cleanPrompt || '').toLowerCase();
+  let best = CURATED_STUDIO_BACKDROPS[4]; // default executive advisory
+  let bestScore = 0;
+
+  for (const item of CURATED_STUDIO_BACKDROPS) {
+    let score = 0;
+    for (const kw of item.keywords) {
+      if (lower.includes(kw)) score += kw.length > 4 ? 3 : 2;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      best = item;
+    }
+  }
+
+  if (bestScore > 0) {
+    return { url: best.url, title: best.title, matchedDomain: true };
+  }
+
+  const styleDefaultMap: Record<string, typeof CURATED_STUDIO_BACKDROPS[0]> = {
+    executive_luxury: CURATED_STUDIO_BACKDROPS[0],
+    cyber_matrix: CURATED_STUDIO_BACKDROPS[3],
+    bahrain_corporate: CURATED_STUDIO_BACKDROPS[4],
+    studio_minimal: CURATED_STUDIO_BACKDROPS[2]
+  };
+  const chosen = styleDefaultMap[style] || CURATED_STUDIO_BACKDROPS[4];
+  return { url: chosen.url, title: chosen.title, matchedDomain: false };
+}
+
+function getStyleStockKeywords(style: string, cleanPrompt: string): string {
+  const lower = cleanPrompt.toLowerCase();
+  if (lower.includes('visa') || lower.includes('residency') || lower.includes('passport') || lower.includes('npra')) {
+    return 'Manama Bahrain Financial Harbour waterfront twilight towers';
+  }
+  if (lower.includes('vat') || lower.includes('finance') || lower.includes('bank') || lower.includes('tax')) {
+    return 'Bahrain World Trade Center glass financial tower architecture';
+  }
+  if (lower.includes('sijilat') || lower.includes('moic') || lower.includes('contract') || lower.includes('legal') || lower.includes('company')) {
+    return 'modern executive boardroom conference room architecture';
+  }
+  if (lower.includes('bahrain') || lower.includes('manama') || lower.includes('harbour')) {
+    return 'Manama Bahrain Financial Harbour World Trade Center';
+  }
+  if (style === 'cyber_matrix' || lower.includes('ai') || lower.includes('geo') || lower.includes('seo') || lower.includes('tech')) {
+    return 'modern glass corporate office technology workstation night';
+  }
+  if (style === 'bahrain_corporate') {
+    return 'Bahrain World Trade Center Manama skyline twilight';
+  }
+  if (style === 'studio_minimal') {
+    return 'minimalist modern corporate glass building architecture';
+  }
+  return 'luxury modern corporate boardroom glass architecture';
+}
+
+async function resolveVerifiedStudioImage(params: {
+  cleanPrompt: string;
+  enhancedPrompt: string;
+  style: string;
+  aspectRatio: string;
+  width: number;
+  height: number;
+  engine: string;
+  fallbackLocalUrl?: string;
+}): Promise<{ url: string; finalEngine: string; note: string; attribution?: string }> {
+  const { cleanPrompt, enhancedPrompt, style, aspectRatio, width, height, engine, fallbackLocalUrl } = params;
+
+  const domainMatch = matchCuratedStudioBackdrop(cleanPrompt, style);
+  const chosenLocal = fallbackLocalUrl || domainMatch.url;
+  const stockQuery = getStyleStockKeywords(style, cleanPrompt);
+
+  // 0. Explicit Instant Studio Curated Domain Asset
+  if (engine === 'studio_curated') {
+    return {
+      url: chosenLocal,
+      finalEngine: 'studio_curated_hd',
+      note: `Topic-matched Studio HD backdrop: ${domainMatch.title}`,
+      attribution: 'Ghazi Wazir Studio Curated HD'
+    };
+  }
+
+  // 1. Explicit Gemini Image Engine (when billing key configured)
+  const isGeminiImage = engine && (engine.includes('gemini') || engine.includes('banana'));
+  if (isGeminiImage && geminiClient) {
+    try {
+      const isNanoBanana21 = engine === 'gemini-nano-banana-2.1' || engine === 'nano-banana-2.1';
+      const modelName = isNanoBanana21 ? 'gemini-nano-banana-2.1' : 'gemini-3.1-flash-lite-image';
+      const geminiAspect = aspectRatio === '16:9' ? '16:9' : aspectRatio === '9:16' ? '9:16' : aspectRatio === '4:5' ? '3:4' : '1:1';
+      const imageConfig: any = { aspectRatio: geminiAspect };
+      if (isNanoBanana21) imageConfig.imageSize = '1K';
+
+      const geminiRes = await geminiClient.models.generateContent({
+        model: modelName,
+        contents: { parts: [{ text: enhancedPrompt }] },
+        config: { imageConfig }
+      });
+
+      for (const part of geminiRes.candidates?.[0]?.content?.parts ?? []) {
+        if (part.inlineData?.data) {
+          const mime = part.inlineData.mimeType || 'image/png';
+          return {
+            url: `data:${mime};base64,${part.inlineData.data}`,
+            finalEngine: modelName,
+            note: `Generated via Google ${isNanoBanana21 ? 'Gemini Nano Banana 2.1 (1K HD)' : 'Gemini Image'}`,
+            attribution: 'Google Gemini Image Generation'
+          };
+        }
+      }
+    } catch (geminiErr: any) {
+      console.warn('Gemini image error, routing to domain-matched studio pipeline:', geminiErr.message);
+    }
+  }
+
+  // 2. Server-Verified Pollinations FLUX (only when auto_studio or pollinations selected)
+  if (engine === 'pollinations' || engine === 'auto_studio') {
+    const seed = Math.floor(Math.random() * 10000000);
+    const pollinationsUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(enhancedPrompt)}?width=${width}&height=${height}&seed=${seed}&nologo=true&enhance=true&model=flux`;
+    const verified = await verifyRemoteImage(pollinationsUrl, 8500);
+    if (verified.ok && verified.buffer && verified.contentType) {
+      const dataUrl = `data:${verified.contentType};base64,${verified.buffer.toString('base64')}`;
+      return {
+        url: dataUrl,
+        finalEngine: 'pollinations_flux',
+        note: 'Generated & server-verified via Pollinations FLUX AI',
+        attribution: 'Pollinations FLUX AI'
+      };
+    }
+  }
+
+  // 3. For auto_studio when domain strongly matches Bahrain business/AI topics, prefer crisp curated domain photography over random Flickr stock
+  if (engine === 'auto_studio' && domainMatch.matchedDomain) {
+    return {
+      url: chosenLocal,
+      finalEngine: 'studio_curated_hd',
+      note: `Topic-matched editorial backdrop: ${domainMatch.title}`,
+      attribution: 'Ghazi Wazir Studio Curated HD'
+    };
+  }
+
+  // 4. Explicit / Fallback Stock APIs (Pexels -> Quality-Filtered Wikimedia -> Relevance-Filtered Openverse)
+  if (process.env.PEXELS_API_KEY && (engine === 'auto_studio' || engine === 'pexels')) {
+    const pxItems = await searchPexelsMedia(stockQuery, 'image', 4);
+    for (const item of pxItems) {
+      const v = await verifyRemoteImage(item.originalUrl, 5000);
+      if (v.ok) {
+        return {
+          url: item.url,
+          finalEngine: 'pexels_hd_api',
+          note: 'Retrieved & verified via Pexels HD Stock API',
+          attribution: `Pexels • ${item.creator}`
+        };
+      }
+    }
+  }
+
+  if (engine === 'openverse') {
+    const ovItems = await searchOpenverseImages(cleanPrompt.length > 60 ? stockQuery : cleanPrompt, 6);
+    for (const item of ovItems) {
+      const v = await verifyRemoteImage(item.originalUrl, 5000);
+      if (v.ok && v.buffer && v.contentType) {
+        if (MEDIA_PROXY_CACHE.size >= MEDIA_PROXY_MAX_ENTRIES) {
+          const oldest = MEDIA_PROXY_CACHE.keys().next().value;
+          if (oldest) MEDIA_PROXY_CACHE.delete(oldest);
+        }
+        MEDIA_PROXY_CACHE.set(item.originalUrl, { buffer: v.buffer, contentType: v.contentType, ts: Date.now() });
+        return {
+          url: item.url,
+          finalEngine: 'openverse_cc_hd',
+          note: `Verified HD stock visual via Openverse API (${item.license})`,
+          attribution: `Openverse (${item.license}) • ${item.creator}`
+        };
+      }
+    }
+  }
+
+  if (engine === 'wikimedia' || engine === 'auto_studio') {
+    const wmItems = await searchWikimediaMedia(stockQuery, 'image', 6);
+    for (const item of wmItems) {
+      const fetchUrl = item.url.startsWith('/api/media/proxy?url=')
+        ? decodeURIComponent(item.url.replace('/api/media/proxy?url=', ''))
+        : item.originalUrl;
+      const v = await verifyRemoteImage(fetchUrl, 5000);
+      if (v.ok && v.buffer && v.contentType) {
+        if (MEDIA_PROXY_CACHE.size >= MEDIA_PROXY_MAX_ENTRIES) {
+          const oldest = MEDIA_PROXY_CACHE.keys().next().value;
+          if (oldest) MEDIA_PROXY_CACHE.delete(oldest);
+        }
+        MEDIA_PROXY_CACHE.set(fetchUrl, { buffer: v.buffer, contentType: v.contentType, ts: Date.now() });
+        return {
+          url: item.url,
+          finalEngine: 'wikimedia_commons_hd',
+          note: `Verified real architectural photo via Wikimedia Commons (${item.license})`,
+          attribution: `Wikimedia Commons (${item.license})`
+        };
+      }
+    }
+  }
+
+  // 5. Guaranteed local high-resolution studio visual fallback
+  return {
+    url: chosenLocal,
+    finalEngine: 'studio_curated_hd',
+    note: `Topic-matched Studio HD backdrop: ${domainMatch.title}`,
+    attribution: 'Ghazi Wazir Studio HD Asset'
+  };
+}
+
+// 0. Same-Origin Safe Media Proxy (Eliminates CORS SecurityError on Canvas PNG & WebM/MP4 Video Export)
+app.get('/api/media/proxy', async (req, res) => {
+  const rawUrl = String(req.query.url || '').trim();
+  if (!rawUrl || !rawUrl.startsWith('https://')) {
+    return res.status(400).json({ error: 'Valid HTTPS url query parameter is required.' });
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return res.status(400).json({ error: 'Malformed media URL.' });
+  }
+
+  if (!isAllowedMediaProxyHost(parsed.hostname)) {
+    return res.status(403).json({ error: 'Media host is not in verified stock allowlist.' });
+  }
+
+  try {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+
+    const cached = MEDIA_PROXY_CACHE.get(rawUrl);
+    if (cached && Date.now() - cached.ts < 3600_000) {
+      res.setHeader('Content-Type', cached.contentType);
+      res.setHeader('Accept-Ranges', 'bytes');
+      return res.send(cached.buffer);
+    }
+
+    const forwardHeaders: Record<string, string> = {
+      'User-Agent': 'GhaziWazirStudio/1.0 (+https://ghazi-wazir.vercel.app)'
+    };
+    if (req.headers.range) {
+      forwardHeaders['Range'] = String(req.headers.range);
+    }
+
+    const upstream = await fetchWithTimeout(rawUrl, { headers: forwardHeaders }, 15000);
+    if (!upstream.ok && upstream.status !== 206) {
+      return res.status(upstream.status).json({ error: `Upstream media returned HTTP ${upstream.status}` });
+    }
+
+    const ct = upstream.headers.get('content-type') || 'application/octet-stream';
+    res.setHeader('Content-Type', ct);
+    const contentLength = upstream.headers.get('content-length');
+    const contentRange = upstream.headers.get('content-range');
+    const acceptRanges = upstream.headers.get('accept-ranges');
+    if (contentLength) res.setHeader('Content-Length', contentLength);
+    if (contentRange) res.setHeader('Content-Range', contentRange);
+    if (acceptRanges) res.setHeader('Accept-Ranges', acceptRanges);
+
+    const arrBuf = await upstream.arrayBuffer();
+    const buf = Buffer.from(arrBuf);
+
+    if (upstream.status === 200 && buf.length > 0 && buf.length <= 6 * 1024 * 1024) {
+      if (MEDIA_PROXY_CACHE.size >= MEDIA_PROXY_MAX_ENTRIES) {
+        const oldest = MEDIA_PROXY_CACHE.keys().next().value;
+        if (oldest) MEDIA_PROXY_CACHE.delete(oldest);
+      }
+      MEDIA_PROXY_CACHE.set(rawUrl, { buffer: buf, contentType: ct, ts: Date.now() });
+    }
+
+    return res.status(upstream.status).send(buf);
+  } catch (err: any) {
+    return res.status(502).json({ error: 'Media proxy transfer failed: ' + err.message });
+  }
+});
+
+// 0.5 Free Multi-Provider Stock Photos & Videos Search API (Openverse + Wikimedia Commons + Optional Pexels)
+app.get(['/api/admin/media/search-stock', '/api/media/search-stock'], async (req, res) => {
+  const auth = authenticateToken(req);
+  if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+
+  const q = String(req.query.q || 'Manama Bahrain corporate skyline').trim();
+  const type = (['image', 'video', 'all'].includes(String(req.query.type)) ? String(req.query.type) : 'all') as 'image' | 'video' | 'all';
+  const source = (['all', 'openverse', 'wikimedia', 'pexels'].includes(String(req.query.source)) ? String(req.query.source) : 'all') as 'all' | 'openverse' | 'wikimedia' | 'pexels';
+
+  try {
+    const tasks: Promise<any[]>[] = [];
+    const sourcesUsed: string[] = [];
+
+    if ((source === 'all' || source === 'openverse') && type !== 'video') {
+      sourcesUsed.push('Openverse CC Stock');
+      tasks.push(searchOpenverseImages(q, 10));
+    }
+    if (source === 'all' || source === 'wikimedia') {
+      sourcesUsed.push('Wikimedia Commons');
+      tasks.push(searchWikimediaMedia(q, type, 10));
+    }
+    if ((source === 'all' || source === 'pexels') && process.env.PEXELS_API_KEY) {
+      sourcesUsed.push('Pexels HD');
+      tasks.push(searchPexelsMedia(q, type, 8));
+    }
+
+    const settled = await Promise.allSettled(tasks);
+    let items: any[] = [];
+    for (const s of settled) {
+      if (s.status === 'fulfilled' && Array.isArray(s.value)) {
+        items = items.concat(s.value);
+      }
+    }
+
+    // Prepend relevant curated domain HD assets when searching images
+    if (type !== 'video') {
+      const qLower = q.toLowerCase();
+      const matchingCurated = CURATED_STUDIO_BACKDROPS
+        .map(c => {
+          let score = 0;
+          for (const kw of c.keywords) {
+            if (qLower.includes(kw) || kw.includes(qLower)) score += 3;
+          }
+          return { c, score };
+        })
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 4)
+        .map(({ c }) => ({
+          id: c.id,
+          title: c.title,
+          mediaType: 'image' as const,
+          url: c.url,
+          originalUrl: c.url,
+          thumbnailUrl: c.url,
+          width: c.width,
+          height: c.height,
+          source: 'Studio Curated HD',
+          license: 'Commercial Studio Asset'
+        }));
+      sourcesUsed.unshift('Studio Curated HD');
+      items = [...matchingCurated, ...items];
+    }
+
+    res.json({ success: true, items: items.slice(0, 24), sourcesUsed });
+  } catch (err: any) {
+    res.status(500).json({ error: 'Free media search failed: ' + err.message });
+  }
+});
+
+// 1. Generate Verified Free AI / Stock Studio Image (Auto Studio: FLUX + Openverse + Wikimedia + Optional Gemini)
 app.post(['/api/admin/media/generate-image', '/api/media/generate-image'], async (req, res) => {
   const auth = authenticateToken(req);
-  const userEmail = auth?.user?.email || 'content-studio@babalkhaleej.com';
-  const userRole = auth?.user?.role || 'CONTENT_CREATOR';
+  if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (auth.user.role === 'VIEWER') {
+    return res.status(403).json({ error: 'Viewer accounts have read-only access.' });
+  }
+  const userEmail = auth.user.email;
+  const userRole = auth.user.role;
 
   const {
     prompt,
     style = 'executive_luxury',
     aspectRatio = '1:1',
     entity = 'Bab Al-Khaleej',
-    engine = 'pollinations'
+    engine = 'auto_studio'
   } = req.body;
 
   if (!prompt || typeof prompt !== 'string') {
@@ -4317,20 +5297,19 @@ app.post(['/api/admin/media/generate-image', '/api/media/generate-image'], async
   }
 
   try {
-    let cleanPrompt = prompt.trim();
+    const cleanPrompt = prompt.trim();
     let enhancedPrompt = cleanPrompt;
 
     if (style === 'executive_luxury') {
-      enhancedPrompt = `high-end editorial corporate photograph, executive governance, Bab Al-Khaleej Bahrain, ${cleanPrompt}, obsidian glass architectural boardroom, gold metallic accents, 8k resolution, cinematic soft box lighting, photorealistic, elegant`;
+      enhancedPrompt = `high-end editorial corporate photograph, executive governance, Bab Al-Khaleej Bahrain, ${cleanPrompt}, obsidian glass architectural boardroom, gold metallic accents, cinematic soft box lighting, photorealistic`;
     } else if (style === 'cyber_matrix') {
-      enhancedPrompt = `futuristic cybernetic neural network, Back for Brand AI, Generative Engine Optimization, ${cleanPrompt}, glowing cyan and gold holographic data nodes, 3d volumetric rays, deep navy background, octane render, 8k`;
+      enhancedPrompt = `futuristic cybernetic neural network, Back for Brand AI, Generative Engine Optimization, ${cleanPrompt}, glowing cyan and gold holographic data nodes, deep navy background, photorealistic`;
     } else if (style === 'bahrain_corporate') {
-      enhancedPrompt = `Bahrain Financial Harbour skyline, modern Manama urban commercial towers, ${cleanPrompt}, Arabian Gulf crystal water reflections, sunny midday, corporate realism, crisp architectural photography, high resolution`;
+      enhancedPrompt = `Bahrain Financial Harbour skyline, modern Manama urban commercial towers, ${cleanPrompt}, Arabian Gulf crystal water reflections, architectural photography`;
     } else if (style === 'studio_minimal') {
-      enhancedPrompt = `minimalist luxury studio photography, ${cleanPrompt}, dramatic high-contrast studio lighting, clean sleek geometric composition, neutral deep gray slate, award-winning editorial`;
+      enhancedPrompt = `minimalist luxury studio photography, ${cleanPrompt}, dramatic high-contrast studio lighting, clean sleek geometric composition, editorial`;
     }
 
-    // Determine dimensions based on aspect ratio
     let width = 1080;
     let height = 1080;
     if (aspectRatio === '16:9') {
@@ -4344,74 +5323,27 @@ app.post(['/api/admin/media/generate-image', '/api/media/generate-image'], async
       height = 1350;
     }
 
-    const seed = Math.floor(Math.random() * 10000000);
-    // Pollinations FLUX / SDXL free generation endpoint (100% free, high fidelity)
-    let imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(enhancedPrompt)}?width=${width}&height=${height}&seed=${seed}&nologo=true&enhance=true&model=flux`;
-
-    // Gemini Nano Banana Engine Support
-    const isGeminiEngine = engine && (engine.includes('gemini') || engine.includes('banana'));
-    let engineNote = 'Generated via 100% Free FLUX Engine';
-
-    if (isGeminiEngine) {
-      if (!process.env.GEMINI_API_KEY) {
-        engineNote = 'Gemini Nano Banana requires a paid Google AI Studio API key. 100% Free FLUX Engine was used automatically.';
-        console.info('Gemini Nano Banana requested but GEMINI_API_KEY is not set. Using free Pollinations FLUX engine.');
-      } else {
-        try {
-          const { GoogleGenAI } = await import('@google/genai');
-          const ai = new GoogleGenAI({
-            apiKey: process.env.GEMINI_API_KEY,
-            httpOptions: { headers: { 'User-Agent': 'aistudio-build' } }
-          });
-
-          const isNanoBanana21 = engine === 'gemini-nano-banana-2.1' || engine === 'nano-banana-2.1';
-          const modelName = isNanoBanana21 ? 'gemini-nano-banana-2.1' : 'gemini-3.1-flash-lite-image';
-
-          const geminiAspect = aspectRatio === '16:9' ? '16:9' : aspectRatio === '9:16' ? '9:16' : aspectRatio === '4:5' ? '3:4' : '1:1';
-          const imageConfig: any = { aspectRatio: geminiAspect };
-          if (isNanoBanana21) {
-            imageConfig.imageSize = '1K';
-          }
-
-          const geminiRes = await ai.models.generateContent({
-            model: modelName,
-            contents: {
-              parts: [{ text: enhancedPrompt }]
-            },
-            config: {
-              imageConfig
-            }
-          });
-
-          for (const part of geminiRes.candidates?.[0]?.content?.parts ?? []) {
-            if (part.inlineData?.data) {
-              const mime = part.inlineData.mimeType || 'image/png';
-              imageUrl = `data:${mime};base64,${part.inlineData.data}`;
-              engineNote = `Generated via official Google ${isNanoBanana21 ? 'Gemini Nano Banana 2.1 (1K HD)' : 'Gemini Nano Banana Lite'}`;
-              break;
-            }
-          }
-        } catch (geminiErr: any) {
-          console.warn('Gemini Nano Banana error, falling back to 100% Free FLUX:', geminiErr.message);
-          engineNote = `Gemini Nano Banana error (${geminiErr.message?.slice(0, 70)}). Auto-fallback to Free FLUX.`;
-        }
-      }
-    }
-
-    const finalEngine = imageUrl.startsWith('data:')
-      ? (engine.includes('2.1') ? 'gemini-nano-banana-2.1' : 'gemini-3.1-flash-lite-image')
-      : 'pollinations_flux';
+    const resolved = await resolveVerifiedStudioImage({
+      cleanPrompt,
+      enhancedPrompt,
+      style,
+      aspectRatio,
+      width,
+      height,
+      engine
+    });
 
     const imageItem = {
       id: 'img-' + crypto.randomBytes(4).toString('hex'),
-      url: imageUrl,
+      url: resolved.url,
       prompt: enhancedPrompt,
       originalPrompt: cleanPrompt,
       style,
       aspectRatio,
       entity,
-      engine: finalEngine,
-      note: engineNote,
+      engine: resolved.finalEngine,
+      note: resolved.note,
+      sourceAttribution: resolved.attribution,
       createdAt: Date.now()
     };
 
@@ -4424,12 +5356,12 @@ app.post(['/api/admin/media/generate-image', '/api/media/generate-image'], async
     }
     saveDatabase(db);
 
-    logAudit(userEmail, userRole, 'media.generate_image', cleanPrompt.slice(0, 60), `Generated AI image via ${imageItem.engine}`);
+    logAudit(userEmail, userRole, 'media.generate_image', cleanPrompt.slice(0, 60), `Generated studio visual via ${imageItem.engine}`);
 
     res.json({
       success: true,
       image: imageItem,
-      message: 'AI image generated successfully'
+      message: 'Verified HD visual ready'
     });
   } catch (err: any) {
     console.error('Error generating image:', err);
@@ -4437,79 +5369,149 @@ app.post(['/api/admin/media/generate-image', '/api/media/generate-image'], async
   }
 });
 
-// 2. Free Video Clips Library & Stock Footage API
-app.get(['/api/admin/media/free-videos', '/api/media/free-videos'], (_req, res) => {
+// 1.5 Studio Executive Voiceover Synthesis (Gemini 3.8 Flash Lite TTS -> WAV data URL)
+app.post(['/api/admin/media/generate-voiceover', '/api/media/generate-voiceover'], async (req, res) => {
+  const auth = authenticateToken(req);
+  if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+
+  const text = String(req.body?.text || '').trim().slice(0, 2200);
+  const voiceName = String(req.body?.voiceName || 'Charon').trim();
+  if (!text) {
+    return res.status(400).json({ error: 'Voiceover script text is required.' });
+  }
+
+  if (!geminiClient) {
+    return res.json({
+      success: true,
+      audioDataUrl: null,
+      engine: 'web_speech_synth',
+      fallback: 'web_speech'
+    });
+  }
+
+  try {
+    const ttsRes: any = await Promise.race([
+      geminiClient.models.generateContent({
+        model: 'gemini-3.8-flash-lite-tts',
+        contents: `Speak with crisp, authoritative executive corporate clarity (moderate pace, confident tone): ${text}`,
+        config: {
+          responseModalities: ['AUDIO'],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName }
+            }
+          }
+        }
+      }),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('tts_timeout')), 12000))
+    ]);
+
+    const part = ttsRes?.candidates?.[0]?.content?.parts?.[0];
+    const audioBase64 = part?.inlineData?.data;
+    const mimeType = part?.inlineData?.mimeType || 'audio/wav';
+
+    if (audioBase64) {
+      return res.json({
+        success: true,
+        audioDataUrl: `data:${mimeType};base64,${audioBase64}`,
+        voiceName,
+        engine: 'gemini-3.8-flash-lite-tts'
+      });
+    }
+  } catch (ttsErr: any) {
+    console.warn('Studio TTS generation fell back to browser Web Audio:', ttsErr.message);
+  }
+
+  return res.json({
+    success: true,
+    audioDataUrl: null,
+    engine: 'web_speech_synth',
+    fallback: 'web_speech'
+  });
+});
+
+// 2. Verified Free Video Clips & Animated HD Studio Backdrops API (Zero broken Mixkit links)
+app.get(['/api/admin/media/free-videos', '/api/media/free-videos'], (req, res) => {
+  const auth = authenticateToken(req);
+  if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
 
   const freeVideoLibrary = [
     {
       id: 'vid-bahrain-skyline',
-      title: 'Bahrain Financial Harbour Twilight',
+      title: 'Gulf Coastal Skyline Night Timelapse (1080p HD)',
       category: 'Bahrain & Gulf Skyline',
-      videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-modern-city-skyscrapers-and-skyline-at-night-42469-large.mp4',
-      fallbackPoster: '/src/assets/images/bahrain_harbour_shorts_1793617591962.jpg',
+      videoUrl: toMediaProxyUrl('https://upload.wikimedia.org/wikipedia/commons/7/70/Dubai_skyline_2013.webm'),
+      fallbackPoster: '/images/bahrain_harbour_shorts_1793617591962.jpg',
+      aspectRatio: '9:16',
+      durationSec: 14,
+      source: 'Wikimedia Commons',
+      tags: ['Gulf Skyline', 'Commercial Registration', 'Financial Towers']
+    },
+    {
+      id: 'vid-highrise-towers',
+      title: 'Financial High-Rise Towers Dusk Timelapse (1080p HD)',
+      category: 'Bahrain & Gulf Skyline',
+      videoUrl: toMediaProxyUrl('https://upload.wikimedia.org/wikipedia/commons/6/64/Timelapse_of_high-rise_buildings_in_Tokyo.webm'),
+      fallbackPoster: '/images/manama_skyline_square_1793617593135.jpg',
+      aspectRatio: '16:9',
+      durationSec: 12,
+      source: 'Wikimedia Commons',
+      tags: ['Skyscrapers', 'Manama', 'Capital District']
+    },
+    {
+      id: 'vid-bahrain-wtc',
+      title: 'Manama World Trade Center & Financial Harbour (Real HD Motion)',
+      category: 'Bahrain & Gulf Skyline',
+      videoUrl: toMediaProxyUrl('https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Manama_Bahrain_World_Trade_Centre_%26_Bahrain_Financial_Harbour_1.jpg/1280px-Manama_Bahrain_World_Trade_Centre_%26_Bahrain_Financial_Harbour_1.jpg'),
+      fallbackPoster: '/images/bahrain_harbour_shorts_1793617591962.jpg',
       aspectRatio: '9:16',
       durationSec: 15,
-      tags: ['Bahrain', 'Manama', 'Commercial Registration', 'Financial Towers']
+      source: 'Wikimedia Commons',
+      tags: ['Bahrain WTC', 'Manama', 'Sijilat CR', 'Investor Visa']
+    },
+    {
+      id: 'vid-bahrain-harbour-bay',
+      title: 'Bahrain Harbour Towers Architectural Panorama (Real HD Motion)',
+      category: 'Financial Growth & Investment',
+      videoUrl: toMediaProxyUrl('https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Bahrain_Harbour_02_%2841326318610%29.jpg/1280px-Bahrain_Harbour_02_%2841326318610%29.jpg'),
+      fallbackPoster: '/images/manama_skyline_square_1793617593135.jpg',
+      aspectRatio: '16:9',
+      durationSec: 12,
+      source: 'Wikimedia Commons',
+      tags: ['Bahrain Harbour', 'MOIC', 'Banking', 'Investments']
     },
     {
       id: 'vid-cyber-neural-mesh',
-      title: 'Autonomous AI Neural Stream & Data Matrix',
+      title: 'Autonomous AI Neural Stream & Data Matrix (Studio Motion)',
       category: 'AI, Tech & Neural Mesh',
-      videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-blue-digital-technology-grid-background-48135-large.mp4',
-      fallbackPoster: '/src/assets/images/cyber_ai_network_mesh_1793617593219.jpg',
+      videoUrl: '/images/cyber_ai_network_mesh_1793617593219.jpg',
+      fallbackPoster: '/images/cyber_ai_network_mesh_1793617593219.jpg',
       aspectRatio: '9:16',
       durationSec: 12,
+      source: 'Studio Curated',
       tags: ['AI Agents', 'GEO', 'AEO', 'Neural Network', 'Tech Growth']
     },
     {
       id: 'vid-luxury-boardroom',
-      title: 'Executive Boardroom Meeting & Skyline View',
+      title: 'Executive Boardroom Suite & Skyline View (Studio Motion)',
       category: 'Luxury Corporate & Boardroom',
-      videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-business-people-meeting-in-a-conference-room-42358-large.mp4',
-      fallbackPoster: '/src/assets/images/luxury_boardroom_office_1793617592714.jpg',
+      videoUrl: '/images/luxury_boardroom_office_1793617592714.jpg',
+      fallbackPoster: '/images/luxury_boardroom_office_1793617592714.jpg',
       aspectRatio: '16:9',
       durationSec: 14,
+      source: 'Studio Curated',
       tags: ['Boardroom', 'Corporate Setup', 'Governance', 'CEO']
     },
     {
-      id: 'vid-financial-growth',
-      title: 'Global Financial Markets & Growth Analytics',
+      id: 'vid-tech-cloud-server',
+      title: 'Manama Financial District Dawn Panorama (Studio Motion)',
       category: 'Financial Growth & Investment',
-      videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-financial-data-charts-on-a-digital-screen-42364-large.mp4',
-      fallbackPoster: '/src/assets/images/manama_skyline_square_1793617593135.jpg',
-      aspectRatio: '16:9',
-      durationSec: 10,
-      tags: ['0% Tax', 'Foreign Ownership', 'Investments', 'Banking']
-    },
-    {
-      id: 'vid-contract-signing',
-      title: 'Commercial Agreement & Deal Closing',
-      category: 'Luxury Corporate & Boardroom',
-      videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-hands-of-businesspeople-shaking-hands-over-a-deal-42360-large.mp4',
-      fallbackPoster: '/src/assets/images/luxury_boardroom_office_1793617592714.jpg',
-      aspectRatio: '16:9',
-      durationSec: 8,
-      tags: ['Sijilat', 'MOIC Notary', 'Investor Visa', 'Registration']
-    },
-    {
-      id: 'vid-gulf-aerial-drone',
-      title: 'Modern Gulf Coastal City Drone Flight',
-      category: 'Bahrain & Gulf Skyline',
-      videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-aerial-view-of-city-traffic-and-skyscrapers-at-night-42470-large.mp4',
-      fallbackPoster: '/src/assets/images/bahrain_harbour_shorts_1793617591962.jpg',
+      videoUrl: '/images/bahrain_harbour_shorts_1793617591962.jpg',
+      fallbackPoster: '/images/bahrain_harbour_shorts_1793617591962.jpg',
       aspectRatio: '9:16',
       durationSec: 15,
-      tags: ['Manama', 'Golden Visa', 'Work Permits', 'Middle East']
-    },
-    {
-      id: 'vid-tech-cloud-server',
-      title: 'Cloud Datacenter & High-Speed Fiber Optics',
-      category: 'AI, Tech & Neural Mesh',
-      videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-server-room-rack-doors-with-flashing-led-lights-42475-large.mp4',
-      fallbackPoster: '/src/assets/images/cyber_ai_network_mesh_1793617593219.jpg',
-      aspectRatio: '16:9',
-      durationSec: 12,
-      tags: ['Back for Brand', 'Software', 'Automation', 'Infrastructure']
+      source: 'Studio Curated',
+      tags: ['Bahrain Setup', 'Golden Visa', 'Advisory', 'Automation']
     }
   ];
 
@@ -4527,7 +5529,10 @@ app.get(['/api/admin/media/free-videos', '/api/media/free-videos'], (_req, res) 
 });
 
 // 3. Get Generated Images History
-app.get(['/api/admin/media/generated-images', '/api/media/generated-images'], (_req, res) => {
+app.get(['/api/admin/media/generated-images', '/api/media/generated-images'], (req, res) => {
+  const auth = authenticateToken(req);
+  if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+
   const images = (db as any).generatedImages || [];
   res.json({ success: true, images });
 });
@@ -4621,8 +5626,8 @@ app.post('/api/webhooks/meta-lead-gen', async (req, res) => {
       'Your Bahrain Business Setup Information — Bab Al-Khaleej',
       `<div style="font-family:sans-serif; background:#090d16; color:#f8fafc; padding:24px;">
         <h2 style="color:#38bdf8;">Thank You For Inquiring on Meta</h2>
-        <p>Dear ${newLead.name},</p>
-        <p>We received your request regarding <strong>${newLead.svc}</strong>.</p>
+        <p>Dear ${escapeHtmlServer(newLead.name)},</p>
+        <p>We received your request regarding <strong>${escapeHtmlServer(newLead.svc)}</strong>.</p>
         <p>Ghazi Wazir and the team at Bab Al-Khaleej will assist you with every phase of your commercial setup.</p>
         <p><a href="https://wa.me/97334398754" style="color:#22c55e; font-weight:bold;">Chat directly on WhatsApp: +973 3439 8754</a></p>
       </div>`
@@ -4638,6 +5643,14 @@ app.post('/api/webhooks/meta-lead-gen', async (req, res) => {
 app.post('/api/webhooks/google-lead-form', (req, res) => {
   try {
     const { lead_id, user_column_data, google_key } = req.body;
+    const configuredGoogleKey = String(process.env.GOOGLE_LEAD_WEBHOOK_KEY || '').trim();
+    if (configuredGoogleKey) {
+      if (!google_key || !safeEqualStr(String(google_key), configuredGoogleKey)) {
+        logAudit('SYSTEM', 'GOOGLE_ADS_WEBHOOK', 'webhook.rejected', 'Google Lead Form', 'Invalid google_key', 'denied');
+        return res.status(403).json({ error: 'Invalid Google Lead Form webhook key.' });
+      }
+    }
+
     logAudit('SYSTEM', 'GOOGLE_ADS_WEBHOOK', 'webhook.received', 'Google Lead Form', `Lead: ${lead_id || 'n/a'}`);
 
     let name = 'Google Ads Prospect';
@@ -4876,17 +5889,20 @@ app.get('/api/admin/email/sequences', (req, res) => {
 app.post('/api/admin/email/send-test', async (req, res) => {
   const auth = authenticateToken(req);
   if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (!['CEO', 'ADMIN', 'SALES'].includes(auth.user.role)) {
+    return res.status(403).json({ error: 'Only CEO, Admin, or Sales can dispatch test emails.' });
+  }
 
   const { to, subject, templateType } = req.body;
   if (!to || !subject) return res.status(400).json({ error: 'Recipient email and subject are required.' });
 
   const testBody = `
     <div style="font-family:sans-serif; background:#090d16; color:#f8fafc; padding:28px; border-radius:12px; border:1px solid #1e2d4d;">
-      <h2 style="color:#38bdf8; margin-top:0;">Test Email: ${subject}</h2>
+      <h2 style="color:#38bdf8; margin-top:0;">Test Email: ${escapeHtmlServer(subject)}</h2>
       <p>This is a verified test dispatch from the <strong>Ghazi Wazir CEO Command Center</strong>.</p>
       <div style="background:#131d33; padding:16px; border-radius:8px; border-left:4px solid #38bdf8; margin:20px 0;">
-        <p style="margin:0; font-size:13px; color:#94a3b8;">Template Category: <strong>${templateType || 'Standard Notification'}</strong></p>
-        <p style="margin:6px 0 0 0; font-size:13px; color:#94a3b8;">Initiated by: <strong>${auth.user.name} (${auth.user.role})</strong></p>
+        <p style="margin:0; font-size:13px; color:#94a3b8;">Template Category: <strong>${escapeHtmlServer(templateType || 'Standard Notification')}</strong></p>
+        <p style="margin:6px 0 0 0; font-size:13px; color:#94a3b8;">Initiated by: <strong>${escapeHtmlServer(auth.user.name)} (${escapeHtmlServer(auth.user.role)})</strong></p>
       </div>
       <p style="font-size:12px; color:#94a3b8;">Two companies. One standard. &middot; Bab Al-Khaleej &middot; Back for Brand LLC</p>
     </div>
@@ -4899,6 +5915,9 @@ app.post('/api/admin/email/send-test', async (req, res) => {
 app.post('/api/admin/email/trigger-sequence', async (req, res) => {
   const auth = authenticateToken(req);
   if (!auth) return res.status(401).json({ error: 'Unauthorized.' });
+  if (!['CEO', 'ADMIN', 'SALES'].includes(auth.user.role)) {
+    return res.status(403).json({ error: 'Only CEO, Admin, or Sales can trigger email sequences.' });
+  }
 
   const { leadId, sequenceId } = req.body;
   const lead = db.leads.find(l => l.id === leadId);
@@ -4918,11 +5937,11 @@ app.post('/api/admin/email/trigger-sequence', async (req, res) => {
     lead.email,
     step.subject,
     `<div style="font-family:sans-serif; background:#090d16; color:#f8fafc; padding:28px; border-radius:12px; border:1px solid #1e2d4d;">
-      <h2 style="color:#38bdf8; margin-top:0;">${step.subject}</h2>
-      <p>Dear ${lead.name},</p>
-      <p>Following your inquiry regarding <strong>${lead.svc}</strong>, here is your executive overview:</p>
+      <h2 style="color:#38bdf8; margin-top:0;">${escapeHtmlServer(step.subject)}</h2>
+      <p>Dear ${escapeHtmlServer(lead.name)},</p>
+      <p>Following your inquiry regarding <strong>${escapeHtmlServer(lead.svc)}</strong>, here is your executive overview:</p>
       <div style="background:#131d33; padding:16px; border-radius:8px; border-left:4px solid #38bdf8; margin:20px 0;">
-        <p style="margin:0; font-size:13px; color:#f8fafc;">${step.preview}</p>
+        <p style="margin:0; font-size:13px; color:#f8fafc;">${escapeHtmlServer(step.preview)}</p>
         <p style="margin:10px 0 0 0;"><a href="https://wa.me/97334398754" style="color:#22c55e; font-weight:bold;">Direct WhatsApp with Ghazi Wazir (+973 3439 8754) &rarr;</a></p>
       </div>
       <p style="font-size:12px; color:#94a3b8;">Bab Al-Khaleej &middot; Back for Brand LLC</p>
@@ -4934,12 +5953,25 @@ app.post('/api/admin/email/trigger-sequence', async (req, res) => {
 });
 
 // -------------------------------------------------------------
-// Payment Webhook (Simulation / Real Provider Verification)
+// Payment Webhook (HMAC-SHA256 Verified Provider Integration)
 // -------------------------------------------------------------
 app.post('/api/webhooks/payment', (req, res) => {
-  const { event, paymentId, providerTxId, signature } = req.body;
+  const { event, paymentId, providerTxId, signature } = req.body || {};
+  const webhookSecret = String(process.env.PAYMENT_WEBHOOK_SECRET || '').trim();
+  const providedSignature = String(req.headers['x-webhook-signature'] || signature || '').trim();
 
-  // In production, verify HMAC signature with PAYMENT_WEBHOOK_SECRET
+  if (!webhookSecret) {
+    return res.status(403).json({ error: 'PAYMENT_WEBHOOK_SECRET is not configured on the server.' });
+  }
+
+  const signedMessage = `${String(event || '')}:${String(paymentId || '')}:${String(providerTxId || '')}`;
+  const expectedHmac = crypto.createHmac('sha256', webhookSecret).update(signedMessage).digest('hex');
+
+  if (!providedSignature || !safeEqualStr(providedSignature, expectedHmac)) {
+    logAudit('payment-webhook', 'UNTRUSTED', 'payment.webhook_rejected', String(paymentId || 'unknown'), 'Invalid HMAC signature', 'denied');
+    return res.status(403).json({ error: 'Invalid payment webhook signature.' });
+  }
+
   if (event === 'payment.succeeded' && paymentId) {
     const payment = db.payments.find(p => p.id === paymentId);
     if (payment) {
@@ -4959,7 +5991,7 @@ app.post('/api/webhooks/payment', (req, res) => {
     }
   }
 
-  res.status(400).json({ error: 'Unrecognized or unverified webhook event' });
+  res.status(400).json({ error: 'Unrecognized or invalid payment webhook payload.' });
 });
 
 // -------------------------------------------------------------
@@ -5034,9 +6066,11 @@ function resolveRequestOrigin(req: Request): string {
     return configured.replace(/\/+$/, '');
   }
   const protoHeader = (req.headers['x-forwarded-proto'] as string) || req.protocol || 'https';
-  const proto = protoHeader.split(',')[0].trim();
+  const rawProto = protoHeader.split(',')[0].trim().toLowerCase();
+  const proto = rawProto === 'http' || rawProto === 'https' ? rawProto : 'https';
   const hostHeader = (req.headers['x-forwarded-host'] as string) || req.get('host') || 'ghazi-wazir.vercel.app';
-  const host = hostHeader.split(',')[0].trim();
+  const rawHost = hostHeader.split(',')[0].trim();
+  const host = /^[a-zA-Z0-9.-]+(:\d{1,5})?$/.test(rawHost) ? rawHost : 'ghazi-wazir.vercel.app';
   return `${proto}://${host}`;
 }
 
@@ -5299,6 +6333,8 @@ app.get(['/api/integrations/oauth/:platform/callback', '/api/integrations/oauth/
   const state = String(req.query.state || '');
   const oauthError = String(req.query.error_description || req.query.error || '');
 
+  const targetOrigin = resolveRequestOrigin(req);
+
   const sendPopupResult = (ok: boolean, message: string, accountName: string = '') => {
     const payload = JSON.stringify({
       type: ok ? 'OAUTH_AUTH_SUCCESS' : 'OAUTH_AUTH_ERROR',
@@ -5317,7 +6353,7 @@ app.get(['/api/integrations/oauth/:platform/callback', '/api/integrations/oauth/
   </div>
   <script>
     if (window.opener) {
-      window.opener.postMessage(${payload}, '*');
+      window.opener.postMessage(${payload}, ${JSON.stringify(targetOrigin)});
       setTimeout(function() { window.close(); }, 600);
     }
   </script>

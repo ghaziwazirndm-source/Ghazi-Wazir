@@ -553,6 +553,7 @@ export interface GeneratedImageItem {
   entity: string;
   engine: string;
   note?: string;
+  sourceAttribution?: string;
   createdAt: number;
 }
 
@@ -565,6 +566,22 @@ export interface FreeVideoClip {
   aspectRatio: '9:16' | '16:9' | 'all';
   durationSec: number;
   tags: string[];
+  source?: string;
+}
+
+export interface StockMediaItem {
+  id: string;
+  title: string;
+  mediaType: 'image' | 'video';
+  url: string;
+  originalUrl: string;
+  thumbnailUrl: string;
+  width?: number;
+  height?: number;
+  durationSec?: number;
+  source: 'Openverse' | 'Wikimedia Commons' | 'Pexels' | 'Studio Curated' | 'Studio Curated HD';
+  license?: string;
+  creator?: string;
 }
 
 export * from './authority';

@@ -46,8 +46,8 @@ Technology and digital growth agency serving clients in the GCC and worldwide.
    - Core Web Vitals optimization, canonical host governance, bilingual `hreflang` implementation, and internal hub-and-spoke linking.
 3. **Autonomous AI Sales Agents & CRM Automation**:
    - Multilingual (English, Arabic, Urdu) inquiry qualification bots integrated with appointment booking and lead routing.
-4. **Websites & Conversion Funnels**:
-   - Direct-response landing pages, qualification journeys, and analytics tracking.
+4. **Digital Performance Marketing & VSL Conversion Funnels**:
+   - Google Ads, paid social acquisition, direct-response VSL booking journeys, and server-side analytics tracking (website development, mobile app development, and graphic design are not offered).
 
 ## 4. Trust Signals & Non-Exaggeration Policy
 

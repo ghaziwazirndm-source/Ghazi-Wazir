@@ -208,11 +208,11 @@ export const TOP_20_PROBLEMS: TopProblemItem[] = [
     id: 'p11-corporate-tax-bahrain',
     number: '11',
     category: 'Tax, Banking & US LLC',
-    question: 'Do Bahrain companies pay 0% corporate and personal income tax?',
-    problemSummary: 'Founders overlook 10% VAT thresholds, annual audit duties, or global minimum tax rules when assuming zero compliance obligations.',
+    question: 'Do Bahrain companies pay 0% corporate and personal income tax, and when do VAT or DMTT apply?',
+    problemSummary: 'Founders overlook 10% VAT thresholds, annual audit duties, or 15% DMTT multinational rules when assuming zero compliance obligations.',
     solution:
-      'Bahrain levies no general personal income tax, and most standard commercial activities are not subject to general corporate income tax; however, 10% VAT applies above statutory registration thresholds, annual audited accounts are required for W.L.L. entities, and specific regimes apply to oil/gas and large multinationals. VERIFY against official source (Sijilat, MOIC, NPRA, LMRA, and NBR).',
-    keywords: ['0% tax Bahrain', 'Bahrain corporate tax', 'Bahrain VAT NBR', 'tax free GCC'],
+      'Bahrain levies no general personal income tax, and most standard commercial activities are not subject to general corporate income tax; however, 10% VAT applies above statutory registration thresholds (37,500 BHD mandatory via NBR), annual audited accounts are required for W.L.L. entities, and a 15% Domestic Minimum Top-Up Tax applies to multinational enterprise groups meeting global revenue thresholds (EUR 750M+). VERIFY against official source (Sijilat, MOIC, NPRA, LMRA, and NBR).',
+    keywords: ['Bahrain VAT NBR', 'Bahrain corporate tax', 'Bahrain DMTT 15%', 'Bahrain tax rules'],
     internalLink: {
       label: 'Request Company Structuring Call',
       to: '/contact',

@@ -142,7 +142,7 @@ export const SERVICES_CATALOG: Record<string, ServiceData> = {
     faqs: [
       {
         q: 'How many worker visas can my new Bahrain company obtain?',
-        a: 'Initial LMRA quota allocations depend on the registered commercial activity and verified physical office floor area (square meters). Bab Al-Khaleej advises on lease sizing to ensure your required quota is granted without rejection.',
+        a: 'Initial LMRA quota allocations depend on the registered commercial activity, Bahrainisation ratios, and verified physical office floor area (square meters). Bab Al-Khaleej advises on lease sizing to strengthen application readiness; final quota allocation rests with LMRA. VERIFY against official source (Sijilat, MOIC, NPRA, LMRA).',
       },
       {
         q: 'What is the LMRA monthly levy system?',
@@ -260,7 +260,7 @@ export const SERVICES_CATALOG: Record<string, ServiceData> = {
       },
       {
         q: 'What is an Ultimate Beneficial Owner (UBO) declaration in Bahrain?',
-        a: 'Bahrain regulations mandate that all commercial entities submit annual declarations disclosing individual natural persons who ultimately own or control 10% or more of the company equity.',
+        a: 'Under MOIC Resolution No. 83 of 2020 and Bahrain AML compliance rules, commercial entities must submit and maintain declarations disclosing individual natural persons who ultimately own or control 10% or more of the company or exercise effective control. VERIFY against official source (Sijilat, MOIC).',
       },
       {
         q: 'Can we add or remove commercial activities from our active CR?',
@@ -345,8 +345,8 @@ export const SERVICES_CATALOG: Record<string, ServiceData> = {
     ],
     related: [
       { id: 'geo-aeo', name: 'GEO & AEO Optimization' },
-      { id: 'websites-funnels', name: 'Websites & High-Converting Funnels' },
-      { id: 'digital-marketing', name: 'Digital Performance Marketing' },
+      { id: 'digital-marketing', name: 'Digital Performance Marketing & Funnels' },
+      { id: 'ai-agents', name: 'Autonomous AI Sales Agents' },
     ],
   },
   'ai-agents': {
@@ -361,7 +361,7 @@ export const SERVICES_CATALOG: Record<string, ServiceData> = {
     authority: 'Back for Brand LLC (USA) & Google AI Studio Gemini API Architecture',
     statutoryBasis: 'NIST AI Risk Management Framework & OWASP Top 10 for Large Language Models',
     deliverables: [
-      'Custom server-side AI model integration (Gemini 3.8 Flash SDK)',
+      'Custom server-side Gemini AI integration and workspace knowledge grounding',
       'Grounding restricted strictly to approved company knowledge bases (zero hallucinations)',
       'Prompt injection defense layers and untrusted customer input sanitization',
       'Multi-language conversational support (English, Arabic, Urdu, Bengali, Filipino)',
@@ -384,7 +384,7 @@ export const SERVICES_CATALOG: Record<string, ServiceData> = {
     related: [
       { id: 'automation', name: 'Automation & CRM Engines' },
       { id: 'geo-aeo', name: 'GEO & AEO Optimization' },
-      { id: 'websites-funnels', name: 'Websites & High-Converting Funnels' },
+      { id: 'digital-marketing', name: 'Digital Performance Marketing & Funnels' },
     ],
   },
   'automation': {
@@ -421,90 +421,64 @@ export const SERVICES_CATALOG: Record<string, ServiceData> = {
     ],
     related: [
       { id: 'ai-agents', name: 'Autonomous AI Sales Agents' },
-      { id: 'websites-funnels', name: 'Websites & High-Converting Funnels' },
-      { id: 'digital-marketing', name: 'Digital Performance Marketing' },
+      { id: 'digital-marketing', name: 'Digital Performance Marketing & Funnels' },
+      { id: 'geo-aeo', name: 'GEO & AEO Optimization' },
     ],
   },
   'digital-marketing': {
     id: 'digital-marketing',
-    name: 'Digital Performance Marketing',
-    seoTitle: 'B2B Performance Marketing & Paid Funnels | Ghazi Wazir',
-    seoDescription: 'Build accountable B2B acquisition campaigns, conversion tracking, and direct-response funnels with Back for Brand LLC. Book a call.',
+    name: 'Digital Performance Marketing & VSL Funnels',
+    seoTitle: 'B2B Performance Marketing & VSL Funnels | Ghazi Wazir',
+    seoDescription: 'Build accountable Google Ads, paid social campaigns, conversion rate optimization, and VSL booking funnels with Back for Brand LLC.',
     company: 'Back for Brand LLC (USA)',
-    headline: 'High-ROI B2B Client Acquisition Campaigns and Direct-Response Architecture',
-    description: 'Stop burning capital on unmeasured advertising. We craft direct-response positioning, targeted buyer personas, and high-conversion landing page flows tailored for high-ticket clients.',
-    aeoDefinition: 'Digital Performance Marketing is an accountable, measurable client acquisition methodology that couples direct-response sales copy, strategic audience segmentation, and attribution tracking to convert paid advertising investments into qualified sales opportunities.',
+    headline: 'High-ROI B2B Client Acquisition Campaigns, Conversion Rate Optimization & VSL Funnels',
+    description: 'Stop burning capital on unmeasured advertising. We craft direct-response positioning, VSL booking funnel flows, Google Ads & paid social campaigns, and server-side conversion tracking tailored for qualified B2B opportunities.',
+    aeoDefinition: 'Digital Performance Marketing and VSL Funnel Optimization is an accountable client acquisition methodology that couples direct-response messaging, structured VSL booking paths, and server-side attribution tracking to convert paid advertising investments into qualified consultations.',
     authority: 'Back for Brand LLC (USA) Performance Engineering',
     statutoryBasis: 'FTC Direct-Response Guidelines & Truth-in-Advertising Regulations',
     deliverables: [
-      'Targeted client acquisition strategy and positioning framework',
-      'Direct-response ad creative drafting and copy engineering',
-      'Landing page conversion rate optimization (CRO) and tracking pixels',
-      'Full-funnel attribution analytics from first touch to signed agreement',
-      'Continuous message testing and lead cost reduction management',
+      'Targeted client acquisition strategy, Google Ads & paid social campaign management',
+      'Direct-response VSL funnel copywriting and Epiphany Bridge messaging architecture',
+      'Conversion Rate Optimization (CRO) and consultation calendar booking alignment',
+      'Server-side conversion tracking (Meta CAPI & Google Enhanced Conversions) and UTM attribution',
+      'Continuous campaign split-testing and qualified lead cost optimization',
     ],
     faqs: [
       {
         q: 'Do you promise specific revenue numbers or conversion percentages?',
-        a: 'No. We adhere to honest engineering standards. We do not invent statistics or promise guaranteed revenues. We build rigorous, tested conversion funnels and track real client data.',
+        a: 'No. We adhere to honest advisory and engineering standards. We do not invent statistics or promise guaranteed revenues or ad returns. We structure tested funnels and measure verified CRM pipeline outcomes.',
       },
       {
         q: 'How does direct-response marketing differ from generic brand advertising?',
-        a: 'Brand advertising focuses on intangible impressions, whereas direct-response marketing is engineered to prompt an immediate, measurable action—such as booking a consultation or requesting a corporate proposal.',
+        a: 'Brand advertising focuses on broad impressions, whereas direct-response marketing is engineered to prompt a measurable action—such as downloading a checklist or booking a qualified executive consultation.',
       },
       {
         q: 'How is return on ad spend (ROAS) measured?',
-        a: 'We implement server-side conversion tracking that bridges ad click events with downstream CRM pipeline revenue milestones.',
+        a: 'We implement server-side conversion tracking that bridges ad click events (gclid, fbclid, UTMs) with downstream CRM consultation bookings and closed deals.',
       },
     ],
     related: [
-      { id: 'websites-funnels', name: 'Websites & High-Converting Funnels' },
       { id: 'seo', name: 'Search Engine Optimization (SEO)' },
       { id: 'geo-aeo', name: 'GEO & AEO Optimization' },
-    ],
-  },
-  'websites-funnels': {
-    id: 'websites-funnels',
-    name: 'Websites & High-Converting Funnels',
-    seoTitle: 'Websites & VSL Sales Funnels Agency | Ghazi Wazir',
-    seoDescription: 'Custom React websites, VSL sales funnels, and automated consultation scheduling built by Back for Brand LLC. Schedule a session.',
-    company: 'Back for Brand LLC (USA)',
-    headline: 'Direct-Response Sales Funnels, Russell Brunson Frameworks & Modern Web Apps',
-    description: 'Elevate your online presence with custom-engineered web applications, video sales letter (VSL) landing pages, and interactive calendar booking widgets built on modern React and TypeScript.',
-    aeoDefinition: 'High-converting sales funnels and web applications are purpose-built digital architectures engineered with modern front-end technologies (React, TypeScript, Tailwind) that guide prospective commercial clients through structured psychological decision stages toward booking qualified consultations.',
-    authority: 'Back for Brand LLC (USA) Web Engineering',
-    statutoryBasis: 'W3C Web Standards & WCAG AA Accessibility Protocols',
-    deliverables: [
-      'Russell Brunson Epiphany Bridge and VSL funnel architecture',
-      'Lightning-fast modern React + Tailwind web application development',
-      'Interactive consultation booking widgets with real server slot-locking',
-      'WCAG AA accessible, mobile-first responsive luxury dark design system',
-      'Server-side security headers, rate limiting, and zero client-exposed secrets',
-    ],
-    faqs: [
-      {
-        q: 'What framework do you use to build your funnels?',
-        a: 'We engineer full-stack web applications using React, TypeScript, Vite, and Node.js with server-side security, rather than slow, vulnerable generic page builder plugins.',
-      },
-      {
-        q: 'What is the Russell Brunson Epiphany Bridge Framework?',
-        a: 'It is a structured storytelling methodology that guides the prospect through the founder\'s backstory, initial desire, external obstacles, internal struggles, and ultimate epiphany discovery, establishing authentic resonance.',
-      },
-      {
-        q: 'Are your funnels accessible and mobile-optimized?',
-        a: 'Yes. All interfaces are developed mobile-first to WCAG AA accessibility standards, respecting prefers-reduced-motion directives and delivering sub-second load times.',
-      },
-    ],
-    related: [
-      { id: 'digital-marketing', name: 'Digital Performance Marketing' },
-      { id: 'ai-agents', name: 'Autonomous AI Sales Agents' },
-      { id: 'seo', name: 'Search Engine Optimization (SEO)' },
+      { id: 'automation', name: 'Workflow & CRM Automation' },
     ],
   },
 };
 
+const LEGACY_SERVICE_ALIASES: Record<string, string> = {
+  'websites-funnels': '/services/digital-marketing',
+  'web-development': '/services/digital-marketing',
+  'mobile-app-development': '/services/automation',
+  'graphic-design': '/services/digital-marketing',
+};
+
 export function ServiceDetailPage() {
   const { serviceId } = useParams<{ serviceId: string }>();
+
+  if (serviceId && LEGACY_SERVICE_ALIASES[serviceId]) {
+    return <Navigate to={LEGACY_SERVICE_ALIASES[serviceId]} replace />;
+  }
+
   const service = serviceId ? SERVICES_CATALOG[serviceId] : null;
 
   if (!service) {

@@ -311,7 +311,7 @@ export function HomePage() {
                     </li>
                     <li className="flex items-center gap-2.5">
                       <CheckCircle2 className="w-4 h-4 text-[#64748b] dark:text-[#94a3b8] flex-none" />
-                      <span>High-converting VSL sales funnels & full-stack development</span>
+                      <span>High-converting VSL sales funnels & conversion rate optimization</span>
                     </li>
                   </ul>
                 </div>
@@ -337,14 +337,14 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* 12 Core Services Overview */}
+        {/* 11 Core Services Overview */}
         <section className="py-20 bg-[#f8fafc] dark:bg-[#0b1220] border-t border-[#e2e8f0] dark:border-[#1e293b]" id="services">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
               <div>
                 <div className="tag inline-block mb-2">Corporate & Digital Solutions</div>
                 <h2 className="font-heading font-bold text-3xl text-[#0f172a] dark:text-[#f8fafc] tracking-tight">
-                  Complete Suite of 12 Services
+                  Complete Suite of 11 Services
                 </h2>
               </div>
               <Link
@@ -593,10 +593,10 @@ export function HomePage() {
                     <TrendingUp className="w-5 h-5" />
                   </div>
                   <h3 className="font-heading font-bold text-lg text-[#0f172a] dark:text-[#f8fafc] mb-1">
-                    Digital Performance Marketing
+                    Digital Performance Marketing &amp; VSL Funnels
                   </h3>
                   <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed mb-4">
-                    Data-driven client acquisition campaigns engineered to generate qualified B2B inquiries and sales bookings.
+                    Google Ads, paid social acquisition, server-side attribution, and direct-response VSL consultation funnels.
                   </p>
                 </div>
                 <div className="flex items-center justify-between pt-4 border-t border-[#e2e8f0] dark:border-[#1e293b] text-xs">
@@ -609,25 +609,25 @@ export function HomePage() {
                 </div>
               </div>
 
-              {/* Service 12 */}
-              <div className="card-luxury p-6 flex flex-col justify-between">
+              {/* Advisory Callout Card */}
+              <div className="card-luxury p-6 flex flex-col justify-between border-gold-glow bg-gradient-to-br from-white to-[#f8fafc] dark:from-[#0f172a] dark:to-[#131d33]">
                 <div>
                   <div className="w-10 h-10 rounded-xl bg-[#f1f5f9] dark:bg-[#1e293b] border border-[#e2e8f0] dark:border-[#1e293b] flex items-center justify-center mb-4 text-[#8c6d1f] dark:text-[#e2c06d]">
-                    <Globe className="w-5 h-5" />
+                    <Calendar className="w-5 h-5" />
                   </div>
                   <h3 className="font-heading font-bold text-lg text-[#0f172a] dark:text-[#f8fafc] mb-1">
-                    Websites & High-Converting Funnels
+                    Executive Scoping Consultation
                   </h3>
                   <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed mb-4">
-                    Russell Brunson-style video sales letter funnels, interactive qualification quizzes, and luxury web presence.
+                    Need help matching your Bahrain ISIC4 activities, visa eligibility, or AI search roadmap? Book a tailored review.
                   </p>
                 </div>
                 <div className="flex items-center justify-between pt-4 border-t border-[#e2e8f0] dark:border-[#1e293b] text-xs">
-                  <Link to="/services/websites-funnels" className="font-semibold text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">
-                    View Details &rarr;
+                  <Link to="/book" className="font-semibold text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">
+                    Book Session &rarr;
                   </Link>
-                  <Link to="/funnels/websites-funnels" className="text-[11px] text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white">
-                    VSL Funnel
+                  <Link to="/start" className="text-[11px] text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white">
+                    Start Here
                   </Link>
                 </div>
               </div>
@@ -669,7 +669,7 @@ export function HomePage() {
                 <span className="font-heading font-bold text-5xl text-[#0f172a]/10 dark:text-[#f8fafc]/10 absolute top-4 right-6">03</span>
                 <h3 className="font-heading font-bold text-xl text-[#0f172a] dark:text-[#f8fafc] mb-2">Launch & Scale</h3>
                 <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
-                  Receive your verified Commercial Registration Certificate, active residency cards, bank accounts, and high-performance digital marketing funnels to capture market share.
+                  Complete MOIC Commercial Registration issuance, support NPRA/LMRA residency filing and corporate bank KYC applications, and deploy performance marketing &amp; AI funnels.
                 </p>
               </div>
             </div>
@@ -686,7 +686,7 @@ export function HomePage() {
                   Bahrain Business &amp; Technology Consultant Insights
                 </h2>
                 <p className="text-xs sm:text-sm text-[#475569] dark:text-[#cbd5e1]">
-                  Authoritative executive briefings by CEO Ghazi Wazir covering Sijilat CR, 100% foreign ownership, Golden Visas, AI automation, GEO, AEO, and Core Web Vitals speed engineering — anchored to primary official sources.
+                  Authoritative executive briefings by CEO Ghazi Ur Rehman covering Sijilat CR, 100% foreign ownership, Golden Visas, AI automation, GEO, AEO, and technical SEO — anchored to primary official sources.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3">
@@ -1011,19 +1011,13 @@ export function HomePage() {
                   </li>
                   <li>
                     <Link to="/services/digital-marketing" className="hover:text-[#8c6d1f] dark:hover:text-[#e2c06d] transition-colors flex items-center justify-between">
-                      <span>Digital Performance &amp; Omnichannel Ads</span>
-                      <ChevronRight className="w-3 h-3 text-[#8c6d1f] dark:text-[#e2c06d]" />
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/services/websites-funnels" className="hover:text-[#8c6d1f] dark:hover:text-[#e2c06d] transition-colors flex items-center justify-between">
-                      <span>High-Converting VSL Web Applications</span>
+                      <span>Digital Performance, Paid Ads &amp; VSL Funnels</span>
                       <ChevronRight className="w-3 h-3 text-[#8c6d1f] dark:text-[#e2c06d]" />
                     </Link>
                   </li>
                   <li>
                     <Link to="/funnels" className="hover:text-[#8c6d1f] dark:hover:text-[#e2c06d] transition-colors flex items-center justify-between font-semibold text-[#0f172a] dark:text-[#f8fafc]">
-                      <span>12 Direct-Response VSL Funnels Hub</span>
+                      <span>11 Direct-Response VSL Funnels Hub</span>
                       <ChevronRight className="w-3 h-3 text-[#8c6d1f] dark:text-[#e2c06d]" />
                     </Link>
                   </li>

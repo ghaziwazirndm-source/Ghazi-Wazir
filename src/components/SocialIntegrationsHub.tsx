@@ -92,6 +92,9 @@ export function SocialIntegrationsHub({ onNotify }: SocialIntegrationsHubProps) 
   // Listen for OAuth popup postMessage completions
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
+      if (typeof window !== 'undefined' && event.origin !== window.location.origin) {
+        return;
+      }
       if (event.data?.type === 'OAUTH_AUTH_SUCCESS') {
         onNotify?.(
           `${event.data.platform?.toUpperCase()} account connected (${event.data.accountName || 'Verified'})!`,

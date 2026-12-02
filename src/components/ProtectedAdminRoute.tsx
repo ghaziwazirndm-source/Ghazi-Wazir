@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useLocation, Link } from 'react-router-dom';
+import { useLocation, Link, Navigate } from 'react-router-dom';
 import { ShieldAlert, RefreshCw, LogOut, ArrowLeft, Lock } from 'lucide-react';
 import { useFirebaseAuth } from '../context/FirebaseContext';
 import { useToast } from '../context/ToastContext';
@@ -9,6 +9,7 @@ import { Role, User } from '../types';
 interface ProtectedAdminRouteProps {
   children: React.ReactNode;
   allowedRoles?: Role[];
+  requireRedirectToLogin?: boolean;
 }
 
 const DEFAULT_ADMIN_ROLES: Role[] = [
@@ -23,6 +24,7 @@ const DEFAULT_ADMIN_ROLES: Role[] = [
 export function ProtectedAdminRoute({
   children,
   allowedRoles = DEFAULT_ADMIN_ROLES,
+  requireRedirectToLogin = false,
 }: ProtectedAdminRouteProps) {
   const {
     firebaseUser,
@@ -39,18 +41,11 @@ export function ProtectedAdminRoute({
   const location = useLocation();
   const toastedKeyRef = useRef<string | null>(null);
 
-  const [sessionChecking, setSessionChecking] = useState(() => Boolean(api.getToken()));
+  const [sessionChecking, setSessionChecking] = useState(true);
   const [sessionUser, setSessionUser] = useState<User | null>(null);
 
   useEffect(() => {
     let active = true;
-    const token = api.getToken();
-    if (!token) {
-      setSessionUser(null);
-      setSessionChecking(false);
-      return;
-    }
-
     setSessionChecking(true);
     api
       .getSession()
@@ -202,6 +197,18 @@ export function ProtectedAdminRoute({
         </div>
       </div>
     );
+  }
+
+  if (requireRedirectToLogin && !verificationDone) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center p-8">
+        <div className="w-9 h-9 rounded-full border-2 border-[#e2e8f0] dark:border-[#334155] border-t-[#0f172a] dark:border-t-[#e2c06d] animate-spin" />
+      </div>
+    );
+  }
+
+  if (requireRedirectToLogin && verificationDone && !isAuthorized && !firebaseUser) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   return <>{children}</>;

@@ -11,7 +11,7 @@ export function FunnelsIndexPage() {
     <>
       <SEOHead
         title="Bahrain Setup & AI Growth Video Briefings | Ghazi Wazir"
-        description="Explore 12 focused video briefings covering Bahrain company setup, investor visas, GEO, AEO, and AI sales agents. Watch a briefing today."
+        description="Explore 11 focused video briefings covering Bahrain company setup, investor visas, GEO, AEO, and AI sales agents. Watch a briefing today."
         canonical="https://ghazi-wazir.vercel.app/funnels"
         breadcrumbs={[
           { name: 'Home', item: '/' },
@@ -23,13 +23,13 @@ export function FunnelsIndexPage() {
         <Breadcrumbs
           items={[
             { label: 'Home', to: '/' },
-            { label: '12 Video Briefings' },
+            { label: '11 Video Briefings' },
           ]}
         />
         <div className="text-center max-w-3xl mx-auto space-y-4">
           <div className="tag inline-block">Direct-Response Hub</div>
           <h1 className="font-heading font-black text-4xl sm:text-5xl text-[#0f172a] dark:text-[#f8fafc]">
-            12 Service Video <span className="text-gold-gradient">Funnels</span>
+            11 Service Video <span className="text-gold-gradient">Funnels</span>
           </h1>
           <p className="text-base text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
             Select a specialized video presentation below to understand our exact deliverables, 3-step execution framework, and consultation booking.

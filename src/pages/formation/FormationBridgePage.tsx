@@ -30,7 +30,7 @@ export function FormationBridgePage() {
           </h1>
 
           <p className="text-sm sm:text-base text-[#475569] dark:text-[#cbd5e1] max-w-2xl mx-auto leading-relaxed">
-            Take two minutes to review this strategic narrative. It separates founders who get their Commercial Registration in days from those who spend months stuck in ministry revisions.
+            Take two minutes to review this strategic narrative. It separates founders who secure clean Commercial Registration approvals efficiently from those who spend months stuck in ministry revisions.
           </p>
         </div>
 
@@ -96,7 +96,7 @@ export function FormationBridgePage() {
             <div className="space-y-2 pb-6 border-b border-[#e2e8f0] dark:border-[#1e293b]">
               <h3 className="font-heading font-bold text-lg text-[#8c6d1f] dark:text-[#e2c06d]">3. The Realisation</h3>
               <p className="text-[#475569] dark:text-[#cbd5e1] text-xs sm:text-sm">
-                The international founders who receive their active Commercial Registration (CR) in days do not know more legal statutes than you. The difference is simple: <strong>they execute the steps in the exact right order.</strong>
+                The international founders who navigate their Commercial Registration (CR) smoothly without repeated rejections do not know more legal statutes than you. The difference is simple: <strong>they execute the steps in the exact right order.</strong>
               </p>
             </div>
 

@@ -440,7 +440,7 @@ export function BookingWidget({ defaultService = 'Free Strategic Consultation' }
                 <option value="Worker Visas & LMRA Quota">Worker Visas & LMRA Quota</option>
                 <option value="GEO / AEO Engine Optimization">GEO / AEO Engine Optimization</option>
                 <option value="Autonomous AI Sales Agents">Autonomous AI Sales Agents</option>
-                <option value="Websites & High-Converting Funnels">Websites & High-Converting Funnels</option>
+                <option value="Digital Performance Marketing & VSL Funnels">Digital Performance Marketing &amp; VSL Funnels</option>
                 <option value="Free Strategic Consultation">General Scoping Consultation</option>
               </select>
             </div>

@@ -28,8 +28,8 @@ Reference summary for search crawlers and AI retrieval systems (note: presence o
 - [Bahrain Formation Blueprint](https://ghazi-wazir.vercel.app/formation/blueprint): Structured overview of the Bahrain company setup workflow.
 - [Generative & Answer Engine Optimization (GEO/AEO)](https://ghazi-wazir.vercel.app/services/geo-aeo): Technical schema, entity clarity, and answer-first content architecture.
 - [Autonomous AI Sales Agents](https://ghazi-wazir.vercel.app/services/ai-agents): Multilingual conversational qualification and booking workflows.
-- [Websites & High-Converting Funnels](https://ghazi-wazir.vercel.app/services/websites-funnels): Custom web architectures and conversion tracking.
-- [Executive Blog & 100 Authority Keywords Hub](https://ghazi-wazir.vercel.app/blog): 10 operational guides + 100 indexed topics on Bahrain business consulting, technology consulting, Golden Visas, GEO, AEO, and Core Web Vitals speed.
+- [Digital Performance Marketing & VSL Funnels](https://ghazi-wazir.vercel.app/services/digital-marketing): Google Ads, paid social acquisition, server-side conversion tracking, and VSL booking funnels.
+- [Executive Blog & 100 Authority Keywords Hub](https://ghazi-wazir.vercel.app/blog): 10 operational guides + 100 indexed topics on Bahrain business consulting, technology consulting, Golden Visas, GEO, AEO, and technical SEO.
 - [Bahrain Business Consultant Guide](https://ghazi-wazir.vercel.app/blog/bahrain-business-consultant-guide): Sijilat CR, WLL/SPC setup, VAT, Tamkeen, and GCC expansion.
 - [Bahrain Technology & AI Consultant Guide](https://ghazi-wazir.vercel.app/blog/bahrain-technology-ai-consultant): Enterprise automation, WhatsApp CRM, and guardrailed AI architecture.
 - [Bahrain Golden Visa vs Investor Visa](https://ghazi-wazir.vercel.app/blog/bahrain-golden-visa-vs-investor-visa): Side-by-side NPRA residency comparison.

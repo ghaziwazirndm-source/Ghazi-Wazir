@@ -175,7 +175,7 @@ export function PackagesPage() {
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
-                    <span>Direct-response funnel and landing page architecture</span>
+                    <span>Direct-response VSL funnel and conversion rate optimization</span>
                   </li>
                 </ul>
               </div>

@@ -13,90 +13,159 @@ export interface MediaPreset {
   description: string;
 }
 
+export function isVideoMediaUrl(url?: string): boolean {
+  if (!url) return false;
+  const decoded = url.includes('/api/media/proxy?url=')
+    ? decodeURIComponent(url.split('/api/media/proxy?url=')[1] || '')
+    : url;
+  const lower = decoded.toLowerCase();
+  return lower.includes('.mp4') || lower.includes('.webm') || lower.includes('.mov');
+}
+
+export function toSafeCanvasMediaUrl(url?: string): string {
+  if (!url || url === 'canvas_loop' || url.startsWith('/') || url.startsWith('data:')) {
+    return url || '';
+  }
+  if (url.startsWith('https://')) {
+    return `/api/media/proxy?url=${encodeURIComponent(url)}`;
+  }
+  return url;
+}
+
 export const MEDIA_PRESETS: MediaPreset[] = [
   {
+    id: 'sijilat_documents',
+    name: 'Sijilat & MOIC Corporate Dossier (Studio HD)',
+    shortName: 'Sijilat & MOIC',
+    url: '/images/bahrain_sijilat_documents.jpg',
+    aspect: 'all',
+    type: 'photo',
+    tag: '📜 CR & Legal HD',
+    category: 'Sijilat & MOIC',
+    description: 'Executive walnut desk with incorporation dossier, brass seal & Manama towers'
+  },
+  {
+    id: 'investor_visa',
+    name: 'Bahrain Investor Visa & Harbour View (Studio HD)',
+    shortName: 'Investor Visa',
+    url: '/images/investor_visa_residency.jpg',
+    aspect: 'all',
+    type: 'photo',
+    tag: '🛂 Residency HD',
+    category: 'Visas & Residency',
+    description: 'Executive travel folio & passport overlooking Manama Harbour at twilight'
+  },
+  {
+    id: 'finance_vat',
+    name: 'Manama Financial Atrium & NBR VAT (Studio HD)',
+    shortName: 'VAT & Finance',
+    url: '/images/bahrain_finance_vat.jpg',
+    aspect: '16:9',
+    type: 'photo',
+    tag: '🏛️ Finance HD',
+    category: 'NBR VAT & Finance',
+    description: 'Travertine & brass financial tower atrium overlooking Bahrain World Trade Center'
+  },
+  {
+    id: 'ai_automation',
+    name: 'AI, GEO & Enterprise Systems Studio (Studio HD)',
+    shortName: 'AI & GEO Studio',
+    url: '/images/ai_enterprise_automation.jpg',
+    aspect: '16:9',
+    type: 'photo',
+    tag: '🤖 AI & GEO HD',
+    category: 'AI & GEO Automation',
+    description: 'Architectural dark anodized workstation overlooking evening city skyline'
+  },
+  {
+    id: 'executive_advisory',
+    name: 'Manama Waterfront Advisory Suite (Studio HD)',
+    shortName: 'Advisory Suite',
+    url: '/images/executive_advisory_meeting.jpg',
+    aspect: 'all',
+    type: 'photo',
+    tag: '🤝 Advisory HD',
+    category: 'Executive Advisory',
+    description: 'Boutique twilight consultation lounge facing Bahrain WTC twin towers'
+  },
+  {
     id: 'bahrain_harbour',
-    name: 'Bahrain Financial Harbour Twilight',
-    shortName: 'Bahrain Towers',
-    url: '/src/assets/images/bahrain_harbour_shorts_1793617591962.jpg',
-    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-modern-city-skyscrapers-and-skyline-at-night-42469-large.mp4',
+    name: 'Gulf Coastal Skyline Night Timelapse (1080p HD)',
+    shortName: 'Gulf Skyline HD',
+    url: '/images/bahrain_harbour_shorts_1793617591962.jpg',
+    videoUrl: '/api/media/proxy?url=https%3A%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2F7%2F70%2FDubai_skyline_2013.webm',
     aspect: '9:16',
     type: 'video_clip',
-    tag: '🇧🇭 9:16 Footage',
+    tag: '🎬 1080p Motion',
     category: 'Manama Skyline',
-    description: 'Dusk illuminated twin towers & Arabian Gulf waterfront reflections'
+    description: 'Real dusk-to-night illuminated Gulf skyscrapers & waterfront timelapse'
+  },
+  {
+    id: 'financial_growth',
+    name: 'Financial High-Rise Towers Dusk Timelapse (1080p HD)',
+    shortName: 'Towers Timelapse',
+    url: '/images/manama_skyline_square_1793617593135.jpg',
+    videoUrl: '/api/media/proxy?url=https%3A%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2F6%2F64%2FTimelapse_of_high-rise_buildings_in_Tokyo.webm',
+    aspect: '16:9',
+    type: 'video_clip',
+    tag: '📈 1080p Motion',
+    category: 'Finance & Banking',
+    description: 'High-contrast urban commercial district skyscraper clouds timelapse'
+  },
+  {
+    id: 'bahrain_wtc_live',
+    name: 'Manama World Trade Center & Harbour (Real HD)',
+    shortName: 'Bahrain WTC Real',
+    url: '/api/media/proxy?url=https%3A%2F%2Fthumb.wikimedia.org%2Fwikipedia%2Fcommons%2Fthumb%2F6%2F6d%2FManama_Bahrain_World_Trade_Centre_%2526_Bahrain_Financial_Harbour_1.jpg%2F1280px-Manama_Bahrain_World_Trade_Centre_%2526_Bahrain_Financial_Harbour_1.jpg',
+    aspect: '16:9',
+    type: 'video_clip',
+    tag: '🇧🇭 Real Manama HD',
+    category: 'Manama Skyline',
+    description: 'Real Wikimedia Commons architectural photo with Ken Burns cinema motion'
+  },
+  {
+    id: 'bahrain_harbour_panorama',
+    name: 'Bahrain Financial Harbour Towers Bay (Real HD)',
+    shortName: 'Harbour Bay HD',
+    url: '/api/media/proxy?url=https%3A%2F%2Fthumb.wikimedia.org%2Fwikipedia%2Fcommons%2Fthumb%2F4%2F42%2FBahrain_Harbour_02_%252841326318610%2529.jpg%2F1280px-Bahrain_Harbour_02_%252841326318610%2529.jpg',
+    aspect: '9:16',
+    type: 'video_clip',
+    tag: '🏢 Real Bahrain HD',
+    category: 'Manama Skyline',
+    description: 'Bahrain Financial Harbour commercial towers over Arabian Gulf'
   },
   {
     id: 'cyber_mesh',
-    name: 'Cyber AI Neural Network Stream',
+    name: 'Cyber AI Neural Network Stream (Studio Motion)',
     shortName: 'AI Neural Matrix',
-    url: '/src/assets/images/cyber_ai_network_mesh_1793617593219.jpg',
-    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-blue-digital-technology-grid-background-48135-large.mp4',
+    url: '/images/cyber_ai_network_mesh_1793617593219.jpg',
     aspect: '9:16',
     type: 'video_clip',
-    tag: '⚡ 9:16 Motion',
+    tag: '⚡ AI Motion',
     category: 'Autonomous AI',
-    description: 'Dynamic cyan and gold neural stream with active data nodes'
+    description: 'Dynamic cyan and gold neural stream with Ken Burns depth & particles'
   },
   {
     id: 'luxury_boardroom',
-    name: 'Executive Boardroom at Sunset',
+    name: 'Executive Boardroom at Sunset (Studio Motion)',
     shortName: 'Luxury Boardroom',
-    url: '/src/assets/images/luxury_boardroom_office_1793617592714.jpg',
-    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-business-people-meeting-in-a-conference-room-42358-large.mp4',
+    url: '/images/luxury_boardroom_office_1793617592714.jpg',
     aspect: '16:9',
     type: 'video_clip',
-    tag: '🏢 16:9 Cinema',
+    tag: '👑 Corporate Suite',
     category: 'Corporate Luxury',
     description: 'Obsidian marble conference suite overlooking glowing sunset skyline'
   },
   {
-    id: 'financial_growth',
-    name: 'Global Financial Growth & Market Analytics',
-    shortName: 'Financial Growth',
-    url: '/src/assets/images/manama_skyline_square_1793617593135.jpg',
-    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-financial-data-charts-on-a-digital-screen-42364-large.mp4',
-    aspect: '16:9',
-    type: 'video_clip',
-    tag: '📈 16:9 Cinema',
-    category: 'Finance & Banking',
-    description: 'Kinetic 3D financial growth curves and market telemetry'
-  },
-  {
-    id: 'deal_handshake',
-    name: 'Corporate Deal Agreement & Handshake',
-    shortName: 'Deal Handshake',
-    url: '/src/assets/images/luxury_boardroom_office_1793617592714.jpg',
-    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-hands-of-businesspeople-shaking-hands-over-a-deal-42360-large.mp4',
-    aspect: '16:9',
-    type: 'video_clip',
-    tag: '🤝 Commercial Deal',
-    category: 'Corporate Luxury',
-    description: 'Executive deal closing, Sijilat registration & partner agreements'
-  },
-  {
     id: 'manama_skyline',
-    name: 'Manama Financial District Aerial',
+    name: 'Manama Financial District Aerial (Studio HD)',
     shortName: 'Manama Skyline',
-    url: '/src/assets/images/manama_skyline_square_1793617593135.jpg',
-    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-aerial-view-of-city-traffic-and-skyscrapers-at-night-42470-large.mp4',
+    url: '/images/manama_skyline_square_1793617593135.jpg',
     aspect: '1:1',
     type: 'video_clip',
-    tag: '🏙️ Aerial City',
+    tag: '🏙️ Architectural HD',
     category: 'Architecture',
     description: 'Golden hour commercial district skyscrapers with coastal water view'
-  },
-  {
-    id: 'tech_datacenter',
-    name: 'Cloud Datacenter & Fiber Optic Racks',
-    shortName: 'AI Cloud Server',
-    url: '/src/assets/images/cyber_ai_network_mesh_1793617593219.jpg',
-    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-server-room-rack-doors-with-flashing-led-lights-42475-large.mp4',
-    aspect: '16:9',
-    type: 'video_clip',
-    tag: '☁️ Cloud Tech',
-    category: 'Autonomous AI',
-    description: 'High-speed cloud servers with pulsing neon optical data'
   },
   {
     id: 'canvas_particles',
@@ -110,6 +179,126 @@ export const MEDIA_PRESETS: MediaPreset[] = [
     description: 'Procedural golden embers, cyber particles and depth-of-field vortex'
   }
 ];
+
+export interface DomainGraphicRecommendation {
+  backdropUrl: string;
+  backdropLabel: string;
+  template: 'executive_spotlight' | 'data_matrix' | 'statutory_gazette' | 'contrarian_quote' | 'carousel_slide';
+  theme: 'gold_luxury' | 'cyber_azure' | 'executive_sovereign';
+  badge: string;
+  stickerText: string;
+  ctaText: string;
+  authorTag: string;
+}
+
+export function matchDomainDesignToTopic(topicText: string, entityHint?: string): DomainGraphicRecommendation {
+  const lower = (topicText || '').toLowerCase();
+  const isTechBrand =
+    entityHint === 'Back for Brand LLC' ||
+    /\b(ai|geo|aeo|seo|crm|saas|automation|agent|search|perplexity|chatgpt|digital|marketing|ads|traffic|lead|software)\b/.test(lower);
+
+  if (/\b(visa|residency|golden visa|npra|lmra|expat|work permit|passport|investor visa|family visa)\b/.test(lower)) {
+    return {
+      backdropUrl: '/images/investor_visa_residency.jpg',
+      backdropLabel: 'Investor Visa & Manama Harbour HD',
+      template: 'executive_spotlight',
+      theme: 'gold_luxury',
+      badge: 'BAHRAIN RESIDENCY BRIEF',
+      stickerText: 'NPRA & LMRA COMPLIANT',
+      ctaText: 'Check Visa Eligibility',
+      authorTag: 'Ghazi Wazir | CEO Bab Al-Khaleej'
+    };
+  }
+
+  if (/\b(vat|nbr|tax|dmtt|finance|bank|audit|compliance|gosi|wps|payroll|accounting)\b/.test(lower)) {
+    return {
+      backdropUrl: '/images/bahrain_finance_vat.jpg',
+      backdropLabel: 'Manama Financial Atrium & VAT HD',
+      template: 'statutory_gazette',
+      theme: 'gold_luxury',
+      badge: 'STATUTORY COMPLIANCE BRIEF',
+      stickerText: '10% NBR VAT & GOVERNANCE',
+      ctaText: 'Request Compliance Review',
+      authorTag: 'Ghazi Wazir | CEO Bab Al-Khaleej'
+    };
+  }
+
+  if (/\b(sijilat|moic|cr\b|commercial registration|company formation|business setup|incorporation|llc|wll|spc|100% foreign|ownership|license|licence|notary|lease)\b/.test(lower)) {
+    return {
+      backdropUrl: '/images/bahrain_sijilat_documents.jpg',
+      backdropLabel: 'Sijilat & MOIC Corporate Dossier HD',
+      template: 'statutory_gazette',
+      theme: 'gold_luxury',
+      badge: 'BAB AL-KHALEEJ · MANAMA',
+      stickerText: '100% FOREIGN OWNERSHIP',
+      ctaText: 'Book Formation Scoping',
+      authorTag: 'Ghazi Wazir | CEO Bab Al-Khaleej'
+    };
+  }
+
+  if (/\b(ai|agent|automation|crm|saas|workflow|neural|autonomous|software|llm)\b/.test(lower)) {
+    return {
+      backdropUrl: '/images/ai_enterprise_automation.jpg',
+      backdropLabel: 'AI & Enterprise Automation Studio HD',
+      template: 'data_matrix',
+      theme: 'cyber_azure',
+      badge: 'BACK FOR BRAND LLC · AI',
+      stickerText: 'ENTERPRISE AI SYSTEMS',
+      ctaText: 'Architect Your Stack',
+      authorTag: 'Ghazi Wazir | Back for Brand LLC'
+    };
+  }
+
+  if (/\b(geo|aeo|seo|google|search|ranking|schema|visibility|content|marketing|ads)\b/.test(lower)) {
+    return {
+      backdropUrl: '/images/cyber_ai_network_mesh_1793617593219.jpg',
+      backdropLabel: 'GEO / AEO Search Authority Mesh HD',
+      template: 'data_matrix',
+      theme: 'cyber_azure',
+      badge: 'GEO · AEO · SEO AUTHORITY',
+      stickerText: 'AI SEARCH CITATION SYSTEM',
+      ctaText: 'Audit Search Visibility',
+      authorTag: 'Ghazi Wazir | Back for Brand LLC'
+    };
+  }
+
+  if (/\b(ceo|advisory|strategy|consult|mistake|truth|contrarian|vs|compare|guide|checklist|step)\b/.test(lower)) {
+    return {
+      backdropUrl: '/images/executive_advisory_meeting.jpg',
+      backdropLabel: 'Manama Waterfront Advisory Suite HD',
+      template: /\b(mistake|truth|stop|why)\b/.test(lower) ? 'contrarian_quote' : 'carousel_slide',
+      theme: isTechBrand ? 'cyber_azure' : 'executive_sovereign',
+      badge: isTechBrand ? 'BACK FOR BRAND · STRATEGY' : 'EXECUTIVE ADVISORY BRIEF',
+      stickerText: 'MANAMA GCC ADVISORY',
+      ctaText: 'Schedule Executive Call',
+      authorTag: 'Ghazi Wazir | Executive Ecosystem'
+    };
+  }
+
+  if (isTechBrand) {
+    return {
+      backdropUrl: '/images/ai_enterprise_automation.jpg',
+      backdropLabel: 'AI & Enterprise Studio HD',
+      template: 'data_matrix',
+      theme: 'cyber_azure',
+      badge: 'BACK FOR BRAND LLC',
+      stickerText: 'DIGITAL GROWTH & AI',
+      ctaText: 'Launch Growth Audit',
+      authorTag: 'Ghazi Wazir | Back for Brand LLC'
+    };
+  }
+
+  return {
+    backdropUrl: '/images/luxury_boardroom_office_1793617592714.jpg',
+    backdropLabel: 'Executive Boardroom Skyline HD',
+    template: 'executive_spotlight',
+    theme: 'gold_luxury',
+    badge: 'BAB AL-KHALEEJ · BAHRAIN',
+    stickerText: 'VERIFIED CORPORATE SETUP',
+    ctaText: 'Book Consultation',
+    authorTag: 'Ghazi Wazir | CEO Bab Al-Khaleej'
+  };
+}
 
 // Web Audio API Synthesized Studio Sound FX (Zero external dependencies)
 let globalAudioCtx: AudioContext | null = null;

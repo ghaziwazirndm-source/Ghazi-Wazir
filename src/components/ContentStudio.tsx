@@ -54,14 +54,18 @@ import {
   Music,
   Cpu,
   Radio,
-  Terminal
+  Terminal,
+  Search
 } from 'lucide-react';
 import { api } from '../services/api';
 import {
   MEDIA_PRESETS,
   MediaPreset,
+  matchDomainDesignToTopic,
   playMotionSoundFX,
-  ParticleSimulation
+  ParticleSimulation,
+  isVideoMediaUrl,
+  toSafeCanvasMediaUrl
 } from '../services/motionStudio';
 import { speakStudioText } from '../utils/speechVoiceEngine';
 import { renderAndExportVideo } from '../services/videoRenderEngine';
@@ -76,8 +80,36 @@ import {
   ShortsScene,
   ShortsStoryboard,
   GeneratedImageItem,
-  FreeVideoClip
+  FreeVideoClip,
+  StockMediaItem
 } from '../types';
+
+function wrapEditorialLines(text: string, maxCharsPerLine: number, maxLines: number): string[] {
+  const clean = (text || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return [];
+  const words = clean.split(' ');
+  const lines: string[] = [];
+  let current = '';
+
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length > maxCharsPerLine && current) {
+      lines.push(current);
+      current = word;
+      if (lines.length >= maxLines) break;
+    } else {
+      current = candidate;
+    }
+  }
+  if (lines.length < maxLines && current) {
+    lines.push(current);
+  }
+  if (lines.length === maxLines && words.join(' ').length > lines.join(' ').length + 3) {
+    const last = lines[maxLines - 1];
+    lines[maxLines - 1] = last.length > 3 ? `${last.slice(0, Math.max(3, maxCharsPerLine - 1))}…` : last;
+  }
+  return lines;
+}
 
 interface ContentStudioProps {
   onNotify?: (message: string, type: 'success' | 'error' | 'info') => void;
@@ -230,8 +262,8 @@ const SUGGESTED_TOPICS = [
   'Generative Engine Optimization (GEO) vs Traditional SEO in 2026',
   'Bahrain Investor Visa & 10-Year Golden Residency Rules',
   'Autonomous AI Sales Agents in 3 Languages (Urdu, Arabic, English)',
-  'Zero Corporate Tax on Bahrain SME Activities & MOIC Clearances',
-  'Cross-Border Corporate Structuring: Bahrain W.L.L. vs US Wyoming LLC'
+  'Bahrain 10% VAT Thresholds, 15% DMTT Rules & MOIC Compliance',
+  'Cross-Border Corporate Structuring: Bahrain W.L.L. vs GCC Entities'
 ];
 
 const CURATED_HASHTAG_BANKS = {
@@ -243,7 +275,7 @@ const CURATED_HASHTAG_BANKS = {
     '#ManamaBusiness',
     '#BahrainExpats',
     '#GCCInvestors',
-    '#BahrainTaxFree',
+    '#BahrainBusinessSetup',
     '#ForeignOwnership',
     '#BahrainSMEs'
   ],
@@ -315,39 +347,39 @@ const DEFAULT_STORYBOARD: ShortsStoryboard = {
       title: '2. The Costly Trap',
       timing: '0:03 - 0:10',
       durationSec: 7,
-      voiceover: 'Most international founders spend months waiting on ministry approvals and pay thousands to local middlemen.',
-      visualCue: 'Montage of slow bureaucratic rubber stamps and clock spinning with red tint',
-      captionHighlight: 'MONTHS OF DELAYS'
+      voiceover: 'Many international founders lose months to rejected Sijilat applications when ISIC codes, leases, or attestations are incomplete.',
+      visualCue: 'Montage of Sijilat application checklists and document verification steps',
+      captionHighlight: 'AVOID CR REJECTIONS'
     },
     {
       id: 'scene-3',
       title: '3. The Statutory Reality',
       timing: '0:10 - 0:20',
       durationSec: 10,
-      voiceover: 'Here is the truth: under Bahrain Commercial Law, foreign nationals can legally own 100% of their corporate registration with 0% tax.',
+      voiceover: 'Here is the statutory framework: under Bahrain Commercial Law, foreign nationals can own 100% equity across most ISIC 4 commercial and consulting activities.',
       visualCue: 'Screen transitions to green glow with 100% Foreign Ownership badge and electronic Sijilat portal',
       captionHighlight: '100% FOREIGN OWNERSHIP'
     },
     {
       id: 'scene-4',
-      title: '4. The Rapid Mechanism',
+      title: '4. The Structured Filing',
       timing: '0:20 - 0:28',
       durationSec: 8,
-      voiceover: 'At Bab Al-Khaleej, our advisory team gets your commercial registration and investor visas pre-cleared in under 5 business days.',
+      voiceover: 'At Bab Al-Khaleej, our private consultancy coordinates your Sijilat filing, attested documents, and investor residency steps transparently.',
       visualCue: 'Verified CR certificate reveal with Manama office backdrop',
-      captionHighlight: '5 BUSINESS DAYS'
+      captionHighlight: 'COMPLIANT CR FILING'
     },
     {
       id: 'scene-5',
       title: '5. The High-Converting CTA',
       timing: '0:28 - 0:35',
       durationSec: 7,
-      voiceover: 'Tap the link in bio right now to download our free 7-step blueprint or book a private executive scoping session!',
+      voiceover: 'Tap the link in bio right now to review our 7-step formation blueprint or book a private executive scoping session.',
       visualCue: 'Arrow pointing down to profile link and URL overlay: ghazi-wazir.vercel.app',
       captionHighlight: 'TAP LINK IN BIO'
     }
   ],
-  voiceoverFull: 'Stop giving away 51% of your company to a silent local sponsor in the Gulf! Most international founders spend months waiting on ministry approvals and pay thousands to local middlemen. Here is the truth: under Bahrain Commercial Law, foreign nationals can legally own 100% of their corporate registration with 0% tax. At Bab Al-Khaleej, our advisory team gets your commercial registration and investor visas pre-cleared in under 5 business days. Tap the link in bio right now to download our free 7-step blueprint or book a private executive scoping session!'
+  voiceoverFull: 'Stop giving away 51% of your company to a silent local sponsor in the Gulf! Many international founders lose months to rejected Sijilat applications when ISIC codes, leases, or attestations are incomplete. Here is the statutory framework: under Bahrain Commercial Law, foreign nationals can own 100% equity across most ISIC 4 commercial and consulting activities. At Bab Al-Khaleej, our private consultancy coordinates your Sijilat filing, attested documents, and investor residency steps transparently. Tap the link in bio right now to review our 7-step formation blueprint or book a private executive scoping session.'
 };
 
 export function ContentStudio({ onNotify, standalone = false }: ContentStudioProps) {
@@ -417,20 +449,20 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
   // Brand Graphic & Image Studio State (Upgraded with photographic backdrops, blur & color grading)
   const [graphicConfig, setGraphicConfig] = useState<GraphicDesignConfig>({
     headline: '100% FOREIGN OWNERSHIP IN BAHRAIN',
-    subheadline: 'Official Sijilat Commercial Registration Blueprint | Zero Ministry Delays',
-    badge: 'OFFICIAL 2026 GUIDE',
-    ctaText: 'DOWNLOAD BLUEPRINT',
+    subheadline: 'Official Sijilat Commercial Registration Blueprint | Documented Compliance',
+    badge: 'BAB AL-KHALEEJ · MANAMA',
+    ctaText: 'Book Formation Scoping',
     theme: 'gold_luxury',
     aspectRatio: '1:1',
     template: 'executive_spotlight',
     showPhoto: true,
     showWatermark: true,
     backgroundStyle: 'photo',
-    authorTag: 'Ghazi Wazir | CEO & Founder',
+    authorTag: 'Ghazi Wazir | CEO Bab Al-Khaleej',
     stickerText: '100% FOREIGN OWNERSHIP',
-    backgroundImage: '/src/assets/images/bahrain_harbour_shorts_1793617591962.jpg',
+    backgroundImage: '/images/bahrain_sijilat_documents.jpg',
     backgroundBlur: 0,
-    backgroundOverlay: 0.55,
+    backgroundOverlay: 0.56,
     colorGrading: 'gold_monolith',
     showLetterbox: false
   });
@@ -474,10 +506,17 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
   const [generatingAiImage, setGeneratingAiImage] = useState(false);
   const [aiImageStyle, setAiImageStyle] = useState<'executive_luxury' | 'cyber_matrix' | 'bahrain_corporate' | 'studio_minimal'>('executive_luxury');
   const [aiImageAspect, setAiImageAspect] = useState<'1:1' | '16:9' | '9:16' | '4:5'>('1:1');
-  const [aiImageEngine, setAiImageEngine] = useState<'pollinations' | 'gemini-nano-banana-2.1' | 'gemini-3.1-flash-lite-image'>('pollinations');
+  const [aiImageEngine, setAiImageEngine] = useState<'auto_studio' | 'studio_curated' | 'openverse' | 'wikimedia' | 'pollinations' | 'gemini-nano-banana-2.1' | 'gemini-3.1-flash-lite-image'>('auto_studio');
   const [lastGeneratedImage, setLastGeneratedImage] = useState<GeneratedImageItem | null>(null);
   const [generatedImagesHistory, setGeneratedImagesHistory] = useState<GeneratedImageItem[]>([]);
   const [showImageHistoryDrawer, setShowImageHistoryDrawer] = useState(false);
+
+  // Free Multi-API Stock Photos & Videos Search State (Openverse + Wikimedia Commons)
+  const [stockQuery, setStockQuery] = useState('Manama Bahrain skyline');
+  const [stockMediaType, setStockMediaType] = useState<'all' | 'image' | 'video'>('all');
+  const [stockResults, setStockResults] = useState<StockMediaItem[]>([]);
+  const [searchingStock, setSearchingStock] = useState(false);
+  const [stockSourcesUsed, setStockSourcesUsed] = useState<string[]>([]);
 
   // Free Video Clips API State
   const [freeVideos, setFreeVideos] = useState<FreeVideoClip[]>([]);
@@ -492,29 +531,47 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
   const [videoRenderRatio, setVideoRenderRatio] = useState<'9:16' | '16:9'>('9:16');
 
   // YouTube Viral Suite State (1280x720 High-CTR Thumbnails, SEO Chapters & Tags)
-  const [ytThumbnailTitle, setYtThumbnailTitle] = useState('0% TAX IN 2026?');
-  const [ytThumbnailSubtitle, setYtThumbnailSubtitle] = useState('THE SECRET 100% FOREIGN OWNERSHIP BLUEPRINT');
-  const [ytBadgeText, setYtBadgeText] = useState('🔴 EXPOSED');
+  const [ytThumbnailTitle, setYtThumbnailTitle] = useState('100% BAHRAIN OWNERSHIP?');
+  const [ytThumbnailSubtitle, setYtThumbnailSubtitle] = useState('SIJILAT CR, MOIC COMPLIANCE & INVESTOR VISA BLUEPRINT');
+  const [ytBadgeText, setYtBadgeText] = useState('2026 GUIDE');
   const [ytTheme, setYtTheme] = useState<'beast_yellow' | 'luxury_gold' | 'neon_matrix' | 'warning_red'>('beast_yellow');
-  const [ytBackdropUrl, setYtBackdropUrl] = useState('/src/assets/images/bahrain_harbour_shorts_1793617591962.jpg');
+  const [ytBackdropUrl, setYtBackdropUrl] = useState('/images/bahrain_harbour_shorts_1793617591962.jpg');
   const [ytVideoLength, setYtVideoLength] = useState('14:28');
   const [ytTitleSuggestions, setYtTitleSuggestions] = useState<string[]>([
-    'How Foreigners Legally Pay 0% Corporate Tax in Bahrain (2026 Blueprint)',
-    'DO NOT Form a Gulf Company Until You Watch This (100% Foreign Ownership)',
-    'Bahrain Sijilat vs Dubai Freezone: Which Saves You More Money in 2026?',
-    'I Started a $10M Holding in Bahrain Under 5 Days (Full Step-by-Step)',
-    '5 Deadly Mistakes Expats Make When Incorporating in the GCC'
+    'How Foreign Founders Structure 100% Ownership in Bahrain (2026 Sijilat Guide)',
+    'Bahrain Company Setup Explained: ISIC 4 Codes, Leases & NBR Compliance',
+    'Bahrain vs Regional GCC Jurisdictions: Legal, VAT & DMTT Comparison (2026)',
+    'Phase 1 vs Phase 2 Bahrain CR Registration: Step-by-Step Compliance Roadmap',
+    '5 Document Mistakes Expats Make When Incorporating in Bahrain'
   ]);
   const [ytChapters, setYtChapters] = useState<string>(
-    `00:00 - The 51% Local Sponsor Trap\n01:35 - Bahrain 0% Corporate Tax Law Explained\n04:12 - Free Zone vs Mainland (Sijilat Breakdown)\n07:45 - 5-Day Fast-Track Commercial Registration with Ghazi Wazir\n10:30 - Golden Visa & Residence Requirements\n13:10 - Next Steps & Direct Advisory Call`
+    `00:00 - Understanding Foreign Equity Under Bahrain Law\n01:35 - SME Structure, 10% NBR VAT & 15% DMTT Thresholds\n04:12 - Phase 1 CR vs Phase 2 Active Licence (Sijilat)\n07:45 - Document Attestation & Municipality Clearance with Ghazi Wazir\n10:30 - Investor Residency, Golden Visa & NPRA Verification\n13:10 - Next Steps & Executive Scoping Session`
   );
   const [ytPinnedComment, setYtPinnedComment] = useState<string>(
-    `🔥 DOWNLOAD THE FREE 2026 FORMATION BLUEPRINT:\n👉 https://ghazi-wazir.vercel.app/formation\n\nNeed direct assistance from Ghazi Wazir & the Bab Al-Khaleej executive team? Book your 1-on-1 strategy audit today at https://ghazi-wazir.vercel.app/contact.\n\nDrop your questions below—we reply to every comment within 2 hours!`
+    `DOWNLOAD THE 2026 BAHRAIN FORMATION BLUEPRINT:\nhttps://ghazi-wazir.vercel.app/formation\n\nNeed private advisory from Ghazi Ur Rehman & the Bab Al-Khaleej team? Book your 1-on-1 scoping session at https://ghazi-wazir.vercel.app/contact.\n\nAlways verify current statutory rules directly on sijilat.bh, moic.gov.bh, nbr.gov.bh, and npra.gov.bh.`
   );
   const [ytTags, setYtTags] = useState<string>(
-    'Bahrain company formation, 0% corporate tax, 100% foreign ownership, Sijilat CR registration, Bab Al Khaleej, Ghazi Wazir, Dubai freezone vs Bahrain, Gulf business setup, expat tax planning, Gulf Golden Visa, Middle East company incorporation 2026, foreign direct investment'
+    'Bahrain company formation, 100% foreign ownership Bahrain, Sijilat CR registration, Bab Al Khaleej, Ghazi Ur Rehman, NBR VAT Bahrain, Bahrain business setup, GCC market entry 2026, foreign direct investment Bahrain'
   );
   const ytCanvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const handleSearchStockMedia = async (customQuery?: string, typeOverride?: 'all' | 'image' | 'video') => {
+    const q = (customQuery ?? stockQuery).trim() || 'Manama Bahrain skyline';
+    const targetType = typeOverride ?? stockMediaType;
+    setSearchingStock(true);
+    if (customQuery !== undefined) setStockQuery(customQuery);
+    try {
+      const res = await api.searchFreeMedia({ query: q, type: targetType, source: 'all' });
+      if (res.success && Array.isArray(res.items)) {
+        setStockResults(res.items);
+        setStockSourcesUsed(res.sourcesUsed || []);
+      }
+    } catch (err: any) {
+      if (onNotify) onNotify(err.message || 'Stock search failed.', 'error');
+    } finally {
+      setSearchingStock(false);
+    }
+  };
 
   const loadFreeVideos = async () => {
     setLoadingFreeVideos(true);
@@ -546,7 +603,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
     const targetPrompt = customPrompt || aiImagePrompt || topic || 'Bahrain Commercial Registration & AI Growth';
     setGeneratingAiImage(true);
     if (onNotify) {
-      onNotify('Calling Free AI Image Generation API (Pollinations FLUX / Gemini)...', 'info');
+      onNotify('Generating & verifying HD Studio Visual via Free Media Pipeline...', 'info');
     }
     try {
       playMotionSoundFX('whoosh');
@@ -561,7 +618,6 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
       if (res.success && res.image) {
         setLastGeneratedImage(res.image);
         setGeneratedImagesHistory(prev => [res.image, ...prev.filter(x => x.id !== res.image.id)].slice(0, 40));
-        // Auto apply to post graphic
         setGraphicConfig(prev => ({
           ...prev,
           backgroundImage: res.image.url,
@@ -570,10 +626,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
         }));
         playMotionSoundFX('shimmer');
         if (onNotify) {
-          const engineLabel = res.image.engine.includes('banana') || res.image.engine.includes('gemini')
-            ? `Google ${res.image.engine}`
-            : '100% Free FLUX Engine';
-          onNotify(`✨ Visual generated via ${engineLabel}! ${res.image.note ? `• ${res.image.note}` : ''}`, 'success');
+          onNotify(`✨ HD Visual ready (${res.image.engine})${res.image.note ? ` • ${res.image.note}` : ''}`, 'success');
         }
       }
     } catch (err: any) {
@@ -586,44 +639,56 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
   };
 
   const handleApplyImageToGraphic = (url: string) => {
+    const safeUrl = toSafeCanvasMediaUrl(url);
     setGraphicConfig(prev => ({
       ...prev,
-      backgroundImage: url,
+      backgroundImage: safeUrl,
       backgroundStyle: 'photo'
     }));
     playMotionSoundFX('click');
     if (onNotify) {
-      onNotify('Visual applied as Post Graphic background!', 'success');
+      onNotify('HD Visual applied to Post Graphic!', 'success');
     }
   };
 
   const handleApplyImageToVideo = (url: string) => {
-    setCustomBackdropUrl(url);
+    const safeUrl = toSafeCanvasMediaUrl(url);
+    setCustomBackdropUrl(safeUrl);
     setVideoPresetId('custom');
     setStoryboard(prev => ({
       ...prev,
-      customBackgroundUrl: url,
+      customBackgroundUrl: safeUrl,
       videoPreset: 'custom',
-      scenes: prev.scenes.map((s, idx) => idx === activeSceneIndex ? { ...s, backgroundImage: url } : s)
+      scenes: prev.scenes.map((s, idx) => idx === activeSceneIndex ? { ...s, backgroundImage: safeUrl } : s)
     }));
     playMotionSoundFX('click');
     if (onNotify) {
-      onNotify(`Visual applied to Scene ${activeSceneIndex + 1} video backdrop!`, 'success');
+      onNotify(`HD Backdrop applied to Scene ${activeSceneIndex + 1}!`, 'success');
+    }
+  };
+
+  const handleApplyImageToYoutube = (url: string) => {
+    const safeUrl = toSafeCanvasMediaUrl(url);
+    setYtBackdropUrl(safeUrl);
+    playMotionSoundFX('click');
+    if (onNotify) {
+      onNotify('HD Backdrop applied to YouTube Thumbnail!', 'success');
     }
   };
 
   const handleSelectFreeVideo = (clip: { id: string; title?: string; videoUrl?: string; name?: string; fallbackPoster?: string; url?: string }) => {
     setVideoPresetId(clip.id);
-    const videoUrl = clip.videoUrl || clip.url || '';
-    setCustomBackdropUrl(videoUrl);
+    const chosenUrl = toSafeCanvasMediaUrl(clip.videoUrl || clip.url || '');
+    setCustomBackdropUrl(chosenUrl);
     setStoryboard(prev => ({
       ...prev,
-      customBackgroundUrl: videoUrl,
-      videoPreset: 'custom'
+      customBackgroundUrl: chosenUrl,
+      videoPreset: 'custom',
+      scenes: prev.scenes.map((s, idx) => idx === activeSceneIndex ? { ...s, backgroundImage: chosenUrl } : s)
     }));
     playMotionSoundFX('whoosh');
     if (onNotify) {
-      onNotify(`Free HD video background loaded: ${clip.title || clip.name}`, 'success');
+      onNotify(`HD backdrop loaded for Scene ${activeSceneIndex + 1}: ${clip.title || clip.name}`, 'success');
     }
   };
 
@@ -651,20 +716,20 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
     loadGeneratedImages();
   }, []);
 
-  // Update AI image prompt dynamically when topic or brand changes
+  // Update AI image prompt dynamically when topic or brand changes (strictly photographic scene prompts, zero garbled AI text)
   useEffect(() => {
     const currentTopic = topic.trim() || 'Bahrain Corporate Formation & AI Growth';
     if (graphicConfig.theme === 'gold_luxury') {
       setAiImagePrompt(
-        `Executive luxury graphic poster for Bab Al-Khaleej (Manama, Bahrain). Subject: "${currentTopic}". Palette: deep obsidian black (#090d16) and regal metallic gold (#d4af37, #e8c872). Minimalist architectural silhouette of Bahrain World Trade Center, sleek serif typography, subtle Arabic gold calligraphy accents, 8k resolution, cinematic studio rim lighting, ultra-high-end corporate elegance, aspect ratio ${graphicConfig.aspectRatio}.`
+        `Editorial Leica architectural photograph in Manama, Bahrain visualizing "${currentTopic}". Dark walnut executive environment, warm brushed brass and travertine accents, panoramic view of Bahrain Financial Harbour skyline at golden hour, crisp natural depth of field, zero text, zero letters, no watermark.`
       );
     } else if (graphicConfig.theme === 'cyber_azure') {
       setAiImagePrompt(
-        `Futuristic enterprise technology graphic for Back for Brand LLC (USA). Subject: "${currentTopic}". Palette: deep cyber slate (#090d16, #131d33) with electric azure neon (#38bdf8, #818cf8) and neural network synaptic grid lines. Clean geometric layout, glowing data nodes, minimalist modern sans-serif typography, high-tech B2B executive aesthetic, 8k render, aspect ratio ${graphicConfig.aspectRatio}.`
+        `Clean architectural executive technology photograph representing "${currentTopic}". Minimalist dark anodized workspace overlooking evening financial towers, cool slate glass reflections and warm task light, ultra sharp editorial style, zero neon clutter, zero text, no watermark.`
       );
     } else {
       setAiImagePrompt(
-        `Sovereign executive crest graphic for Ghazi Wazir (CEO of Bab Al-Khaleej & Back for Brand LLC). Subject: "${currentTopic}". Palette: dual fusion of imperial gold (#d4af37) and electric cyan-azure (#38bdf8) over obsidian velvet. Executive monogram watermark GW, verified leadership seal, 8k studio lighting, aspect ratio ${graphicConfig.aspectRatio}.`
+        `Luxury GCC corporate advisory photography symbolizing "${currentTopic}". Tailor-made dark slate conference suite overlooking illuminated twin Manama waterfront towers at twilight, warm amber architectural rim lighting, documentary luxury realism, zero text, no watermark.`
       );
     }
   }, [topic, graphicConfig.theme, graphicConfig.aspectRatio, graphicConfig.template]);
@@ -753,29 +818,30 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const render = () => {
-      // 1. Base Gradient
-      const grad = ctx.createLinearGradient(0, 0, 1280, 720);
-      grad.addColorStop(0, '#050811');
-      grad.addColorStop(0.5, '#0d1527');
-      grad.addColorStop(1, '#05070a');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 1280, 720);
+    const render = (useFallbackBg: boolean) => {
+      if (useFallbackBg) {
+        const grad = ctx.createLinearGradient(0, 0, 1280, 720);
+        grad.addColorStop(0, '#050811');
+        grad.addColorStop(0.5, '#0d1527');
+        grad.addColorStop(1, '#05070a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 1280, 720);
+      }
 
-      // 2. Scrim
+      // Contrast scrim overlay (translucent so backdrop photo shines cleanly)
       const scrim = ctx.createLinearGradient(0, 0, 1280, 0);
-      scrim.addColorStop(0, 'rgba(5, 8, 17, 0.95)');
-      scrim.addColorStop(0.55, 'rgba(5, 8, 17, 0.65)');
-      scrim.addColorStop(1, 'rgba(5, 8, 17, 0.85)');
+      scrim.addColorStop(0, 'rgba(5, 8, 17, 0.88)');
+      scrim.addColorStop(0.55, 'rgba(5, 8, 17, 0.50)');
+      scrim.addColorStop(1, 'rgba(5, 8, 17, 0.35)');
       ctx.fillStyle = scrim;
       ctx.fillRect(0, 0, 1280, 720);
 
-      // 3. Border glow
+      // Border glow
       ctx.strokeStyle = ytTheme === 'beast_yellow' ? '#facc15' : ytTheme === 'luxury_gold' ? '#d4af37' : ytTheme === 'warning_red' ? '#ef4444' : '#38bdf8';
       ctx.lineWidth = 8;
       ctx.strokeRect(4, 4, 1280 - 8, 720 - 8);
 
-      // 4. Urgent Badge Pill
+      // Urgent Badge Pill
       if (ytBadgeText) {
         ctx.save();
         ctx.translate(60, 55);
@@ -792,7 +858,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
         ctx.restore();
       }
 
-      // 5. Massive Shock Title with 14px outer black stroke
+      // Massive Shock Title with 14px outer black stroke
       ctx.font = '900 84px Impact, "Arial Black", sans-serif';
       ctx.textAlign = 'left';
 
@@ -824,7 +890,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
         textY += 95;
       }
 
-      // 6. Subtitle Banner
+      // Subtitle Banner
       if (ytThumbnailSubtitle) {
         ctx.font = '900 28px sans-serif';
         const subW = ctx.measureText(ytThumbnailSubtitle.toUpperCase()).width + 40;
@@ -840,12 +906,12 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
         ctx.fillText(ytThumbnailSubtitle.toUpperCase(), 80, textY + 26);
       }
 
-      // 7. Watermark
+      // Watermark
       ctx.font = 'bold 24px sans-serif';
-      ctx.fillStyle = '#94a3b8';
+      ctx.fillStyle = '#e2e8f0';
       ctx.fillText('Ghazi Wazir • Bab Al-Khaleej / Back for Brand', 60, 720 - 50);
 
-      // 8. Duration Overlay Badge
+      // Duration Overlay Badge
       ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
       ctx.beginPath();
       ctx.roundRect(1280 - 140, 720 - 70, 95, 36, 6);
@@ -859,15 +925,18 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => {
-        ctx.drawImage(img, 0, 0, 1280, 720);
-        render();
+        const scale = Math.max(1280 / img.naturalWidth, 720 / img.naturalHeight);
+        const dw = img.naturalWidth * scale;
+        const dh = img.naturalHeight * scale;
+        ctx.drawImage(img, (1280 - dw) / 2, (720 - dh) / 2, dw, dh);
+        render(false);
       };
       img.onerror = () => {
-        render();
+        render(true);
       };
-      img.src = ytBackdropUrl;
+      img.src = toSafeCanvasMediaUrl(ytBackdropUrl);
     } else {
-      render();
+      render(true);
     }
   }, [activeTab, ytThumbnailTitle, ytThumbnailSubtitle, ytBadgeText, ytTheme, ytBackdropUrl, ytVideoLength]);
 
@@ -935,37 +1004,37 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
               },
               {
                 id: 'scene-2',
-                title: '2. The Hidden Cost',
+                title: '2. The Hidden Bottleneck',
                 timing: '0:03 - 0:10',
                 durationSec: 7,
-                voiceover: `Most operators waste weeks and thousands in unnecessary ministry fees without realizing there is a streamlined path.`,
-                visualCue: 'Montage of ministry paperwork and red rubber stamp delay graphics',
-                captionHighlight: 'UNNECESSARY FEES'
+                voiceover: `Most founders lose weeks to preventable filing returns when ISIC activities, leases, or attestations are incomplete.`,
+                visualCue: 'Checklist of ministry filing readiness and document attestation checks',
+                captionHighlight: 'FILING READINESS'
               },
               {
                 id: 'scene-3',
-                title: '3. The Statutory Secret',
+                title: '3. The Statutory Reality',
                 timing: '0:10 - 0:20',
                 durationSec: 10,
-                voiceover: `Under official commercial regulations, you can own 100% of your legal entity with 0% corporate tax and direct banking pre-clearance.`,
+                voiceover: `Under Bahrain commercial regulations, foreign investors can own 100% of qualifying entities while planning clearly for 10% NBR VAT thresholds and compliance.`,
                 visualCue: 'Green glow transition with verified corporate seal and electronic certificate',
-                captionHighlight: '100% OWNERSHIP • 0% TAX'
+                captionHighlight: '100% EQUITY • COMPLIANT'
               },
               {
                 id: 'scene-4',
-                title: '4. The Proven Speed',
+                title: '4. The Coordinated Execution',
                 timing: '0:20 - 0:28',
                 durationSec: 8,
-                voiceover: `At ${entity}, our senior team handles your complete formation in business days, not months.`,
+                voiceover: `At ${entity}, our private advisory team coordinates documentation, tracking, and operational workflows end-to-end.`,
                 visualCue: 'Verified commercial registration and Manama skyline office reveal',
-                captionHighlight: 'DONE IN DAYS'
+                captionHighlight: 'STRUCTURED FILING'
               },
               {
                 id: 'scene-5',
                 title: '5. The Action Call',
                 timing: '0:28 - 0:35',
                 durationSec: 7,
-                voiceover: `Tap the link in bio right now to download our free 2026 blueprint or schedule a direct consultation!`,
+                voiceover: `Tap the link in bio to review our 2026 compliance blueprint or schedule an executive scoping consultation.`,
                 visualCue: 'Animated arrow pointing down to link with website URL: ghazi-wazir.vercel.app',
                 captionHighlight: 'TAP LINK IN BIO'
               }
@@ -973,15 +1042,26 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
           });
         }
 
-        // Update graphic canvas headline automatically
+        // Update graphic canvas, template, theme & verified topic-matched backdrop automatically
+        const domainDesign = matchDomainDesignToTopic(promptTopic, entity === 'Both' ? undefined : entity);
         setGraphicConfig(prev => ({
           ...prev,
-          headline: promptTopic.toUpperCase().slice(0, 50),
-          subheadline: `Official ${entity === 'Both' ? 'Executive' : entity} Blueprint | Zero Delays`
+          headline: promptTopic.toUpperCase().slice(0, 72),
+          subheadline: `${entity === 'Both' ? 'Bab Al-Khaleej & Back for Brand' : entity} · Compliant Bahrain & GCC Execution Blueprint`,
+          badge: domainDesign.badge,
+          stickerText: domainDesign.stickerText,
+          ctaText: domainDesign.ctaText,
+          theme: domainDesign.theme,
+          template: domainDesign.template,
+          authorTag: domainDesign.authorTag,
+          backgroundImage: domainDesign.backdropUrl,
+          backgroundStyle: 'photo'
         }));
+        setYtBackdropUrl(domainDesign.backdropUrl);
+        setCustomBackdropUrl(domainDesign.backdropUrl);
 
         if (onNotify) {
-          onNotify(`AI Autopilot generated copy, brand graphic & video storyboard (${res.mode})!`, 'success');
+          onNotify(`AI Autopilot crafted copy, matched "${domainDesign.backdropLabel}", and configured design template (${res.mode})!`, 'success');
         }
       }
     } catch (err: any) {
@@ -1167,141 +1247,346 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const renderDirectGraphic = (useFallbackGradient: boolean = false) => {
-      // 1. Base Gradient
-      const grad = ctx.createLinearGradient(0, 0, w, h);
-      if (graphicConfig.theme === 'cyber_azure') {
-        grad.addColorStop(0, '#090d16');
-        grad.addColorStop(0.5, '#0f172a');
-        grad.addColorStop(1, '#0b1329');
+    const loadOptionalImage = (src?: string): Promise<HTMLImageElement | null> =>
+      new Promise(resolve => {
+        if (!src || src === 'canvas_loop') return resolve(null);
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = toSafeCanvasMediaUrl(src);
+      });
+
+    Promise.all([
+      loadOptionalImage(graphicConfig.backgroundImage),
+      graphicConfig.showPhoto ? loadOptionalImage('/ghazi-wazir-photo.jpg') : Promise.resolve(null)
+    ]).then(([bgImg, portraitImg]) => {
+      const isCompactBanner = h < 700;
+      const isAzure = graphicConfig.theme === 'cyber_azure';
+      const isSovereign = graphicConfig.theme === 'executive_sovereign';
+      const accentPrimary = isAzure ? '#38bdf8' : '#d4af37';
+      const accentLight = isAzure ? '#e0f2fe' : '#fef08a';
+      const tpl = graphicConfig.template;
+
+      // 1. Background image OR editorial fallback gradient
+      if (bgImg) {
+        const scale = Math.max(w / bgImg.naturalWidth, h / bgImg.naturalHeight);
+        const dw = bgImg.naturalWidth * scale;
+        const dh = bgImg.naturalHeight * scale;
+        ctx.drawImage(bgImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
       } else {
-        grad.addColorStop(0, '#090d16');
-        grad.addColorStop(0.5, '#111827');
-        grad.addColorStop(1, '#05070a');
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#070b14');
+        grad.addColorStop(0.55, isAzure ? '#0f172a' : '#141824');
+        grad.addColorStop(1, '#04070d');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
       }
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
 
-      // 2. Scrim Overlay
-      const scrim = ctx.createLinearGradient(0, 0, 0, h);
-      scrim.addColorStop(0, 'rgba(9, 13, 22, 0.7)');
-      scrim.addColorStop(0.4, 'rgba(9, 13, 22, 0.45)');
-      scrim.addColorStop(1, 'rgba(9, 13, 22, 0.92)');
-      ctx.fillStyle = scrim;
-      ctx.fillRect(0, 0, w, h);
+      // 2. Template-Aware Scrim (preserves right-side / architectural depth while ensuring AAA text legibility)
+      const overlayAlpha = graphicConfig.backgroundOverlay ?? 0.56;
+      if (tpl === 'executive_spotlight' || tpl === 'carousel_slide') {
+        const dirScrim = ctx.createLinearGradient(0, 0, w, 0);
+        dirScrim.addColorStop(0, `rgba(7, 11, 20, ${Math.min(0.94, overlayAlpha + 0.34)})`);
+        dirScrim.addColorStop(0.58, `rgba(7, 11, 20, ${Math.min(0.84, overlayAlpha + 0.14)})`);
+        dirScrim.addColorStop(1, `rgba(7, 11, 20, ${Math.max(0.24, overlayAlpha - 0.18)})`);
+        ctx.fillStyle = dirScrim;
+        ctx.fillRect(0, 0, w, h);
+      } else if (tpl === 'contrarian_quote') {
+        const radScrim = ctx.createRadialGradient(w / 2, h * 0.45, w * 0.08, w / 2, h * 0.5, Math.max(w, h) * 0.72);
+        radScrim.addColorStop(0, `rgba(7, 11, 20, ${Math.min(0.9, overlayAlpha + 0.28)})`);
+        radScrim.addColorStop(1, `rgba(4, 7, 13, ${Math.min(0.95, overlayAlpha + 0.35)})`);
+        ctx.fillStyle = radScrim;
+        ctx.fillRect(0, 0, w, h);
+      } else {
+        const vScrim = ctx.createLinearGradient(0, 0, 0, h);
+        vScrim.addColorStop(0, `rgba(7, 11, 20, ${Math.min(0.88, overlayAlpha + 0.22)})`);
+        vScrim.addColorStop(0.5, `rgba(7, 11, 20, ${Math.max(0.42, overlayAlpha + 0.05)})`);
+        vScrim.addColorStop(1, `rgba(4, 7, 13, ${Math.min(0.94, overlayAlpha + 0.32)})`);
+        ctx.fillStyle = vScrim;
+        ctx.fillRect(0, 0, w, h);
+      }
 
-      // 3. Frame Border
-      ctx.strokeStyle = graphicConfig.theme === 'cyber_azure' ? 'rgba(56,189,248,0.4)' : 'rgba(212,175,55,0.45)';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(30, 30, w - 60, h - 60);
-
-      // 4. Top Badge
-      const badgeText = graphicConfig.badge.toUpperCase();
-      ctx.font = 'bold 22px sans-serif';
-      const badgeW = ctx.measureText(badgeText).width + 48;
-      const badgeX = w / 2 - badgeW / 2;
-      ctx.fillStyle = graphicConfig.theme === 'cyber_azure' ? 'rgba(56,189,248,0.2)' : 'rgba(212,175,55,0.2)';
-      ctx.beginPath();
-      ctx.roundRect(badgeX, 70, badgeW, 46, 23);
-      ctx.fill();
-      ctx.strokeStyle = graphicConfig.theme === 'cyber_azure' ? '#38bdf8' : '#d4af37';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.fillStyle = graphicConfig.theme === 'cyber_azure' ? '#38bdf8' : '#fef08a';
-      ctx.textAlign = 'center';
-      ctx.fillText(badgeText, w / 2, 102);
-
-      // 5. Sticker Badge Pill
-      if (graphicConfig.stickerText) {
+      // 3. Structural Grid & Perimeter Frame
+      if (tpl === 'data_matrix') {
         ctx.save();
-        ctx.translate(80, 160);
-        ctx.rotate(-0.04);
-        ctx.font = '900 24px sans-serif';
-        const stText = `★ ${graphicConfig.stickerText.toUpperCase()}`;
-        const stW = ctx.measureText(stText).width + 36;
-        ctx.fillStyle = '#eab308';
-        ctx.beginPath();
-        ctx.roundRect(0, 0, stW, 44, 10);
-        ctx.fill();
-        ctx.fillStyle = '#090d16';
-        ctx.textAlign = 'left';
-        ctx.fillText(stText, 18, 31);
+        ctx.strokeStyle = isAzure ? 'rgba(56, 189, 248, 0.12)' : 'rgba(212, 175, 55, 0.11)';
+        ctx.lineWidth = 1;
+        for (let gx = 48; gx < w; gx += 64) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+        }
+        for (let gy = 48; gy < h; gy += 64) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+        }
         ctx.restore();
       }
 
-      // 6. Headline Text with multi-line auto-wrapping and high-contrast outer stroke
-      const headlineFontSize = h > 1200 ? 76 : (w >= 1920 ? 84 : 64);
-      ctx.font = `900 ${headlineFontSize}px sans-serif`;
-      ctx.textAlign = 'left';
+      const pad = isCompactBanner ? 24 : 36;
+      ctx.strokeStyle = isAzure ? 'rgba(56,189,248,0.45)' : isSovereign ? 'rgba(192,132,252,0.45)' : 'rgba(212,175,55,0.52)';
+      ctx.lineWidth = tpl === 'statutory_gazette' ? 4 : 2;
+      ctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+      if (tpl === 'statutory_gazette') {
+        ctx.lineWidth = 1.25;
+        ctx.strokeStyle = 'rgba(212,175,55,0.32)';
+        ctx.strokeRect(pad + 12, pad + 12, w - (pad + 12) * 2, h - (pad + 12) * 2);
+      }
 
-      const words = graphicConfig.headline.toUpperCase().split(' ');
-      const maxTextW = w - 160;
-      const lines: string[] = [];
-      let currLine = '';
+      // 4. Template-Specific Header & Content Layout
+      const headlineSize = isCompactBanner ? 44 : h > 1300 ? 72 : w >= 1900 ? 74 : 58;
+      const isCenteredTpl = tpl === 'statutory_gazette' || tpl === 'contrarian_quote';
+      const leftX = pad + 44;
 
-      for (const word of words) {
-        const test = currLine ? `${currLine} ${word}` : word;
-        if (ctx.measureText(test).width > maxTextW) {
-          if (currLine) lines.push(currLine);
-          currLine = word;
+      // Top Header Badge / Slide Marker
+      const badgeLabel = (graphicConfig.badge || 'BAB AL-KHALEEJ').toUpperCase();
+      ctx.font = `700 ${isCompactBanner ? 16 : 20}px sans-serif`;
+      const badgeW = Math.min(w - 160, ctx.measureText(badgeLabel).width + 48);
+
+      if (isCenteredTpl) {
+        const bx = w / 2 - badgeW / 2;
+        const by = pad + (isCompactBanner ? 24 : 46);
+        ctx.fillStyle = 'rgba(9, 13, 22, 0.85)';
+        ctx.beginPath();
+        ctx.roundRect(bx, by, badgeW, 42, 4);
+        ctx.fill();
+        ctx.strokeStyle = accentPrimary;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = accentLight;
+        ctx.textAlign = 'center';
+        ctx.fillText(badgeLabel, w / 2, by + 28);
+      } else {
+        const by = pad + (isCompactBanner ? 24 : 42);
+        if (tpl === 'carousel_slide') {
+          ctx.fillStyle = accentPrimary;
+          ctx.beginPath();
+          ctx.roundRect(leftX, by, 148, 42, 6);
+          ctx.fill();
+          ctx.fillStyle = '#070b14';
+          ctx.textAlign = 'center';
+          ctx.font = '900 18px monospace';
+          ctx.fillText('SLIDE 01/05', leftX + 74, by + 27);
+
+          ctx.font = `700 ${isCompactBanner ? 15 : 18}px sans-serif`;
+          ctx.fillStyle = '#e2e8f0';
+          ctx.textAlign = 'right';
+          ctx.fillText(badgeLabel, w - leftX, by + 27);
         } else {
-          currLine = test;
+          ctx.fillStyle = 'rgba(9, 13, 22, 0.82)';
+          ctx.beginPath();
+          ctx.roundRect(leftX, by, badgeW, 40, 6);
+          ctx.fill();
+          ctx.strokeStyle = accentPrimary;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.fillStyle = accentLight;
+          ctx.textAlign = 'left';
+          ctx.fillText(badgeLabel, leftX + 20, by + 27);
         }
       }
-      if (currLine) lines.push(currLine);
 
-      const lineH = headlineFontSize * 1.18;
-      let startY = h * 0.38;
-
-      for (const line of lines) {
-        ctx.strokeStyle = '#000000';
-        ctx.lineWidth = 10;
-        ctx.strokeText(line, 80, startY);
-
-        ctx.fillStyle = graphicConfig.theme === 'cyber_azure' ? '#38bdf8' : '#fef08a';
-        ctx.fillText(line, 80, startY);
-        startY += lineH;
+      // Statutory dark inner plaque for extra crispness
+      if (tpl === 'statutory_gazette' && !isCompactBanner) {
+        ctx.fillStyle = 'rgba(7, 11, 20, 0.68)';
+        ctx.beginPath();
+        ctx.roundRect(pad + 56, h * 0.19, w - (pad + 56) * 2, h * 0.56, 8);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
       }
 
-      // 7. Subheadline
-      if (graphicConfig.subheadline) {
-        startY += 20;
-        ctx.font = '600 28px sans-serif';
+      // Sticker Pill (positioned cleanly without overlapping text)
+      if (graphicConfig.stickerText && !isCompactBanner && tpl !== 'contrarian_quote') {
+        const sy = pad + 106;
+        ctx.font = '800 17px sans-serif';
+        const stText = graphicConfig.stickerText.toUpperCase();
+        const stW = Math.min(w - 160, ctx.measureText(stText).width + 32);
+        const sx = isCenteredTpl ? w / 2 - stW / 2 : leftX;
+        ctx.fillStyle = isAzure ? 'rgba(56, 189, 248, 0.16)' : 'rgba(212, 175, 55, 0.16)';
+        ctx.beginPath();
+        ctx.roundRect(sx, sy, stW, 34, 6);
+        ctx.fill();
+        ctx.strokeStyle = accentPrimary;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = accentLight;
+        ctx.textAlign = 'center';
+        ctx.fillText(stText, sx + stW / 2, sy + 23);
+      }
+
+      // Oversized Quote Mark for Contrarian Quote
+      if (tpl === 'contrarian_quote') {
+        ctx.font = `900 ${isCompactBanner ? 110 : 170}px Georgia, serif`;
+        ctx.fillStyle = isAzure ? 'rgba(56,189,248,0.22)' : 'rgba(212,175,55,0.24)';
+        ctx.textAlign = 'center';
+        ctx.fillText('“', w / 2, h * 0.31);
+      }
+
+      // Headline Multi-Line Word Wrapping
+      ctx.font = tpl === 'statutory_gazette' ? `700 ${headlineSize}px Georgia, serif` : `900 ${headlineSize}px sans-serif`;
+      const maxTextW = isCenteredTpl ? w - 210 : (graphicConfig.showPhoto && w >= 1200 ? w - 420 : w - 180);
+      const hWords = (graphicConfig.headline || 'CORPORATE ADVISORY').toUpperCase().split(/\s+/);
+      const hLines: string[] = [];
+      let hCurr = '';
+      for (const word of hWords) {
+        const test = hCurr ? `${hCurr} ${word}` : word;
+        if (ctx.measureText(test).width > maxTextW && hCurr) {
+          hLines.push(hCurr);
+          hCurr = word;
+          if (hLines.length >= 4) break;
+        } else {
+          hCurr = test;
+        }
+      }
+      if (hLines.length < 4 && hCurr) hLines.push(hCurr);
+
+      const lineH = headlineSize * 1.15;
+      let cursorY = tpl === 'statutory_gazette' ? h * 0.34 : tpl === 'contrarian_quote' ? h * 0.40 : isCompactBanner ? h * 0.34 : h * 0.31;
+      const textX = isCenteredTpl ? w / 2 : leftX;
+      ctx.textAlign = isCenteredTpl ? 'center' : 'left';
+
+      // Vertical editorial accent bar on Spotlight / Carousel
+      if (!isCenteredTpl && (tpl === 'executive_spotlight' || tpl === 'carousel_slide')) {
+        ctx.fillStyle = accentPrimary;
+        ctx.fillRect(leftX - 18, cursorY - headlineSize * 0.85, 5, hLines.length * lineH + 14);
+      }
+
+      for (const line of hLines) {
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+        ctx.shadowBlur = 14;
         ctx.fillStyle = '#ffffff';
-        const subWords = graphicConfig.subheadline.split(' ');
+        ctx.fillText(line, textX, cursorY);
+        ctx.shadowBlur = 0;
+        cursorY += lineH;
+      }
+
+      // Gold / Azure Accent Rule beneath Headline
+      if (tpl === 'statutory_gazette' || tpl === 'contrarian_quote') {
+        ctx.fillStyle = accentPrimary;
+        ctx.fillRect(w / 2 - 70, cursorY - headlineSize * 0.3, 140, 3);
+        cursorY += 26;
+      } else {
+        cursorY += 12;
+      }
+
+      // Wrapped Subheadline
+      if (graphicConfig.subheadline) {
+        const subSize = isCompactBanner ? 20 : 27;
+        ctx.font = `500 ${subSize}px sans-serif`;
+        ctx.fillStyle = '#cbd5e1';
+        const subWords = graphicConfig.subheadline.split(/\s+/);
         let subLine = '';
+        let subLinesCount = 0;
         for (const sw of subWords) {
           const testSub = subLine ? `${subLine} ${sw}` : sw;
-          if (ctx.measureText(testSub).width > maxTextW) {
-            ctx.fillText(subLine, 80, startY);
-            startY += 38;
+          if (ctx.measureText(testSub).width > maxTextW && subLine) {
+            ctx.fillText(subLine, textX, cursorY);
+            cursorY += subSize * 1.38;
             subLine = sw;
+            subLinesCount++;
+            if (subLinesCount >= 3) break;
           } else {
             subLine = testSub;
           }
         }
-        if (subLine) {
-          ctx.fillText(subLine, 80, startY);
-          startY += 38;
+        if (subLinesCount < 3 && subLine) {
+          ctx.fillText(subLine, textX, cursorY);
+          cursorY += subSize * 1.4;
         }
       }
 
-      // 8. Bottom CTA Button & Author
-      const ctaY = h - 140;
-      ctx.font = '900 24px sans-serif';
-      const ctaLabel = `⚡ ${graphicConfig.ctaText.toUpperCase()}`;
-      const ctaW = ctx.measureText(ctaLabel).width + 50;
-      ctx.fillStyle = graphicConfig.theme === 'cyber_azure' ? '#38bdf8' : '#d4af37';
-      ctx.beginPath();
-      ctx.roundRect(80, ctaY, ctaW, 54, 14);
-      ctx.fill();
-      ctx.fillStyle = '#090d16';
-      ctx.fillText(ctaLabel, 105, ctaY + 36);
+      // Data Matrix / Carousel Structured Insight Cards
+      if (!isCompactBanner && (tpl === 'data_matrix' || tpl === 'carousel_slide') && cursorY < h - 250) {
+        const cardY = Math.max(cursorY + 22, h * 0.57);
+        const cardW = (w - leftX * 2 - 24) / 2;
+        const cardH = tpl === 'carousel_slide' ? 116 : 108;
+        const panels = tpl === 'data_matrix'
+          ? [
+              { k: 'JURISDICTION / MODEL', v: graphicConfig.theme === 'cyber_azure' ? 'GEO · AEO · AI Automation' : '100% Foreign Ownership' },
+              { k: 'COMPLIANCE STANDARD', v: 'MOIC · Sijilat · NBR Ready' }
+            ]
+          : [
+              { k: '01 · STATUTORY SCOPE', v: 'Verified Activity & Governance Check' },
+              { k: '02 · EXECUTION SPEED', v: 'Coordinated Filing & Operations' }
+            ];
 
-      ctx.font = 'bold 22px sans-serif';
-      ctx.fillStyle = '#94a3b8';
-      ctx.textAlign = 'right';
-      ctx.fillText(graphicConfig.authorTag || 'Bab Al-Khaleej • Ghazi Wazir', w - 80, ctaY + 36);
+        panels.forEach((panel, idx) => {
+          const px = leftX + idx * (cardW + 24);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+          ctx.beginPath();
+          ctx.roundRect(px, cardY, cardW, cardH, 10);
+          ctx.fill();
+          ctx.strokeStyle = isAzure ? 'rgba(56,189,248,0.35)' : 'rgba(212,175,55,0.35)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.textAlign = 'left';
+          ctx.font = '700 15px monospace';
+          ctx.fillStyle = accentPrimary;
+          ctx.fillText(panel.k, px + 22, cardY + 38);
+
+          ctx.font = '700 22px sans-serif';
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillText(panel.v, px + 22, cardY + 78);
+        });
+      }
+
+      // 5. CEO Portrait Medallion (actually drawn on PNG export now!)
+      const footerY = h - (isCompactBanner ? 74 : 118);
+      if (portraitImg && graphicConfig.showPhoto && !isCompactBanner && !isCenteredTpl) {
+        const pSize = 112;
+        const px = w - pad - pSize - 38;
+        const py = footerY - pSize - 18;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(px + pSize / 2, py + pSize / 2, pSize / 2, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(portraitImg, px, py, pSize, pSize);
+        ctx.restore();
+
+        ctx.strokeStyle = accentPrimary;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(px + pSize / 2, py + pSize / 2, pSize / 2, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.textAlign = 'right';
+        ctx.font = '700 19px sans-serif';
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText('Ghazi Wazir', w - pad - 38, footerY - 6);
+      }
+
+      // 6. Bottom CTA & Authority Signature Footer
+      if (isCenteredTpl) {
+        if (graphicConfig.showWatermark) {
+          ctx.textAlign = 'center';
+          ctx.font = '700 20px sans-serif';
+          ctx.fillStyle = accentLight;
+          ctx.fillText(graphicConfig.authorTag || 'Ghazi Wazir | CEO Bab Al-Khaleej', w / 2, footerY + 10);
+          ctx.font = '500 15px monospace';
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillText('MANAMA · KINGDOM OF BAHRAIN · GHAZI-WAZIR.VERCEL.APP', w / 2, footerY + 38);
+        }
+      } else {
+        ctx.textAlign = 'left';
+        ctx.font = `800 ${isCompactBanner ? 17 : 20}px sans-serif`;
+        const ctaLabel = tpl === 'carousel_slide' ? 'SWIPE FOR BLUEPRINT →' : `${(graphicConfig.ctaText || 'BOOK CONSULTATION').toUpperCase()} →`;
+        const ctaW = Math.min(w * 0.48, ctx.measureText(ctaLabel).width + 44);
+        ctx.fillStyle = accentPrimary;
+        ctx.beginPath();
+        ctx.roundRect(leftX, footerY - 8, ctaW, isCompactBanner ? 42 : 48, 8);
+        ctx.fill();
+        ctx.fillStyle = '#070b14';
+        ctx.fillText(ctaLabel, leftX + 22, footerY + (isCompactBanner ? 19 : 23));
+
+        if (graphicConfig.showWatermark) {
+          ctx.textAlign = 'right';
+          ctx.font = `700 ${isCompactBanner ? 16 : 19}px sans-serif`;
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillText(graphicConfig.authorTag || 'Ghazi Wazir • Bab Al-Khaleej', w - pad - 38, footerY + 24);
+        }
+      }
 
       try {
         const pngUrl = canvas.toDataURL('image/png');
@@ -1311,30 +1596,13 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        if (onNotify) onNotify('Downloaded Ultra High-Res Studio Graphic (PNG)!', 'success');
-      } catch (e) {
-        if (!useFallbackGradient) {
-          renderDirectGraphic(true);
-        } else if (onNotify) {
-          onNotify('Image exported. Try downloading vector SVG for raw vectors.', 'info');
+        if (onNotify) onNotify('Downloaded Studio Editorial Graphic (PNG)!', 'success');
+      } catch {
+        if (onNotify) {
+          onNotify('PNG security fallback triggered. Try downloading Vector SVG.', 'info');
         }
       }
-    };
-
-    if (graphicConfig.backgroundImage && graphicConfig.backgroundImage !== 'canvas_loop') {
-      const bgImg = new Image();
-      bgImg.crossOrigin = 'anonymous';
-      bgImg.onload = () => {
-        ctx.drawImage(bgImg, 0, 0, w, h);
-        renderDirectGraphic(false);
-      };
-      bgImg.onerror = () => {
-        renderDirectGraphic(true);
-      };
-      bgImg.src = graphicConfig.backgroundImage;
-    } else {
-      renderDirectGraphic(true);
-    }
+    });
   };
 
   // Dedicated YouTube 1280x720 Thumbnail Exporter
@@ -1348,19 +1616,20 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
     if (!ctx) return;
 
     const renderThumb = (useFallback: boolean = false) => {
-      // Background gradient
-      const grad = ctx.createLinearGradient(0, 0, w, h);
-      grad.addColorStop(0, '#050811');
-      grad.addColorStop(0.5, '#0d1527');
-      grad.addColorStop(1, '#05070a');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
+      if (useFallback) {
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#050811');
+        grad.addColorStop(0.5, '#0d1527');
+        grad.addColorStop(1, '#05070a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+      }
 
-      // Scrim / Vignette
+      // Scrim / Vignette (keeps backdrop visible)
       const scrim = ctx.createLinearGradient(0, 0, w, 0);
-      scrim.addColorStop(0, 'rgba(5, 8, 17, 0.95)');
-      scrim.addColorStop(0.55, 'rgba(5, 8, 17, 0.65)');
-      scrim.addColorStop(1, 'rgba(5, 8, 17, 0.85)');
+      scrim.addColorStop(0, 'rgba(5, 8, 17, 0.88)');
+      scrim.addColorStop(0.55, 'rgba(5, 8, 17, 0.50)');
+      scrim.addColorStop(1, 'rgba(5, 8, 17, 0.35)');
       ctx.fillStyle = scrim;
       ctx.fillRect(0, 0, w, h);
 
@@ -1386,7 +1655,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
         ctx.restore();
       }
 
-      // Massive Shock Title (Lines with 12px outer black stroke for 100% legibility)
+      // Massive Shock Title (Lines with 14px outer black stroke for 100% legibility)
       ctx.font = '900 84px Impact, "Arial Black", sans-serif';
       ctx.textAlign = 'left';
 
@@ -1407,12 +1676,10 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
       let textY = 220;
       for (let idx = 0; idx < titleLines.length; idx++) {
         const line = titleLines[idx];
-        // 14px outer black stroke
         ctx.strokeStyle = '#000000';
         ctx.lineWidth = 14;
         ctx.strokeText(line, 60, textY);
 
-        // Fill with Theme Color (First line Yellow, 2nd White)
         ctx.fillStyle = idx === 0
           ? (ytTheme === 'beast_yellow' ? '#facc15' : ytTheme === 'warning_red' ? '#f87171' : ytTheme === 'luxury_gold' ? '#fef08a' : '#38bdf8')
           : '#ffffff';
@@ -1438,7 +1705,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
 
       // Bottom Branding & Watermark
       ctx.font = 'bold 24px sans-serif';
-      ctx.fillStyle = '#94a3b8';
+      ctx.fillStyle = '#e2e8f0';
       ctx.fillText('Ghazi Wazir • Bab Al-Khaleej / Back for Brand', 60, h - 50);
 
       // Duration Overlay Badge (Bottom Right)
@@ -1472,32 +1739,50 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
       const bgImg = new Image();
       bgImg.crossOrigin = 'anonymous';
       bgImg.onload = () => {
-        ctx.drawImage(bgImg, 0, 0, w, h);
+        const scale = Math.max(w / bgImg.naturalWidth, h / bgImg.naturalHeight);
+        const dw = bgImg.naturalWidth * scale;
+        const dh = bgImg.naturalHeight * scale;
+        ctx.drawImage(bgImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
         renderThumb(false);
       };
       bgImg.onerror = () => {
         renderThumb(true);
       };
-      bgImg.src = ytBackdropUrl;
+      bgImg.src = toSafeCanvasMediaUrl(ytBackdropUrl);
     } else {
       renderThumb(true);
     }
   };
 
-  // Real In-Browser HD Video Render & Export Handler
+  // Real In-Browser HD Video Render & Export Handler (with Gemini TTS Studio Voiceover when available)
   const handleExportRealVideo = async () => {
     setRenderingVideo(true);
-    setRenderProgress(0);
-    setRenderStatus('Initializing video render engine & audio synthesis...');
+    setRenderProgress(1);
+    setRenderStatus('Generating executive studio voiceover & preloading HD scene media...');
     try {
+      let voiceoverAudioUrl: string | null = null;
+      const fullScript = storyboard.voiceoverFull || storyboard.scenes.map(s => s.voiceover).join(' ');
+      if (fullScript.trim()) {
+        try {
+          const voRes = await api.generateVoiceover({ text: fullScript, voiceName: 'Charon' });
+          if (voRes?.audioDataUrl) {
+            voiceoverAudioUrl = voRes.audioDataUrl;
+          }
+        } catch {
+          // Graceful fallback to ambient underscore
+        }
+      }
+
       const activePreset = MEDIA_PRESETS.find(p => p.id === videoPresetId) || MEDIA_PRESETS[0];
-      const backdropUrl = customBackdropUrl || currentScene.backgroundImage || activePreset.videoUrl || activePreset.url;
+      const backdropUrl = currentScene.backgroundImage || customBackdropUrl || activePreset.videoUrl || activePreset.url;
       const blob = await renderAndExportVideo({
         storyboard,
         backdropUrl,
         aspectRatio: videoRenderRatio,
         colorGrading: videoColorGrading,
         particlesEnabled: particleEngineEnabled,
+        cinematicBars: showCinematicLetterbox,
+        voiceoverAudioUrl,
         onProgress: (prog, text) => {
           setRenderProgress(prog);
           setRenderStatus(text);
@@ -1512,7 +1797,12 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-      if (onNotify) onNotify(`Successfully rendered & exported HD Video (${ext.toUpperCase()})!`, 'success');
+      if (onNotify) {
+        onNotify(
+          `Successfully rendered & exported HD Video (${ext.toUpperCase()})${voiceoverAudioUrl ? ' with Gemini Studio Voiceover' : ''}!`,
+          'success'
+        );
+      }
     } catch (err: any) {
       console.error('Video render failed:', err);
       if (onNotify) onNotify(`Video render error: ${err.message || 'Browser codec error'}`, 'error');
@@ -2315,11 +2605,11 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                   {/* Dynamic Island / Notch */}
                   <div className="absolute top-2 left-1/2 -translate-x-1/2 w-28 h-4 bg-black rounded-full z-30" />
 
-                  {/* Real MP4 Video Loop & AI Image Backdrop Layer (Free Video API) */}
+                  {/* Real Video Loop & AI/Stock Image Backdrop Layer */}
                   {(() => {
                     const activePreset = MEDIA_PRESETS.find(p => p.id === videoPresetId) || MEDIA_PRESETS[0];
-                    const backdropUrl = customBackdropUrl || currentScene.backgroundImage || activePreset.videoUrl || activePreset.url;
-                    const isVideo = backdropUrl && (backdropUrl.endsWith('.mp4') || backdropUrl.includes('.mp4') || backdropUrl.includes('mixkit'));
+                    const backdropUrl = currentScene.backgroundImage || customBackdropUrl || activePreset.videoUrl || activePreset.url;
+                    const isVideo = isVideoMediaUrl(backdropUrl);
                     const isImg = !isVideo && backdropUrl && backdropUrl !== 'canvas_loop';
 
                     const gradingFilter =
@@ -2353,11 +2643,13 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
 
                         {isImg && (
                           <img
+                            key={backdropUrl}
                             src={backdropUrl}
                             alt="Scene Backdrop"
-                            className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none transition-all duration-700"
+                            className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none transition-transform duration-1000"
                             style={{
                               opacity: 1 - videoOverlayOpacity,
+                              transform: isPlayingVideo ? 'scale(1.1)' : 'scale(1.02)',
                               filter: `blur(${videoBackdropBlur}px) ${gradingFilter}`
                             }}
                           />
@@ -2383,7 +2675,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                   <div className="relative z-20 pt-4 px-2">
                     <div className="w-full h-1 bg-white/20 dark:bg-[#0f172a]/20 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-[#0f172a] transition-all duration-300"
+                        className="h-full bg-[#e2c06d] transition-all duration-300"
                         style={{
                           width: `${(videoPlaybackSec / storyboard.totalDurationSec) * 100}%`
                         }}
@@ -2399,25 +2691,25 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                   <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center p-3">
                     {/* Scene Badge */}
                     <div className="mb-4">
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-black/60 text-[#1e293b] dark:text-[#e2e8f0] border border-[#cbd5e1]/40 dark:border-[#334155]/40 backdrop-blur-md">
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-black/60 text-[#e2c06d] border border-[#e2c06d]/40 backdrop-blur-md">
                         {currentScene.title}
                       </span>
                     </div>
 
-                    {/* Kinetic Animated Captions (Alex Hormozi Style) */}
+                    {/* Kinetic Animated Captions */}
                     <div className="space-y-3 px-2">
-                      <div className="text-xl sm:text-2xl font-black font-heading uppercase text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] leading-tight">
+                      <div className="text-xl sm:text-2xl font-black font-heading uppercase text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] leading-tight">
                         {currentScene.voiceover}
                       </div>
 
                       {/* Animated Highlight Banner */}
-                      <div className="inline-block px-3 py-1.5 rounded-lg bg-[#0f172a] text-white font-black text-sm uppercase tracking-wide shadow-lg transform -rotate-1 animate-pulse">
-                        🔥 {currentScene.captionHighlight}
+                      <div className="inline-block px-3 py-1.5 rounded-lg bg-[#e2c06d] text-[#050811] font-black text-sm uppercase tracking-wide shadow-lg transform -rotate-1">
+                        {currentScene.captionHighlight}
                       </div>
                     </div>
 
                     {/* Visual Cue Pill */}
-                    <div className="mt-6 px-3 py-1.5 rounded-xl bg-black/60 border border-white/10 backdrop-blur-md text-[11px] text-[#475569] dark:text-[#cbd5e1] max-w-[240px]">
+                    <div className="mt-6 px-3 py-1.5 rounded-xl bg-black/60 border border-white/10 backdrop-blur-md text-[11px] text-[#cbd5e1] max-w-[240px]">
                       🎥 <em>{currentScene.visualCue}</em>
                     </div>
                   </div>
@@ -2426,16 +2718,16 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                   <div className="relative z-20 flex items-end justify-between pt-2 border-t border-white/10">
                     <div className="space-y-1 text-left max-w-[190px]">
                       <div className="flex items-center gap-1.5">
-                        <span className="w-5 h-5 rounded-full bg-[#0f172a] text-white text-[10px] font-bold flex items-center justify-center">
+                        <span className="w-5 h-5 rounded-full bg-[#e2c06d] text-[#050811] text-[10px] font-bold flex items-center justify-center">
                           GW
                         </span>
                         <span className="text-xs font-bold text-white">@ghaziwazir</span>
-                        <CheckCircle2 className="w-3 h-3 text-[#0f172a] dark:text-[#f8fafc]" />
+                        <CheckCircle2 className="w-3 h-3 text-[#e2c06d]" />
                       </div>
                       <p className="text-[10px] text-white/80 line-clamp-2">
-                        {topic || 'Bahrain Corporate Formation & AI Growth Blueprint'} #BahrainBusiness #Shorts
+                        {topic || 'Bahrain Corporate Formation & Growth Blueprint'} #BahrainBusiness #Shorts
                       </p>
-                      <div className="text-[9px] text-[#1e293b] dark:text-[#e2e8f0] flex items-center gap-1">
+                      <div className="text-[9px] text-[#e2c06d] flex items-center gap-1">
                         <span>🎵</span>
                         <span className="truncate">{storyboard.soundtrackMood}</span>
                       </div>
@@ -2464,7 +2756,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                   <button
                     type="button"
                     onClick={() => setIsPlayingVideo(!isPlayingVideo)}
-                    className="p-2.5 rounded-xl bg-[#0f172a] text-white font-bold hover:bg-[#00c8d6] transition-all"
+                    className="p-2.5 rounded-xl bg-[#0f172a] text-white font-bold hover:bg-[#1e293b] transition-all"
                     title={isPlayingVideo ? 'Pause Video' : 'Play Video'}
                   >
                     {isPlayingVideo ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
@@ -2509,49 +2801,89 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                   </button>
                 </div>
 
-                {/* Free Video Clips API Selector */}
-                <div className="w-full max-w-[310px] p-3.5 bg-[#0d1527] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl space-y-3">
+                {/* Verified Free HD Video Clips & Stock Search Selector */}
+                <div className="w-full max-w-[330px] p-3.5 bg-[#0d1527] border border-[#1e293b] rounded-2xl space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-[#1e293b] dark:text-[#e2e8f0] uppercase tracking-wider flex items-center gap-1.5">
-                      <Film className="w-3.5 h-3.5" />
-                      Free HD Video Clips API
+                    <span className="text-[11px] font-bold text-[#e2e8f0] uppercase tracking-wider flex items-center gap-1.5">
+                      <Film className="w-3.5 h-3.5 text-[#e2c06d]" />
+                      Free HD Clips &amp; Stock API
                     </span>
-                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#0f172a]/20 text-[#1e293b] dark:text-[#e2e8f0] font-mono">
-                      No Watermark
+                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#e2c06d]/15 text-[#e2c06d] font-mono">
+                      Zero Watermark
                     </span>
                   </div>
 
-                  <p className="text-[10px] text-[#475569] dark:text-[#cbd5e1] leading-tight">
-                    Select a free high-resolution background video loop for your 9:16 Shorts & Reels:
+                  <p className="text-[10px] text-[#cbd5e1] leading-tight">
+                    Select a verified HD motion backdrop or search Openverse &amp; Wikimedia Commons for Scene {activeSceneIndex + 1}:
                   </p>
 
                   <div className="grid grid-cols-2 gap-1.5 max-h-[160px] overflow-y-auto pr-1 no-scrollbar">
-                    {MEDIA_PRESETS.filter(p => p.type === 'video_clip').map(clip => (
+                    {(freeVideos.length > 0 ? freeVideos : MEDIA_PRESETS.filter(p => p.type === 'video_clip')).map((clip: any) => (
                       <button
                         key={clip.id}
                         type="button"
                         onClick={() => handleSelectFreeVideo(clip)}
                         className={`p-2 rounded-xl text-left border transition-all ${
                           videoPresetId === clip.id
-                            ? 'bg-[#f1f5f9] dark:bg-[#1e293b] border-[#cbd5e1] dark:border-[#334155] text-[#1e293b] dark:text-[#e2e8f0] shadow-[0_0_12px_rgba(0,242,254,0.2)]'
-                            : 'bg-white dark:bg-[#0f172a] border-[#e2e8f0] dark:border-[#1e293b] text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white'
+                            ? 'bg-[#1e293b] border-[#e2c06d] text-[#e2c06d] shadow-[0_0_12px_rgba(226,192,109,0.2)]'
+                            : 'bg-[#0f172a] border-[#1e293b] text-[#cbd5e1] hover:text-white'
                         }`}
                       >
-                        <span className="text-[10px] font-bold block truncate">{clip.shortName}</span>
-                        <span className="text-[8px] text-[#64748b] dark:text-[#94a3b8] block">{clip.tag}</span>
+                        <span className="text-[10px] font-bold block truncate">{clip.shortName || clip.title}</span>
+                        <span className="text-[8px] text-[#94a3b8] block truncate">{clip.source || clip.tag || `${clip.durationSec}s HD`}</span>
                       </button>
                     ))}
                   </div>
 
-                  <div className="pt-2 border-t border-[#e2e8f0] dark:border-[#1e293b]">
+                  {/* Live Openverse / Wikimedia Commons Stock Search inside Shorts Studio */}
+                  <div className="pt-2 border-t border-[#1e293b] space-y-2">
+                    <div className="flex gap-1.5">
+                      <input
+                        type="text"
+                        value={stockQuery}
+                        onChange={(e) => setStockQuery(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && handleSearchStockMedia(stockQuery, 'all')}
+                        placeholder="Search Bahrain, office, tech..."
+                        className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#050811] border border-[#334155] text-[11px] text-white placeholder-[#64748b] focus:border-[#e2c06d] focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleSearchStockMedia(stockQuery, 'all')}
+                        disabled={searchingStock}
+                        className="px-2.5 py-1.5 rounded-lg bg-[#e2c06d] text-[#050811] text-[10px] font-bold flex items-center gap-1 disabled:opacity-50"
+                      >
+                        <Search className="w-3 h-3" />
+                        <span>{searchingStock ? '...' : 'Find'}</span>
+                      </button>
+                    </div>
+
+                    {stockResults.length > 0 && (
+                      <div className="grid grid-cols-3 gap-1.5 max-h-[120px] overflow-y-auto pr-0.5">
+                        {stockResults.slice(0, 9).map(item => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => handleApplyImageToVideo(item.url)}
+                            title={`${item.title} (${item.source})`}
+                            className="relative aspect-square rounded-lg overflow-hidden border border-[#334155] hover:border-[#e2c06d] bg-black group"
+                          >
+                            <img src={item.thumbnailUrl} alt={item.title} className="w-full h-full object-cover" />
+                            <span className="absolute bottom-0 inset-x-0 bg-black/75 text-[8px] text-white px-1 py-0.5 truncate">
+                              {item.mediaType === 'video' ? '🎬 ' : ''}{item.source}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
                     <button
                       type="button"
                       onClick={() => handleGenerateFreeImage(`Visual for ${currentScene.title}: ${currentScene.visualCue}`)}
                       disabled={generatingAiImage}
-                      className="w-full py-2 px-2.5 rounded-xl bg-gradient-to-r from-[#f1f5f9] dark:from-[#1e293b] to-[#f1f5f9] dark:to-[#1e293b] hover:from-[#e2e8f0] hover:to-[#cbd5e1] border border-[#cbd5e1]/40 dark:border-[#334155]/40 text-[#1e293b] dark:text-[#e2e8f0] text-[10px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all disabled:opacity-50"
+                      className="w-full py-2 px-2.5 rounded-xl bg-[#1e293b] hover:bg-[#334155] border border-[#e2c06d]/40 text-[#e2c06d] text-[10px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all disabled:opacity-50"
                     >
                       <Sparkles className={`w-3.5 h-3.5 ${generatingAiImage ? 'animate-spin' : ''}`} />
-                      <span>{generatingAiImage ? 'Generating AI Visual...' : '✨ Generate AI Scene Visual'}</span>
+                      <span>{generatingAiImage ? 'Generating Scene HD Visual...' : '✨ Generate Scene Visual'}</span>
                     </button>
                   </div>
                 </div>
@@ -3205,14 +3537,18 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-[#0f172a] dark:text-[#f8fafc] block">AI Engine:</label>
+                      <label className="text-[11px] font-semibold text-[#0f172a] dark:text-[#f8fafc] block">Visual Engine:</label>
                       <select
                         value={aiImageEngine}
                         onChange={e => setAiImageEngine(e.target.value as any)}
                         className="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-xs text-[#0f172a] dark:text-[#f8fafc] focus:outline-none"
                       >
-                        <option value="pollinations">Pollinations FLUX (Free)</option>
-                        <option value="gemini">Gemini 3.1 Image AI</option>
+                        <option value="auto_studio">Smart Free Studio (FLUX + Domain HD + Wikimedia)</option>
+                        <option value="studio_curated">Curated Domain HD (Instant Bahrain &amp; AI)</option>
+                        <option value="wikimedia">Wikimedia Commons Manama &amp; Global API</option>
+                        <option value="openverse">Openverse Free HD Stock API</option>
+                        <option value="pollinations">Pollinations FLUX (Server-Verified)</option>
+                        <option value="gemini-3.1-flash-lite-image">Gemini Image AI (Billing Key)</option>
                       </select>
                     </div>
                   </div>
@@ -3225,37 +3561,51 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                     className="w-full py-3 rounded-xl bg-gradient-to-r from-[#0f172a] to-[#1e293b] hover:from-[#1e293b] hover:to-[#0f172a] border border-[#b48a32]/70 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-all disabled:opacity-50"
                   >
                     <Sparkles className={`w-4 h-4 ${generatingAiImage ? 'animate-spin' : ''}`} />
-                    <span>{generatingAiImage ? 'Generating AI Image (FLUX)...' : '✨ Generate Free AI Image'}</span>
+                    <span>{generatingAiImage ? 'Verifying & Generating HD Visual...' : '✨ Generate Verified HD Visual'}</span>
                   </button>
 
                   {/* Last Generated Image Card */}
                   {lastGeneratedImage && (
                     <div className="p-3 bg-white dark:bg-[#0f172a] border border-[#cbd5e1]/30 dark:border-[#334155]/30 rounded-xl space-y-2.5 animate-fade-in">
                       <div className="flex items-center justify-between text-[10px]">
-                        <span className="font-bold text-[#0f172a] dark:text-[#f8fafc] uppercase">Generated Visual Preview</span>
+                        <span className="font-bold text-[#0f172a] dark:text-[#f8fafc] uppercase">
+                          {lastGeneratedImage.sourceAttribution || lastGeneratedImage.engine}
+                        </span>
                         <span className="text-[#475569] dark:text-[#cbd5e1] font-mono">{lastGeneratedImage.aspectRatio}</span>
                       </div>
+                      {lastGeneratedImage.note && (
+                        <p className="text-[10px] text-[#475569] dark:text-[#cbd5e1] leading-tight">
+                          {lastGeneratedImage.note}
+                        </p>
+                      )}
                       <div className="relative rounded-lg overflow-hidden border border-[#e2e8f0] dark:border-[#1e293b] aspect-video bg-black flex items-center justify-center">
                         <img
                           src={lastGeneratedImage.url}
-                          alt="AI Generated Visual"
+                          alt="Studio HD Visual"
                           className="w-full h-full object-cover"
                         />
                       </div>
-                      <div className="grid grid-cols-2 gap-2 pt-1">
+                      <div className="grid grid-cols-3 gap-1.5 pt-1">
                         <button
                           type="button"
                           onClick={() => handleApplyImageToGraphic(lastGeneratedImage.url)}
-                          className="py-1.5 px-2 rounded-lg bg-[#0f172a] text-white text-[10px] font-bold uppercase tracking-wider hover:bg-[#0f172a] transition-all text-center"
+                          className="py-1.5 px-2 rounded-lg bg-[#0f172a] text-white text-[10px] font-bold uppercase tracking-wider hover:bg-[#1e293b] transition-all text-center"
                         >
-                          🖼️ Apply to Graphic
+                          Post Graphic
                         </button>
                         <button
                           type="button"
                           onClick={() => handleApplyImageToVideo(lastGeneratedImage.url)}
                           className="py-1.5 px-2 rounded-lg bg-[#f1f5f9] dark:bg-[#1e293b] text-[#0f172a] dark:text-[#f8fafc] text-[10px] font-bold uppercase tracking-wider hover:bg-[#e2e8f0] dark:hover:bg-[#334155] border border-[#cbd5e1]/30 dark:border-[#334155]/30 transition-all text-center"
                         >
-                          🎬 Apply to Video
+                          Shorts Scene
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleApplyImageToYoutube(lastGeneratedImage.url)}
+                          className="py-1.5 px-2 rounded-lg bg-[#f1f5f9] dark:bg-[#1e293b] text-[#0f172a] dark:text-[#f8fafc] text-[10px] font-bold uppercase tracking-wider hover:bg-[#e2e8f0] dark:hover:bg-[#334155] border border-[#cbd5e1]/30 dark:border-[#334155]/30 transition-all text-center"
+                        >
+                          YT Thumb
                         </button>
                       </div>
                     </div>
@@ -3264,9 +3614,9 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                   {/* Recent History Reel */}
                   {generatedImagesHistory.length > 1 && (
                     <div className="space-y-1.5 pt-1 border-t border-[#e2e8f0] dark:border-[#1e293b]">
-                      <span className="text-[10px] uppercase font-bold text-[#475569] dark:text-[#cbd5e1] block">Recent Generations:</span>
+                      <span className="text-[10px] uppercase font-bold text-[#475569] dark:text-[#cbd5e1] block">Recent Verified Visuals:</span>
                       <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
-                        {generatedImagesHistory.slice(0, 6).map((img, idx) => (
+                        {generatedImagesHistory.slice(0, 8).map((img, idx) => (
                           <button
                             key={img.id || idx}
                             type="button"
@@ -3283,7 +3633,155 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                       </div>
                     </div>
                   )}
+
+                  {/* Free Multi-API Stock Photos & Videos Browser (Openverse + Wikimedia Commons) */}
+                  <div className="pt-3 border-t border-[#e2e8f0] dark:border-[#1e293b] space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold text-[#0f172a] dark:text-[#f8fafc] uppercase tracking-wider flex items-center gap-1.5">
+                        <Globe className="w-3.5 h-3.5 text-[#8c6d1f] dark:text-[#e2c06d]" />
+                        <span>Free Stock Search (Openverse + Wikimedia)</span>
+                      </span>
+                    </div>
+
+                    <div className="flex gap-1.5">
+                      <input
+                        type="text"
+                        value={stockQuery}
+                        onChange={(e) => setStockQuery(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && handleSearchStockMedia(stockQuery, stockMediaType)}
+                        placeholder="Search Manama, skyline, office, tech..."
+                        className="flex-1 px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-xs text-[#0f172a] dark:text-[#f8fafc] focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleSearchStockMedia(stockQuery, stockMediaType)}
+                        disabled={searchingStock}
+                        className="px-3 py-1.5 rounded-xl bg-[#0f172a] text-white text-xs font-bold flex items-center gap-1 disabled:opacity-50"
+                      >
+                        <Search className="w-3.5 h-3.5" />
+                        <span>{searchingStock ? '...' : 'Search'}</span>
+                      </button>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1">
+                      {['Bahrain Skyline', 'Executive Boardroom', 'AI Technology', 'Corporate Contract'].map(chip => (
+                        <button
+                          key={chip}
+                          type="button"
+                          onClick={() => handleSearchStockMedia(chip, 'image')}
+                          className="px-2 py-0.5 rounded-md bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-[10px] font-medium text-[#475569] dark:text-[#cbd5e1] hover:border-[#8c6d1f]"
+                        >
+                          {chip}
+                        </button>
+                      ))}
+                    </div>
+
+                    {stockResults.length > 0 && (
+                      <div className="grid grid-cols-3 gap-2 max-h-[190px] overflow-y-auto pr-1">
+                        {stockResults.slice(0, 9).map(item => (
+                          <div
+                            key={item.id}
+                            className="relative group aspect-square rounded-lg overflow-hidden border border-[#e2e8f0] dark:border-[#1e293b] bg-black"
+                          >
+                            <img src={item.thumbnailUrl} alt={item.title} className="w-full h-full object-cover" />
+                            <div className="absolute inset-0 bg-black/75 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 p-1">
+                              <button
+                                type="button"
+                                onClick={() => handleApplyImageToGraphic(item.url)}
+                                className="w-full py-1 rounded bg-[#e2c06d] text-[#050811] text-[9px] font-bold"
+                              >
+                                Post Graphic
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleApplyImageToYoutube(item.url)}
+                                className="w-full py-1 rounded bg-white text-[#050811] text-[9px] font-bold"
+                              >
+                                YT Thumbnail
+                              </button>
+                            </div>
+                            <span className="absolute bottom-0 inset-x-0 bg-black/70 text-[8px] text-white px-1 py-0.5 truncate pointer-events-none">
+                              {item.source}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
+                {/* Domain-Matched Studio HD Background Picker + 1-Click Auto-Design Match */}
+                <div className="p-3.5 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[#0f172a] dark:text-[#f8fafc] flex items-center gap-1.5">
+                      <ImageIcon className="w-3.5 h-3.5 text-[#8c6d1f] dark:text-[#e2c06d]" />
+                      <span>Topic-Matched Studio HD Backdrops:</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const targetText = topic.trim() || graphicConfig.headline;
+                        const rec = matchDomainDesignToTopic(targetText, entity === 'Both' ? undefined : entity);
+                        setGraphicConfig(prev => ({
+                          ...prev,
+                          backgroundImage: rec.backdropUrl,
+                          backgroundStyle: 'photo',
+                          template: rec.template,
+                          theme: rec.theme,
+                          badge: rec.badge,
+                          stickerText: rec.stickerText,
+                          ctaText: rec.ctaText,
+                          authorTag: rec.authorTag
+                        }));
+                        if (onNotify) onNotify(`Matched "${rec.backdropLabel}" & ${rec.template.replace('_', ' ')} layout!`, 'success');
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-[#0f172a] text-[#e2c06d] text-[10px] font-bold hover:opacity-90 transition-all flex items-center gap-1"
+                    >
+                      <Sparkles className="w-3 h-3" />
+                      <span>Match Design to Topic</span>
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2">
+                    {MEDIA_PRESETS.filter(p => p.url && p.url !== 'canvas_loop' && !p.url.startsWith('/api/')).map(preset => {
+                      const active = graphicConfig.backgroundImage === preset.url;
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => handleApplyImageToGraphic(preset.url)}
+                          className={`group relative rounded-xl overflow-hidden border text-left transition-all ${
+                            active
+                              ? 'border-[#d4af37] ring-2 ring-[#d4af37]/40'
+                              : 'border-[#e2e8f0] dark:border-[#1e293b] hover:border-[#d4af37]/50'
+                          }`}
+                          title={preset.description}
+                        >
+                          <div className="aspect-[16/10] w-full bg-[#090d16] overflow-hidden">
+                            <img src={preset.url} alt={preset.shortName} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                          </div>
+                          <div className="px-1.5 py-1 bg-[#090d16]/90 text-[9px] font-bold text-white truncate">
+                            {preset.shortName}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex items-center gap-3 pt-1">
+                    <span className="text-[11px] font-semibold text-[#475569] dark:text-[#cbd5e1] whitespace-nowrap">
+                      Photo Contrast Scrim ({Math.round((graphicConfig.backgroundOverlay ?? 0.56) * 100)}%):
+                    </span>
+                    <input
+                      type="range"
+                      min="25"
+                      max="85"
+                      value={Math.round((graphicConfig.backgroundOverlay ?? 0.56) * 100)}
+                      onChange={e => setGraphicConfig(prev => ({ ...prev, backgroundOverlay: Number(e.target.value) / 100 }))}
+                      className="w-full accent-[#d4af37]"
+                    />
+                  </div>
+                </div>
+
                 {/* Visual Layout Template Switcher */}
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] block">
@@ -3291,11 +3789,11 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {[
-                      { id: 'executive_spotlight', label: 'Executive Spotlight', desc: 'Split photo & gold' },
-                      { id: 'data_matrix', label: 'Data & AI Matrix', desc: 'Cyber neural nodes' },
-                      { id: 'statutory_gazette', label: 'Statutory Gazette', desc: 'Official Royal Seal' },
-                      { id: 'contrarian_quote', label: 'Contrarian Quote', desc: 'High-contrast text' },
-                      { id: 'carousel_slide', label: 'Carousel Slide', desc: 'Step 1/5 checklist' }
+                      { id: 'executive_spotlight', label: 'Executive Spotlight', desc: 'Asymmetric split + portrait' },
+                      { id: 'data_matrix', label: 'Data & AI Matrix', desc: 'Grid + 2 metric callouts' },
+                      { id: 'statutory_gazette', label: 'Statutory Gazette', desc: 'Serif brief + double frame' },
+                      { id: 'contrarian_quote', label: 'Contrarian Quote', desc: 'Editorial centered quote' },
+                      { id: 'carousel_slide', label: 'Carousel Slide', desc: 'Slide 01/05 + takeaways' }
                     ].map(tpl => (
                       <button
                         key={tpl.id}
@@ -3303,7 +3801,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                         onClick={() => setGraphicConfig(prev => ({ ...prev, template: tpl.id as GraphicTemplate }))}
                         className={`p-2.5 rounded-xl border text-left transition-all ${
                           graphicConfig.template === tpl.id
-                            ? 'bg-[#f1f5f9] dark:bg-[#1e293b] border-[#cbd5e1] dark:border-[#334155] text-[#0f172a] dark:text-[#f8fafc]'
+                            ? 'bg-[#f1f5f9] dark:bg-[#1e293b] border-[#d4af37] text-[#0f172a] dark:text-[#f8fafc]'
                             : 'bg-white dark:bg-[#0f172a] border-[#e2e8f0] dark:border-[#1e293b] text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white'
                         }`}
                       >
@@ -3325,7 +3823,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                       onClick={() => setGraphicConfig(prev => ({ ...prev, theme: 'gold_luxury', authorTag: 'Ghazi Wazir | CEO Bab Al-Khaleej' }))}
                       className={`p-3 rounded-xl border text-left transition-all ${
                         graphicConfig.theme === 'gold_luxury'
-                          ? 'bg-[#f1f5f9] dark:bg-[#1e293b] border-[#cbd5e1] dark:border-[#334155] shadow-[0_0_15px_rgba(212,175,55,0.2)]'
+                          ? 'bg-[#f1f5f9] dark:bg-[#1e293b] border-[#d4af37] shadow-[0_0_15px_rgba(212,175,55,0.2)]'
                           : 'bg-white dark:bg-[#0f172a] border-[#e2e8f0] dark:border-[#1e293b] hover:border-[#cbd5e1] dark:hover:border-[#e2c06d]'
                       }`}
                     >
@@ -3341,7 +3839,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                       onClick={() => setGraphicConfig(prev => ({ ...prev, theme: 'cyber_azure', authorTag: 'Ghazi Wazir | Back for Brand LLC' }))}
                       className={`p-3 rounded-xl border text-left transition-all ${
                         graphicConfig.theme === 'cyber_azure'
-                          ? 'bg-[#f1f5f9] dark:bg-[#1e293b] border-[#cbd5e1] dark:border-[#334155] shadow-[0_0_15px_rgba(56,189,248,0.2)]'
+                          ? 'bg-[#f1f5f9] dark:bg-[#1e293b] border-[#38bdf8] shadow-[0_0_15px_rgba(56,189,248,0.2)]'
                           : 'bg-white dark:bg-[#0f172a] border-[#e2e8f0] dark:border-[#1e293b] hover:border-[#cbd5e1] dark:hover:border-[#e2c06d]'
                       }`}
                     >
@@ -3388,7 +3886,7 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                         onClick={() => setGraphicConfig(prev => ({ ...prev, aspectRatio: r.id as GraphicAspectRatio }))}
                         className={`p-2.5 rounded-xl border text-center transition-all ${
                           graphicConfig.aspectRatio === r.id
-                            ? 'bg-[#f1f5f9] dark:bg-[#1e293b] border-[#cbd5e1] dark:border-[#334155] text-[#0f172a] dark:text-[#f8fafc]'
+                            ? 'bg-[#f1f5f9] dark:bg-[#1e293b] border-[#d4af37] text-[#0f172a] dark:text-[#f8fafc]'
                             : 'bg-white dark:bg-[#0f172a] border-[#e2e8f0] dark:border-[#1e293b] text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white'
                         }`}
                       >
@@ -3449,10 +3947,10 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                     <div className="flex flex-wrap gap-1.5">
                       {[
                         '100% FOREIGN OWNERSHIP',
-                        'OFFICIAL 2026 BLUEPRINT',
-                        '0% CORPORATE TAX',
-                        'AI AUTONOMOUS AGENT',
-                        'MINISTRY PRE-CLEARED'
+                        'NPRA & LMRA COMPLIANT',
+                        '10% NBR VAT & GOVERNANCE',
+                        'ENTERPRISE AI SYSTEMS',
+                        'AI SEARCH CITATION SYSTEM'
                       ].map(stk => (
                         <button
                           key={stk}
@@ -3507,286 +4005,462 @@ export function ContentStudio({ onNotify, standalone = false }: ContentStudioPro
                   </span>
                 </div>
 
-                {/* Container for SVG Canvas */}
-                <div className="p-4 bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl flex items-center justify-center min-h-[460px] shadow-2xl overflow-hidden">
-                  <svg
-                    ref={svgCanvasRef}
-                    viewBox={`0 0 ${canvasWidth} ${canvasHeight}`}
-                    className="max-h-[520px] w-auto max-w-full drop-shadow-2xl rounded-xl border border-[#e2e8f0]/60 dark:border-[#1e293b]/60"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <defs>
-                      <linearGradient id="bgGradGold" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stopColor="#090d16" />
-                        <stop offset="50%" stopColor="#111827" />
-                        <stop offset="100%" stopColor="#05070a" />
-                      </linearGradient>
+                {/* Container for Multi-Template Editorial SVG Canvas */}
+                <div className="p-4 bg-[#070b14] border border-[#e2e8f0] dark:border-[#1e293b] rounded-2xl flex items-center justify-center min-h-[460px] shadow-2xl overflow-hidden">
+                  {(() => {
+                    const tpl = graphicConfig.template;
+                    const isAzure = graphicConfig.theme === 'cyber_azure';
+                    const isSovereign = graphicConfig.theme === 'executive_sovereign';
+                    const accentHex = isAzure ? '#38bdf8' : isSovereign ? '#c084fc' : '#d4af37';
+                    const accentSoft = isAzure ? '#bae6fd' : isSovereign ? '#e9d5ff' : '#fef08a';
+                    const isCenteredTpl = tpl === 'statutory_gazette' || tpl === 'contrarian_quote';
+                    const isCompact = canvasHeight < 700;
+                    const overlayAlpha = graphicConfig.backgroundOverlay ?? 0.56;
 
-                      <linearGradient id="bgGradAzure" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stopColor="#090d16" />
-                        <stop offset="60%" stopColor="#0f172a" />
-                        <stop offset="100%" stopColor="#0b1329" />
-                      </linearGradient>
+                    const headlineFontPx = isCompact ? 42 : canvasHeight > 1300 ? 64 : canvasWidth >= 1900 ? 68 : 54;
+                    const headlineMaxChars = isCenteredTpl ? 22 : isCompact ? 34 : canvasWidth >= 1900 ? 32 : 21;
+                    const headlineLines = wrapEditorialLines((graphicConfig.headline || '').toUpperCase(), headlineMaxChars, isCompact ? 3 : 4);
+                    const subFontPx = isCompact ? 20 : 25;
+                    const subMaxChars = isCenteredTpl ? 44 : canvasWidth >= 1900 ? 58 : 38;
+                    const subLines = wrapEditorialLines(graphicConfig.subheadline || '', subMaxChars, isCompact ? 2 : 3);
 
-                      <linearGradient id="goldTextGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#fef08a" />
-                        <stop offset="50%" stopColor="#d4af37" />
-                        <stop offset="100%" stopColor="#f59e0b" />
-                      </linearGradient>
+                    const pad = isCompact ? 26 : 36;
+                    const leftX = pad + 44;
+                    const textX = isCenteredTpl ? canvasWidth / 2 : leftX;
+                    const startHeadlineY = tpl === 'statutory_gazette'
+                      ? canvasHeight * 0.34
+                      : tpl === 'contrarian_quote'
+                        ? canvasHeight * 0.39
+                        : isCompact
+                          ? canvasHeight * 0.36
+                          : canvasHeight * 0.31;
+                    const headlineStepY = headlineFontPx * 1.16;
+                    const subStartY = startHeadlineY + headlineLines.length * headlineStepY + (tpl === 'statutory_gazette' || tpl === 'contrarian_quote' ? 38 : 16);
+                    const footerY = canvasHeight - (isCompact ? 76 : 112);
 
-                      <linearGradient id="azureTextGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#ffffff" />
-                        <stop offset="50%" stopColor="#38bdf8" />
-                        <stop offset="100%" stopColor="#818cf8" />
-                      </linearGradient>
-
-                      <pattern id="gridPattern" width="40" height="40" patternUnits="userSpaceOnUse">
-                        <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(56,189,248,0.08)" strokeWidth="1" />
-                      </pattern>
-
-                      <pattern id="goldLattice" width="60" height="60" patternUnits="userSpaceOnUse">
-                        <circle cx="30" cy="30" r="1.5" fill="rgba(212,175,55,0.15)" />
-                        <path d="M 0 30 L 60 30 M 30 0 L 30 60" stroke="rgba(212,175,55,0.06)" strokeWidth="0.8" />
-                      </pattern>
-                    </defs>
-
-                    {/* Background */}
-                    <rect
-                      width={canvasWidth}
-                      height={canvasHeight}
-                      fill={graphicConfig.theme === 'cyber_azure' ? 'url(#bgGradAzure)' : 'url(#bgGradGold)'}
-                    />
-
-                    {/* AI Generated / Photographic Background Image */}
-                    {graphicConfig.backgroundImage && graphicConfig.backgroundImage !== 'canvas_loop' && (
-                      <image
-                        href={graphicConfig.backgroundImage}
-                        width={canvasWidth}
-                        height={canvasHeight}
-                        preserveAspectRatio="xMidYMid slice"
-                        opacity="0.88"
-                      />
-                    )}
-
-                    {/* Dark Vignette Overlay for Readability */}
-                    <rect
-                      width={canvasWidth}
-                      height={canvasHeight}
-                      fill={`rgba(9, 13, 22, ${graphicConfig.backgroundOverlay ?? 0.55})`}
-                    />
-
-                    {/* Texture Pattern */}
-                    <rect
-                      width={canvasWidth}
-                      height={canvasHeight}
-                      fill={graphicConfig.theme === 'cyber_azure' ? 'url(#gridPattern)' : 'url(#goldLattice)'}
-                      opacity={graphicConfig.backgroundImage ? 0.35 : 1}
-                    />
-
-                    {/* Frame Borders */}
-                    <rect
-                      x="30"
-                      y="30"
-                      width={canvasWidth - 60}
-                      height={canvasHeight - 60}
-                      rx="24"
-                      fill="none"
-                      stroke={graphicConfig.theme === 'cyber_azure' ? 'rgba(56,189,248,0.25)' : 'rgba(212,175,55,0.3)'}
-                      strokeWidth="2"
-                    />
-
-                    {/* Corner Accent Ornaments */}
-                    <circle cx="50" cy="50" r="4" fill={graphicConfig.theme === 'cyber_azure' ? '#38bdf8' : '#d4af37'} />
-                    <circle cx={canvasWidth - 50} cy="50" r="4" fill={graphicConfig.theme === 'cyber_azure' ? '#38bdf8' : '#d4af37'} />
-                    <circle cx="50" cy={canvasHeight - 50} r="4" fill={graphicConfig.theme === 'cyber_azure' ? '#38bdf8' : '#d4af37'} />
-                    <circle cx={canvasWidth - 50} cy={canvasHeight - 50} r="4" fill={graphicConfig.theme === 'cyber_azure' ? '#38bdf8' : '#d4af37'} />
-
-                    {/* Top Badge */}
-                    <g transform={`translate(${canvasWidth / 2 - 140}, 70)`}>
-                      <rect
-                        width="280"
-                        height="44"
-                        rx="22"
-                        fill={graphicConfig.theme === 'cyber_azure' ? 'rgba(56,189,248,0.15)' : 'rgba(212,175,55,0.18)'}
-                        stroke={graphicConfig.theme === 'cyber_azure' ? '#38bdf8' : '#d4af37'}
-                        strokeWidth="1.5"
-                      />
-                      <text
-                        x="140"
-                        y="28"
-                        textAnchor="middle"
-                        fill={graphicConfig.theme === 'cyber_azure' ? '#38bdf8' : '#e8c872'}
-                        fontSize="14"
-                        fontFamily="sans-serif"
-                        fontWeight="bold"
-                        letterSpacing="2"
+                    return (
+                      <svg
+                        ref={svgCanvasRef}
+                        viewBox={`0 0 ${canvasWidth} ${canvasHeight}`}
+                        className="max-h-[540px] w-auto max-w-full drop-shadow-2xl rounded-xl border border-white/10"
+                        xmlns="http://www.w3.org/2000/svg"
                       >
-                        {graphicConfig.badge}
-                      </text>
-                    </g>
+                        <defs>
+                          <linearGradient id="bgFallbackGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stopColor="#070b14" />
+                            <stop offset="55%" stopColor={isAzure ? '#0f172a' : '#141824'} />
+                            <stop offset="100%" stopColor="#04070d" />
+                          </linearGradient>
 
-                    {/* Sticker Badge Pill */}
-                    {graphicConfig.stickerText && (
-                      <g transform={`translate(70, 140)`}>
+                          <linearGradient id="dirScrim" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stopColor={`rgba(7,11,20,${Math.min(0.94, overlayAlpha + 0.34)})`} />
+                            <stop offset="58%" stopColor={`rgba(7,11,20,${Math.min(0.84, overlayAlpha + 0.14)})`} />
+                            <stop offset="100%" stopColor={`rgba(7,11,20,${Math.max(0.24, overlayAlpha - 0.18)})`} />
+                          </linearGradient>
+
+                          <linearGradient id="vertScrim" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stopColor={`rgba(7,11,20,${Math.min(0.88, overlayAlpha + 0.22)})`} />
+                            <stop offset="50%" stopColor={`rgba(7,11,20,${Math.max(0.42, overlayAlpha + 0.05)})`} />
+                            <stop offset="100%" stopColor={`rgba(4,7,13,${Math.min(0.94, overlayAlpha + 0.32)})`} />
+                          </linearGradient>
+
+                          <radialGradient id="quoteScrim" cx="50%" cy="46%" r="68%">
+                            <stop offset="0%" stopColor={`rgba(7,11,20,${Math.min(0.90, overlayAlpha + 0.28)})`} />
+                            <stop offset="100%" stopColor={`rgba(4,7,13,${Math.min(0.96, overlayAlpha + 0.35)})`} />
+                          </radialGradient>
+
+                          <pattern id="matrixGrid" width="56" height="56" patternUnits="userSpaceOnUse">
+                            <path d="M 56 0 L 0 0 0 56" fill="none" stroke={isAzure ? 'rgba(56,189,248,0.12)' : 'rgba(212,175,55,0.11)'} strokeWidth="1" />
+                          </pattern>
+
+                          <filter id="textShadow">
+                            <feDropShadow dx="0" dy="3" stdDeviation="6" floodColor="#000000" floodOpacity="0.85" />
+                          </filter>
+
+                          <clipPath id="ceoAvatarClip">
+                            <circle cx={canvasWidth - pad - 92} cy={footerY - 68} r="54" />
+                          </clipPath>
+                        </defs>
+
+                        {/* Base Layer */}
+                        <rect width={canvasWidth} height={canvasHeight} fill="url(#bgFallbackGrad)" />
+
+                        {/* Photographic Backdrop */}
+                        {graphicConfig.backgroundImage && graphicConfig.backgroundImage !== 'canvas_loop' && (
+                          <image
+                            href={graphicConfig.backgroundImage}
+                            width={canvasWidth}
+                            height={canvasHeight}
+                            preserveAspectRatio="xMidYMid slice"
+                          />
+                        )}
+
+                        {/* Template-Specific Scrim */}
                         <rect
-                          width="240"
-                          height="36"
-                          rx="8"
-                          fill="#eab308"
-                          transform="rotate(-2)"
+                          width={canvasWidth}
+                          height={canvasHeight}
+                          fill={
+                            tpl === 'executive_spotlight' || tpl === 'carousel_slide'
+                              ? 'url(#dirScrim)'
+                              : tpl === 'contrarian_quote'
+                                ? 'url(#quoteScrim)'
+                                : 'url(#vertScrim)'
+                          }
                         />
-                        <text
-                          x="120"
-                          y="24"
-                          textAnchor="middle"
-                          fill="#090d16"
-                          fontSize="12"
-                          fontFamily="sans-serif"
-                          fontWeight="900"
-                          letterSpacing="1"
-                          transform="rotate(-2)"
-                        >
-                          ★ {graphicConfig.stickerText}
-                        </text>
-                      </g>
-                    )}
 
-                    {/* Headline Text */}
-                    <g transform={`translate(70, ${canvasHeight * 0.35})`}>
-                      <text
-                        x="0"
-                        y="0"
-                        fill={graphicConfig.theme === 'cyber_azure' ? 'url(#azureTextGrad)' : 'url(#goldTextGrad)'}
-                        fontSize={canvasHeight > 1200 ? '58' : '48'}
-                        fontFamily="sans-serif"
-                        fontWeight="900"
-                        letterSpacing="1"
-                      >
-                        {graphicConfig.headline.length > 28
-                          ? graphicConfig.headline.slice(0, 28)
-                          : graphicConfig.headline}
-                      </text>
-                      {graphicConfig.headline.length > 28 && (
-                        <text
-                          x="0"
-                          y="65"
-                          fill={graphicConfig.theme === 'cyber_azure' ? 'url(#azureTextGrad)' : 'url(#goldTextGrad)'}
-                          fontSize={canvasHeight > 1200 ? '58' : '48'}
-                          fontFamily="sans-serif"
-                          fontWeight="900"
-                          letterSpacing="1"
-                        >
-                          {graphicConfig.headline.slice(28, 56)}
-                        </text>
-                      )}
-                    </g>
+                        {/* Data Matrix Technical Grid */}
+                        {tpl === 'data_matrix' && (
+                          <rect width={canvasWidth} height={canvasHeight} fill="url(#matrixGrid)" />
+                        )}
 
-                    {/* Subheadline Text */}
-                    <g transform={`translate(70, ${canvasHeight * 0.35 + (graphicConfig.headline.length > 28 ? 120 : 60)})`}>
-                      <text
-                        x="0"
-                        y="0"
-                        fill="#cbd5e1"
-                        fontSize={canvasHeight > 1200 ? '24' : '20'}
-                        fontFamily="sans-serif"
-                        fontWeight="500"
-                      >
-                        {graphicConfig.subheadline}
-                      </text>
-                    </g>
-
-                    {/* CEO Portrait Card */}
-                    {graphicConfig.showPhoto && (
-                      <g transform={`translate(${canvasWidth - 280}, ${canvasHeight - 260})`}>
+                        {/* Outer Architectural Perimeter Border */}
                         <rect
-                          width="210"
-                          height="180"
-                          rx="18"
-                          fill="rgba(19,29,51,0.85)"
-                          stroke={graphicConfig.theme === 'cyber_azure' ? 'rgba(56,189,248,0.4)' : 'rgba(212,175,55,0.4)'}
-                          strokeWidth="2"
-                        />
-                        <image
-                          href="/ghazi-wazir-photo.jpg"
-                          x="20"
-                          y="20"
-                          width="80"
-                          height="80"
-                          preserveAspectRatio="xMidYMid slice"
-                          clipPath="url(#avatarClip)"
-                        />
-                        <clipPath id="avatarClip">
-                          <circle cx="60" cy="60" r="40" />
-                        </clipPath>
-                        <circle
-                          cx="60"
-                          cy="60"
-                          r="40"
+                          x={pad}
+                          y={pad}
+                          width={canvasWidth - pad * 2}
+                          height={canvasHeight - pad * 2}
                           fill="none"
-                          stroke={graphicConfig.theme === 'cyber_azure' ? '#38bdf8' : '#d4af37'}
-                          strokeWidth="2.5"
+                          stroke={accentHex}
+                          strokeOpacity={tpl === 'statutory_gazette' ? 0.65 : 0.45}
+                          strokeWidth={tpl === 'statutory_gazette' ? 3 : 1.5}
                         />
-                        <text x="20" y="130" fill="#f8fafc" fontSize="13" fontWeight="bold">
-                          Ghazi Wazir
-                        </text>
-                        <text x="20" y="152" fill="#94a3b8" fontSize="10">
-                          CEO & Founder
-                        </text>
-                      </g>
-                    )}
+                        {tpl === 'statutory_gazette' && (
+                          <rect
+                            x={pad + 12}
+                            y={pad + 12}
+                            width={canvasWidth - (pad + 12) * 2}
+                            height={canvasHeight - (pad + 12) * 2}
+                            fill="none"
+                            stroke={accentHex}
+                            strokeOpacity="0.32"
+                            strokeWidth="1"
+                          />
+                        )}
 
-                    {/* Watermark Logo Seal */}
-                    {graphicConfig.showWatermark && (
-                      <g transform={`translate(70, ${canvasHeight - 160})`}>
-                        <rect
-                          width="52"
-                          height="52"
-                          rx="14"
-                          fill={graphicConfig.theme === 'cyber_azure' ? '#131d33' : '#1a1824'}
-                          stroke={graphicConfig.theme === 'cyber_azure' ? '#38bdf8' : '#d4af37'}
-                          strokeWidth="2"
-                        />
-                        <text
-                          x="26"
-                          y="34"
-                          textAnchor="middle"
-                          fill={graphicConfig.theme === 'cyber_azure' ? '#38bdf8' : '#e8c872'}
-                          fontSize="22"
-                          fontWeight="900"
-                        >
-                          GW
-                        </text>
-                        <text x="68" y="24" fill="#f8fafc" fontSize="14" fontWeight="bold">
-                          {graphicConfig.authorTag}
-                        </text>
-                        <text x="68" y="44" fill="#94a3b8" fontSize="11">
-                          ghazi-wazir.vercel.app • Verified Advisory
-                        </text>
-                      </g>
-                    )}
+                        {/* Statutory Gazette Inner Plaque */}
+                        {tpl === 'statutory_gazette' && !isCompact && (
+                          <rect
+                            x={pad + 52}
+                            y={canvasHeight * 0.19}
+                            width={canvasWidth - (pad + 52) * 2}
+                            height={canvasHeight * 0.56}
+                            rx="8"
+                            fill="rgba(7,11,20,0.68)"
+                            stroke={accentHex}
+                            strokeOpacity="0.25"
+                            strokeWidth="1"
+                          />
+                        )}
 
-                    {/* Call to Action Button */}
-                    <g transform={`translate(70, ${canvasHeight * 0.62})`}>
-                      <rect
-                        width="240"
-                        height="52"
-                        rx="14"
-                        fill={graphicConfig.theme === 'cyber_azure' ? '#38bdf8' : '#d4af37'}
-                      />
-                      <text
-                        x="120"
-                        y="32"
-                        textAnchor="middle"
-                        fill="#090d16"
-                        fontSize="13"
-                        fontFamily="sans-serif"
-                        fontWeight="900"
-                        letterSpacing="1"
-                      >
-                        {graphicConfig.ctaText} &rarr;
-                      </text>
-                    </g>
-                  </svg>
+                        {/* Header / Top Badge */}
+                        {isCenteredTpl ? (
+                          <g transform={`translate(${canvasWidth / 2}, ${pad + (isCompact ? 24 : 44)})`}>
+                            <rect
+                              x="-180"
+                              y="0"
+                              width="360"
+                              height="40"
+                              rx="4"
+                              fill="rgba(9,13,22,0.86)"
+                              stroke={accentHex}
+                              strokeWidth="1.5"
+                            />
+                            <text
+                              x="0"
+                              y="26"
+                              textAnchor="middle"
+                              fill={accentSoft}
+                              fontSize={isCompact ? '14' : '16'}
+                              fontFamily="sans-serif"
+                              fontWeight="700"
+                              letterSpacing="2"
+                            >
+                              {(graphicConfig.badge || 'BAB AL-KHALEEJ').toUpperCase()}
+                            </text>
+                          </g>
+                        ) : tpl === 'carousel_slide' ? (
+                          <g>
+                            <rect
+                              x={leftX}
+                              y={pad + (isCompact ? 22 : 40)}
+                              width="148"
+                              height="40"
+                              rx="6"
+                              fill={accentHex}
+                            />
+                            <text
+                              x={leftX + 74}
+                              y={pad + (isCompact ? 48 : 66)}
+                              textAnchor="middle"
+                              fill="#070b14"
+                              fontSize="16"
+                              fontFamily="monospace"
+                              fontWeight="900"
+                            >
+                              SLIDE 01/05
+                            </text>
+                            <text
+                              x={canvasWidth - leftX}
+                              y={pad + (isCompact ? 48 : 66)}
+                              textAnchor="end"
+                              fill="#e2e8f0"
+                              fontSize="16"
+                              fontFamily="sans-serif"
+                              fontWeight="700"
+                              letterSpacing="1.5"
+                            >
+                              {(graphicConfig.badge || 'EXECUTIVE SERIES').toUpperCase()}
+                            </text>
+                          </g>
+                        ) : (
+                          <g transform={`translate(${leftX}, ${pad + (isCompact ? 22 : 40)})`}>
+                            <rect
+                              x="0"
+                              y="0"
+                              width={Math.min(420, (graphicConfig.badge || '').length * 11 + 48)}
+                              height="38"
+                              rx="6"
+                              fill="rgba(9,13,22,0.84)"
+                              stroke={accentHex}
+                              strokeWidth="1.5"
+                            />
+                            <text
+                              x="18"
+                              y="25"
+                              fill={accentSoft}
+                              fontSize="15"
+                              fontFamily="sans-serif"
+                              fontWeight="700"
+                              letterSpacing="1.5"
+                            >
+                              {(graphicConfig.badge || 'BAB AL-KHALEEJ').toUpperCase()}
+                            </text>
+                          </g>
+                        )}
+
+                        {/* Clean Sticker Tag */}
+                        {graphicConfig.stickerText && !isCompact && tpl !== 'contrarian_quote' && (
+                          <g transform={`translate(${isCenteredTpl ? canvasWidth / 2 - 155 : leftX}, ${pad + 102})`}>
+                            <rect
+                              width="310"
+                              height="32"
+                              rx="6"
+                              fill={isAzure ? 'rgba(56,189,248,0.16)' : 'rgba(212,175,55,0.16)'}
+                              stroke={accentHex}
+                              strokeWidth="1"
+                            />
+                            <text
+                              x="155"
+                              y="21"
+                              textAnchor="middle"
+                              fill={accentSoft}
+                              fontSize="13"
+                              fontFamily="sans-serif"
+                              fontWeight="800"
+                              letterSpacing="1.2"
+                            >
+                              {graphicConfig.stickerText.toUpperCase()}
+                            </text>
+                          </g>
+                        )}
+
+                        {/* Contrarian Quote Giant Mark */}
+                        {tpl === 'contrarian_quote' && (
+                          <text
+                            x={canvasWidth / 2}
+                            y={canvasHeight * 0.30}
+                            textAnchor="middle"
+                            fill={accentHex}
+                            fillOpacity="0.28"
+                            fontSize={isCompact ? '100' : '150'}
+                            fontFamily="Georgia, serif"
+                            fontWeight="900"
+                          >
+                            “
+                          </text>
+                        )}
+
+                        {/* Spotlight / Carousel Vertical Accent Bar */}
+                        {!isCenteredTpl && (tpl === 'executive_spotlight' || tpl === 'carousel_slide') && (
+                          <rect
+                            x={leftX - 18}
+                            y={startHeadlineY - headlineFontPx * 0.85}
+                            width="5"
+                            height={headlineLines.length * headlineStepY + 12}
+                            rx="2"
+                            fill={accentHex}
+                          />
+                        )}
+
+                        {/* Wrapped Headline Lines */}
+                        <g filter="url(#textShadow)">
+                          {headlineLines.map((line, i) => (
+                            <text
+                              key={i}
+                              x={textX}
+                              y={startHeadlineY + i * headlineStepY}
+                              textAnchor={isCenteredTpl ? 'middle' : 'start'}
+                              fill="#ffffff"
+                              fontSize={headlineFontPx}
+                              fontFamily={tpl === 'statutory_gazette' ? 'Georgia, serif' : 'sans-serif'}
+                              fontWeight={tpl === 'statutory_gazette' ? '700' : '900'}
+                              letterSpacing="0.5"
+                            >
+                              {line}
+                            </text>
+                          ))}
+                        </g>
+
+                        {/* Accent Divider for Gazette / Quote */}
+                        {(tpl === 'statutory_gazette' || tpl === 'contrarian_quote') && (
+                          <rect
+                            x={canvasWidth / 2 - 64}
+                            y={subStartY - 24}
+                            width="128"
+                            height="3"
+                            fill={accentHex}
+                          />
+                        )}
+
+                        {/* Wrapped Subheadline Lines */}
+                        <g>
+                          {subLines.map((sLine, idx) => (
+                            <text
+                              key={idx}
+                              x={textX}
+                              y={subStartY + idx * (subFontPx * 1.38)}
+                              textAnchor={isCenteredTpl ? 'middle' : 'start'}
+                              fill="#cbd5e1"
+                              fontSize={subFontPx}
+                              fontFamily="sans-serif"
+                              fontWeight="500"
+                            >
+                              {sLine}
+                            </text>
+                          ))}
+                        </g>
+
+                        {/* Data Matrix & Carousel Dual Insight Cards */}
+                        {!isCompact && (tpl === 'data_matrix' || tpl === 'carousel_slide') && (
+                          <g transform={`translate(${leftX}, ${Math.max(subStartY + subLines.length * subFontPx * 1.45 + 16, canvasHeight * 0.58)})`}>
+                            {[
+                              tpl === 'data_matrix'
+                                ? { k: 'JURISDICTION / MODEL', v: isAzure ? 'GEO · AEO · AI Automation' : '100% Foreign Ownership' }
+                                : { k: '01 · STATUTORY SCOPE', v: 'Verified Activity & Lease Check' },
+                              tpl === 'data_matrix'
+                                ? { k: 'COMPLIANCE STANDARD', v: 'MOIC · Sijilat · NBR Ready' }
+                                : { k: '02 · EXECUTION SPEED', v: 'Coordinated Filing & Operations' }
+                            ].map((card, cIdx) => {
+                              const cw = (canvasWidth - leftX * 2 - 24) / 2;
+                              const cx = cIdx * (cw + 24);
+                              return (
+                                <g key={cIdx} transform={`translate(${cx}, 0)`}>
+                                  <rect
+                                    width={cw}
+                                    height="104"
+                                    rx="10"
+                                    fill="rgba(15,23,42,0.84)"
+                                    stroke={accentHex}
+                                    strokeOpacity="0.38"
+                                    strokeWidth="1.5"
+                                  />
+                                  <text x="20" y="36" fill={accentHex} fontSize="14" fontFamily="monospace" fontWeight="700">
+                                    {card.k}
+                                  </text>
+                                  <text x="20" y="72" fill="#f8fafc" fontSize="20" fontFamily="sans-serif" fontWeight="700">
+                                    {card.v}
+                                  </text>
+                                </g>
+                              );
+                            })}
+                          </g>
+                        )}
+
+                        {/* CEO Portrait Medallion */}
+                        {graphicConfig.showPhoto && !isCompact && !isCenteredTpl && (
+                          <g>
+                            <image
+                              href="/ghazi-wazir-photo.jpg"
+                              x={canvasWidth - pad - 146}
+                              y={footerY - 122}
+                              width="108"
+                              height="108"
+                              preserveAspectRatio="xMidYMid slice"
+                              clipPath="url(#ceoAvatarClip)"
+                            />
+                            <circle
+                              cx={canvasWidth - pad - 92}
+                              cy={footerY - 68}
+                              r="54"
+                              fill="none"
+                              stroke={accentHex}
+                              strokeWidth="3"
+                            />
+                            <text
+                              x={canvasWidth - pad - 38}
+                              y={footerY - 2}
+                              textAnchor="end"
+                              fill="#f8fafc"
+                              fontSize="17"
+                              fontFamily="sans-serif"
+                              fontWeight="700"
+                            >
+                              Ghazi Wazir
+                            </text>
+                          </g>
+                        )}
+
+                        {/* Footer CTA & Author Watermark */}
+                        {isCenteredTpl ? (
+                          graphicConfig.showWatermark && (
+                            <g transform={`translate(${canvasWidth / 2}, ${footerY + 8})`}>
+                              <text textAnchor="middle" fill={accentSoft} fontSize="18" fontFamily="sans-serif" fontWeight="700">
+                                {graphicConfig.authorTag}
+                              </text>
+                              <text y="26" textAnchor="middle" fill="#94a3b8" fontSize="13" fontFamily="monospace">
+                                MANAMA · KINGDOM OF BAHRAIN · GHAZI-WAZIR.VERCEL.APP
+                              </text>
+                            </g>
+                          )
+                        ) : (
+                          <g>
+                            <g transform={`translate(${leftX}, ${footerY - 8})`}>
+                              <rect
+                                width={Math.min(360, ((tpl === 'carousel_slide' ? 'SWIPE FOR BLUEPRINT' : graphicConfig.ctaText) || 'BOOK CONSULTATION').length * 12 + 64)}
+                                height={isCompact ? 40 : 46}
+                                rx="8"
+                                fill={accentHex}
+                              />
+                              <text
+                                x="20"
+                                y={isCompact ? 26 : 30}
+                                fill="#070b14"
+                                fontSize={isCompact ? '15' : '17'}
+                                fontFamily="sans-serif"
+                                fontWeight="900"
+                              >
+                                {(tpl === 'carousel_slide' ? 'SWIPE FOR BLUEPRINT' : graphicConfig.ctaText).toUpperCase()} →
+                              </text>
+                            </g>
+
+                            {graphicConfig.showWatermark && (
+                              <text
+                                x={canvasWidth - pad - 38}
+                                y={footerY + 22}
+                                textAnchor="end"
+                                fill="#e2e8f0"
+                                fontSize={isCompact ? '15' : '18'}
+                                fontFamily="sans-serif"
+                                fontWeight="700"
+                              >
+                                {graphicConfig.authorTag}
+                              </text>
+                            )}
+                          </g>
+                        )}
+                      </svg>
+                    );
+                  })()}
                 </div>
 
                 {/* AI Image Generation Prompt Card */}

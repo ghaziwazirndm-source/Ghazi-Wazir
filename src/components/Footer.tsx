@@ -121,12 +121,7 @@ export function Footer() {
               </li>
               <li>
                 <Link to="/services/digital-marketing" className="hover:text-white transition-colors">
-                  Digital Performance Marketing
-                </Link>
-              </li>
-              <li>
-                <Link to="/services/websites-funnels" className="hover:text-white transition-colors">
-                  Websites & High-Converting Funnels
+                  Digital Performance Marketing &amp; Funnels
                 </Link>
               </li>
               <li>
@@ -190,7 +185,7 @@ export function Footer() {
               </li>
               <li>
                 <Link to="/funnels" className="hover:text-white transition-colors">
-                  12 VSL Funnels Directory
+                  11 VSL Funnels Directory
                 </Link>
               </li>
               <li>

@@ -77,7 +77,7 @@ const BLUEPRINT_STEPS: StepData[] = [
     number: 7,
     title: 'Step 7: Launch & Acquire Your First Clients',
     items: [
-      'Build a modern, lightning-fast web application showcasing your service catalog',
+      'Establish an authoritative search & conversion presence highlighting your service catalog',
       'Establish your verified Google Business Profile in Manama',
       'Deploy basic technical and programmatic SEO so corporate buyers find you organically',
       'Structure your semantic entity data for GEO & AEO so ChatGPT and Perplexity recommend your firm',
@@ -221,7 +221,7 @@ export function FormationBlueprintPage() {
             Want Bab Al-Khaleej to Handle This For You?
           </h3>
           <p className="text-xs sm:text-sm text-[#475569] dark:text-[#cbd5e1] max-w-lg mx-auto">
-            We review your business plan, audit your shareholder documentation, execute Sijilat filings, and clear your investor visas without delays.
+            We review your business plan, audit your shareholder documentation, coordinate Sijilat filings, and prepare investor visa files thoroughly to help avoid preventable rejections.
           </p>
           <div className="pt-2">
             <Link

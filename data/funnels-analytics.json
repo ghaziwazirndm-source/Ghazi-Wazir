@@ -224,7 +224,7 @@
     "name": "High-ROI Paid Multi-Platform Ads VSL",
     "company": "Back for Brand LLC",
     "category": "Growth & Performance Ads",
-    "views": 2210,
+    "views": 2211,
     "leads": 285,
     "bookings": 89,
     "sales": 33,
@@ -235,11 +235,11 @@
       "Google Ads": 640,
       "TikTok Ads": 260,
       "Snapchat Ads": 210,
-      "Organic Search": 160,
+      "Organic Search": 161,
       "WhatsApp Direct": 100
     },
     "avgTimeOnPageSec": 220,
-    "lastEventTs": 1793602681159
+    "lastEventTs": 1796082315953
   },
   "/funnels/seo": {
     "slug": "/funnels/seo",
@@ -262,28 +262,6 @@
     },
     "avgTimeOnPageSec": 235,
     "lastEventTs": 1793599081159
-  },
-  "/funnels/websites-funnels": {
-    "slug": "/funnels/websites-funnels",
-    "name": "High-Converting Funnels & Web Architecture VSL",
-    "company": "Back for Brand LLC",
-    "category": "Conversion Rate Optimization",
-    "views": 1890,
-    "leads": 248,
-    "bookings": 79,
-    "sales": 29,
-    "revenueUSD": 43500,
-    "revenueBHD": 16420,
-    "sources": {
-      "Meta Ads": 680,
-      "Google Ads": 520,
-      "LinkedIn Ads": 260,
-      "Organic Search": 240,
-      "TikTok Ads": 110,
-      "WhatsApp Direct": 80
-    },
-    "avgTimeOnPageSec": 250,
-    "lastEventTs": 1793606281159
   },
   "/funnels/ongoing-support": {
     "slug": "/funnels/ongoing-support",
@@ -328,5 +306,27 @@
     },
     "avgTimeOnPageSec": 270,
     "lastEventTs": 1793609881159
+  },
+  "/funnels/worker-visa": {
+    "slug": "/funnels/worker-visa",
+    "name": "LMRA Work Visas & Expatriate Quota VSL",
+    "company": "Bab Al-Khaleej",
+    "category": "Bahrain Visas & Residency",
+    "views": 1520,
+    "leads": 185,
+    "bookings": 62,
+    "sales": 24,
+    "revenueUSD": 28800,
+    "revenueBHD": 10860,
+    "sources": {
+      "Meta Ads": 540,
+      "Google Ads": 410,
+      "LinkedIn Ads": 190,
+      "Organic Search": 220,
+      "TikTok Ads": 90,
+      "WhatsApp Direct": 70
+    },
+    "avgTimeOnPageSec": 210,
+    "lastEventTs": 1796074939671
   }
 }

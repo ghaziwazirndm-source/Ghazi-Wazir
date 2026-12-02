@@ -168,7 +168,7 @@ export function LeadModal({ isOpen, onClose, defaultService = 'General Inquiry' 
                 <option value="seo">Search Engine Optimization (SEO)</option>
                 <option value="ai-agents">Autonomous AI Sales Agents</option>
                 <option value="automation">CRM & Process Automation</option>
-                <option value="websites-funnels">Websites & High-Converting Funnels</option>
+                <option value="digital-marketing">Digital Performance Marketing &amp; VSL Funnels</option>
                 <option value="General Inquiry">General Strategy Consultation</option>
               </select>
             </div>

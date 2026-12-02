@@ -76,8 +76,8 @@ export function ArabicHomePage() {
           <div className="lg:col-span-7 space-y-6 text-right">
             <div className="tag inline-block">القيادة التنفيذية &middot; المنامة وفلوريدا</div>
             <h1 className="font-heading font-bold text-4xl sm:text-5xl text-[#0f172a] dark:text-[#f8fafc] leading-tight">
-              أعمالك في مملكة البحرين،{' '}
-              <span className="text-gold-gradient">مدعومة بأحدث تقنيات الذكاء الاصطناعي.</span>
+              تأسيس الشركات والاستشارات التنفيذية في البحرين{' '}
+              <span className="text-gold-gradient">— للتأسيس والنمو والأتمتة.</span>
             </h1>
             <p className="text-base text-[#475569] dark:text-[#cbd5e1] leading-relaxed max-w-2xl">
               يقود غازي وزير شركتين متخصصتين بمعيار تنفيذي موحد: <strong className="text-[#0f172a] dark:text-[#f8fafc]">باب الخليج</strong> لتأسيس الشركات واستخراج السجل التجاري والإقامات في البحرين، و<strong className="text-[#0f172a] dark:text-[#f8fafc]">باك فور براند (Back for Brand LLC)</strong> لحلول البحث الذكي GEO و AEO ووكلاء المبيعات المؤتمتين.
@@ -183,7 +183,7 @@ export function ArabicHomePage() {
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
-                <span>تصميم المواقع ومسارات المبيعات (Funnels) وربط أنظمة CRM</span>
+                <span>التسويق الرقمي وإدارة مسارات المبيعات (Funnels) وربط أنظمة CRM</span>
               </li>
             </ul>
             <div className="pt-4 border-t border-[#e2e8f0] dark:border-[#1e293b] flex flex-wrap gap-3">

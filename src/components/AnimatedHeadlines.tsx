@@ -74,8 +74,8 @@ export function AnimatedHeadlines() {
       {/* Single Stable Semantic H1 for Search & Answer Engines */}
       <div className="space-y-3.5">
         <h1 className="font-heading font-bold text-4xl sm:text-5xl lg:text-[3.5rem] text-[#0f172a] dark:text-[#f8fafc] leading-[1.08] tracking-tight">
-          Bahrain Company Formation &amp; Investor Visas{' '}
-          <span className="text-gold-gradient">— Powered by AI Growth Systems.</span>
+          Bahrain Company Formation &amp; Business Advisory{' '}
+          <span className="text-gold-gradient">— Built to Establish, Grow &amp; Automate.</span>
         </h1>
 
         <p className="text-sm sm:text-base lg:text-[17px] text-[#1e293b] dark:text-[#e2e8f0] leading-relaxed max-w-2xl">

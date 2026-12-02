@@ -146,8 +146,20 @@ function AppContent() {
               }
             />
 
-            {/* Standalone All-Platform Content Studio & Autopilot */}
-            <Route path="/content-studio" element={<ContentStudioPage />} />
+            {/* Standalone All-Platform Content Studio & Autopilot (Protected) */}
+            <Route
+              path="/content-studio"
+              element={
+                <FirebaseProvider>
+                  <ProtectedAdminRoute
+                    allowedRoles={['CEO', 'ADMIN', 'SALES', 'SUPPORT', 'FINANCE']}
+                    requireRedirectToLogin={true}
+                  >
+                    <ContentStudioPage />
+                  </ProtectedAdminRoute>
+                </FirebaseProvider>
+              }
+            />
 
             {/* CEO Command Center (Protected by Firebase Auth & Role Verification) */}
             <Route

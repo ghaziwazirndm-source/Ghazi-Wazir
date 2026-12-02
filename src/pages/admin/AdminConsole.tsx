@@ -154,13 +154,12 @@ export function AdminConsole() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ text: string; type: 'success' | 'error' | 'info' } | null>(null);
 
-  // Login & Reset State
-  const [authMode, setAuthMode] = useState<'login' | 'reset'>('login');
+  // Login & First-Time Setup State
+  const [needsInitialSetup, setNeedsInitialSetup] = useState(false);
+  const [setupName, setSetupName] = useState('Ghazi Wazir');
+  const [setupPassword, setSetupPassword] = useState('');
   const [loginEmail, setLoginEmail] = useState('ghaziwazirndm@gmail.com');
-  const [loginPassword, setLoginPassword] = useState('GhaziWazir2026!');
-  const [resetEmail, setResetEmail] = useState('ghaziwazirndm@gmail.com');
-  const [resetNewPassword, setResetNewPassword] = useState('');
-  const [resetSuccess, setResetSuccess] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
   const [showLoginPassword, setShowLoginPassword] = useState(false);
@@ -337,38 +336,35 @@ export function AdminConsole() {
     setLoading(true);
     setAuthError('');
     try {
-      let existingToken = api.getToken();
-      if (!existingToken && firebaseUser) {
+      api
+        .getAuthStatus()
+        .then(status => setNeedsInitialSetup(Boolean(status?.needsInitialSetup)))
+        .catch(() => undefined);
+
+      if (!api.getToken() && firebaseUser) {
         try {
           const idToken = await firebaseUser.getIdToken();
           if (idToken) {
-            const exchanged = await api.firebaseExchange(idToken);
-            existingToken = exchanged.token;
+            await api.firebaseExchange(idToken);
           }
         } catch {
-          // fall through to standard gate if exchange fails
+          // fall through to session cookie or login gate
         }
-      }
-
-      if (!existingToken) {
-        setUser(null);
-        setWorkspace(null);
-        setLoading(false);
-        return;
       }
 
       let activeSessionUser: User | null = null;
       try {
         const session = await api.getSession();
-        if (!session?.user) {
-          throw new Error('Session expired.');
+        if (session?.user) {
+          activeSessionUser = session.user;
         }
-        activeSessionUser = session.user;
-      } catch (sessionErr: any) {
+      } catch {
         api.clearToken();
+      }
+
+      if (!activeSessionUser) {
         setUser(null);
         setWorkspace(null);
-        setAuthError(sessionErr?.message || 'Session expired. Please sign in again.');
         setLoading(false);
         return;
       }
@@ -387,7 +383,7 @@ export function AdminConsole() {
     } catch (wsErr: any) {
       setUser(null);
       setWorkspace(null);
-      setAuthError(wsErr?.message || 'Workspace could not be loaded. Click Retry or re-enter your session.');
+      setAuthError(wsErr?.message || 'Workspace could not be loaded. Please sign in again.');
     } finally {
       setLoading(false);
     }
@@ -441,14 +437,16 @@ export function AdminConsole() {
     }
   };
 
-  const handleQuickLogin = async (role: string = 'CEO') => {
+  const handleInitialSetup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!setupName.trim() || !loginEmail.trim() || setupPassword.length < 8) {
+      setAuthError('Enter executive name, email, and a password of at least 8 characters.');
+      return;
+    }
     setAuthError('');
     setAuthLoading(true);
     try {
-      const res = await api.quickLogin(role);
-      if (!res?.user || !res?.token) {
-        throw new Error('Quick login did not return a valid session.');
-      }
+      const res = await api.setupCEO(setupName.trim(), loginEmail.trim(), setupPassword);
       const [wsRaw, summaryData] = await Promise.all([
         api.getWorkspace(),
         api.getIntegrationsSummary().catch(() => null),
@@ -456,37 +454,18 @@ export function AdminConsole() {
       const ws = normalizeWorkspace(wsRaw);
       setUser(res.user);
       setWorkspace(ws);
+      setNeedsInitialSetup(false);
       if (summaryData) setIntegrationsSummary(summaryData);
       setCurrentModule('command');
       if (ws.leads.length && !selectedLeadId) {
         setSelectedLeadId(ws.leads[0].id);
       }
-      notify(`Instant session authorized: ${res.user.name} (${res.user.role})`, 'success');
+      notify(`Executive workspace initialized for ${res.user.name}`, 'success');
     } catch (err: any) {
       api.clearToken();
-      setUser(null);
-      setWorkspace(null);
-      setAuthError(err.message || 'Quick login failed.');
+      setAuthError(err?.message || 'Unable to initialize executive account.');
     } finally {
       setAuthLoading(false);
-    }
-  };
-
-  const handlePasswordReset = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthError('');
-    try {
-      await api.resetPassword(resetEmail, resetNewPassword);
-      setResetSuccess('Password updated successfully! You can now log in.');
-      setLoginEmail(resetEmail);
-      setLoginPassword(resetNewPassword);
-      notify('Password updated. You can now log in.', 'success');
-      setTimeout(() => {
-        setAuthMode('login');
-        setResetSuccess('');
-      }, 1500);
-    } catch (err: any) {
-      setAuthError(err.message || 'Failed to update password.');
     }
   };
 
@@ -1041,52 +1020,20 @@ export function AdminConsole() {
             </div>
 
             {authError && (
-              <div className="p-3.5 bg-[#fef2f2] dark:bg-[#450a0a]/60 border border-[#ff5d5d] rounded-xl text-xs text-[#991b1b] dark:text-[#fca5a5] space-y-2">
-                <div className="flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 flex-none text-[#ff5d5d]" />
-                  <span>{authError}</span>
-                </div>
-                <div className="flex items-center gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => handleQuickLogin('CEO')}
-                    disabled={authLoading}
-                    className="px-3 py-1.5 rounded-lg bg-[#0f172a] text-white font-bold text-[11px] hover:bg-[#1e293b] transition-all disabled:opacity-50"
-                  >
-                    👑 Instant CEO Login Bypass
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLoginEmail('ghaziwazirndm@gmail.com');
-                      setLoginPassword('GhaziWazir2026!');
-                      setAuthError('');
-                    }}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#e2e8f0] text-[#0f172a] dark:text-[#f8fafc] text-[11px] hover:bg-[#cbd5e1]"
-                  >
-                    Reset Defaults
-                  </button>
-                </div>
+              <div className="p-3.5 bg-[#fef2f2] dark:bg-[#450a0a]/60 border border-[#ff5d5d] rounded-xl text-xs text-[#991b1b] dark:text-[#fca5a5] flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 flex-none text-[#ff5d5d]" />
+                <span>{authError}</span>
               </div>
             )}
 
-            {/* 1-Click Instant Access for Executive Control */}
+            {/* Verified Firebase Google Sign-In */}
             <div className="p-4 bg-[#f8fafc] dark:bg-[#0b1220] border border-[#cbd5e1] dark:border-[#334155] rounded-2xl space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-[#8c6d1f] dark:text-[#e2c06d] uppercase tracking-wider flex items-center gap-1.5">
-                  Instant Executive Access
+                  Verified Identity Sign-In
                 </span>
-                <span className="text-[10px] text-[#475569] dark:text-[#cbd5e1]">No password required</span>
+                <span className="text-[10px] text-[#475569] dark:text-[#cbd5e1]">RBAC Enforced</span>
               </div>
-              <button
-                type="button"
-                onClick={() => handleQuickLogin('CEO')}
-                disabled={authLoading}
-                className="btn-gold w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-white dark:text-[#070b14] flex items-center justify-center gap-2 shadow-lg hover:shadow-slate-900/15 disabled:opacity-50"
-              >
-                <span>👑</span>
-                <span>{authLoading ? 'Authorizing Session...' : 'Enter as Ghazi Wazir (CEO)'}</span>
-              </button>
 
               <button
                 type="button"
@@ -1103,81 +1050,74 @@ export function AdminConsole() {
                   }
                 }}
                 disabled={authLoading}
-                className="w-full py-2.5 rounded-xl bg-white dark:bg-[#0f172a] border border-[#cbd5e1] dark:border-[#334155] text-xs font-bold text-[#0f172a] dark:text-[#f8fafc] hover:bg-[#f1f5f9] dark:hover:bg-[#1e293b] flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+                className="w-full py-2.5 rounded-xl bg-[#0f172a] dark:bg-[#1e293b] border border-[#334155] text-xs font-bold text-white hover:bg-[#1e293b] dark:hover:bg-[#334155] flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
               >
-                <ShieldCheck className="w-4 h-4 text-[#8c6d1f] dark:text-[#e2c06d]" />
+                <ShieldCheck className="w-4 h-4 text-[#e2c06d]" />
                 <span>Sign In with Google (Firebase Auth)</span>
               </button>
-
-              <div className="flex items-center justify-between pt-1 gap-2 text-[11px]">
-                <span className="text-[#475569] dark:text-[#cbd5e1]">Switch Role:</span>
-                <div className="flex gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => handleQuickLogin('ADMIN')}
-                    disabled={authLoading}
-                    className="px-2.5 py-1 rounded-lg bg-[#e2e8f0]/60 hover:bg-[#e2e8f0] dark:hover:bg-[#334155] text-[#0f172a] dark:text-[#f8fafc] text-[10px] font-medium disabled:opacity-50"
-                  >
-                    Admin
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleQuickLogin('SALES')}
-                    disabled={authLoading}
-                    className="px-2.5 py-1 rounded-lg bg-[#e2e8f0]/60 hover:bg-[#e2e8f0] dark:hover:bg-[#334155] text-[#0f172a] dark:text-[#f8fafc] text-[10px] font-medium disabled:opacity-50"
-                  >
-                    Sales
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleQuickLogin('FINANCE')}
-                    disabled={authLoading}
-                    className="px-2.5 py-1 rounded-lg bg-[#e2e8f0]/60 hover:bg-[#e2e8f0] dark:hover:bg-[#334155] text-[#0f172a] dark:text-[#f8fafc] text-[10px] font-medium disabled:opacity-50"
-                  >
-                    Finance
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Seeded Credentials Helper */}
-            <div className="p-3 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] space-y-2 text-xs">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] uppercase font-bold text-[#8c6d1f] dark:text-[#e2c06d]">Auto-Fill Credentials:</span>
-                <div className="flex flex-wrap items-center gap-1">
-                  {[
-                    { label: 'CEO', email: 'ghaziwazirndm@gmail.com', pass: 'GhaziWazir2026!' },
-                    { label: 'Admin', email: 'admin@babalkhaleej.com', pass: 'Admin2026!' },
-                    { label: 'Sales', email: 'sales@backforbrand.com', pass: 'Sales2026!' },
-                    { label: 'Finance', email: 'finance@babalkhaleej.com', pass: 'Finance2026!' }
-                  ].map(preset => (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      onClick={() => {
-                        setLoginEmail(preset.email);
-                        setLoginPassword(preset.pass);
-                        setAuthError('');
-                      }}
-                      className="px-2 py-0.5 rounded-md bg-[#e2e8f0] hover:bg-[#0f172a] hover:text-white text-[#8c6d1f] dark:text-[#e2c06d] font-bold text-[10px] uppercase tracking-wider transition-colors"
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="text-[#475569] dark:text-[#cbd5e1] font-mono text-[11px] truncate">
-                {loginEmail || 'ghaziwazirndm@gmail.com'}
-              </div>
             </div>
 
             <div className="relative flex py-1 items-center">
               <div className="flex-grow border-t border-[#e2e8f0] dark:border-[#1e293b]" />
-              <span className="flex-shrink mx-3 text-[11px] text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider">or credentials login</span>
+              <span className="flex-shrink mx-3 text-[11px] text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider">
+                {needsInitialSetup ? 'first-time executive setup' : 'or credentials login'}
+              </span>
               <div className="flex-grow border-t border-[#e2e8f0] dark:border-[#1e293b]" />
             </div>
 
-            {authMode === 'login' ? (
+            {needsInitialSetup ? (
+              <form onSubmit={handleInitialSetup} className="space-y-3.5">
+                <div className="p-3 bg-[#fefce8] dark:bg-[#422006]/40 border border-[#b48a32]/40 rounded-xl text-xs text-[#8c6d1f] dark:text-[#e2c06d]">
+                  Claim the CEO console account by setting your private master password (8+ characters).
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider mb-1">
+                    Executive Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={setupName}
+                    onChange={e => setSetupName(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] bg-[#f8fafc] dark:bg-[#0b1220] text-sm text-[#0f172a] dark:text-[#f8fafc]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider mb-1">
+                    CEO Email
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={loginEmail}
+                    onChange={e => setLoginEmail(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] bg-[#f8fafc] dark:bg-[#0b1220] text-sm text-[#0f172a] dark:text-[#f8fafc]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider mb-1">
+                    Create Master Password (min 8 chars)
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    minLength={8}
+                    value={setupPassword}
+                    onChange={e => setSetupPassword(e.target.value)}
+                    placeholder="Choose private CEO password"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] bg-[#f8fafc] dark:bg-[#0b1220] text-sm text-[#0f172a] dark:text-[#f8fafc]"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={authLoading}
+                  className="btn-gold w-full py-3.5 rounded-full text-xs font-bold uppercase tracking-wider text-white dark:text-[#070b14] flex items-center justify-center gap-2 disabled:opacity-50"
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>{authLoading ? 'Initializing...' : 'Set CEO Password & Enter'}</span>
+                </button>
+              </form>
+            ) : (
               <form onSubmit={handleLogin} className="space-y-4">
                 <div>
                   <label className="block text-[11px] font-semibold text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider mb-1">
@@ -1189,24 +1129,15 @@ export function AdminConsole() {
                     autoComplete="username"
                     value={loginEmail}
                     onChange={e => setLoginEmail(e.target.value)}
-                    placeholder="ghaziwazirndm@gmail.com or admin"
+                    placeholder="ghaziwazirndm@gmail.com"
                     className="w-full px-4 py-3 rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] bg-[#f8fafc] dark:bg-[#0b1220] text-sm text-[#0f172a] dark:text-[#f8fafc] focus:outline-none focus:border-[#cbd5e1] dark:focus:border-[#e2c06d]"
                   />
                 </div>
 
                 <div>
-                  <div className="flex justify-between items-center mb-1">
-                    <label className="block text-[11px] font-semibold text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider">
-                      Master Password
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => setAuthMode('reset')}
-                      className="text-[11px] text-[#8c6d1f] dark:text-[#e2c06d] hover:underline"
-                    >
-                      Reset Password?
-                    </button>
-                  </div>
+                  <label className="block text-[11px] font-semibold text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider mb-1">
+                    Password
+                  </label>
                   <div className="relative">
                     <input
                       type={showLoginPassword ? 'text' : 'password'}
@@ -1214,6 +1145,7 @@ export function AdminConsole() {
                       autoComplete="current-password"
                       value={loginPassword}
                       onChange={e => setLoginPassword(e.target.value)}
+                      placeholder="Enter your password"
                       className="w-full pl-4 pr-10 py-3 rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] bg-[#f8fafc] dark:bg-[#0b1220] text-sm text-[#0f172a] dark:text-[#f8fafc] focus:outline-none focus:border-[#cbd5e1] dark:focus:border-[#e2c06d]"
                     />
                     <button
@@ -1235,62 +1167,6 @@ export function AdminConsole() {
                   <Lock className="w-4 h-4" />
                   <span>{authLoading ? 'Verifying Credentials...' : 'Verify Credentials & Enter'}</span>
                 </button>
-              </form>
-            ) : (
-              <form onSubmit={handlePasswordReset} className="space-y-4">
-                <div className="p-3 bg-[#fefce8] dark:bg-[#422006]/40 border border-[#cbd5e1] dark:border-[#334155] rounded-xl text-xs text-[#8c6d1f] dark:text-[#e2c06d]">
-                  <strong>CEO Self-Service Key:</strong> Set your new password directly below.
-                </div>
-
-                {resetSuccess && (
-                  <div className="p-3 bg-[#f1f5f9] dark:bg-[#1e293b] border border-[#cbd5e1] dark:border-[#334155] rounded-xl text-xs text-[#0f172a] dark:text-[#f8fafc]">
-                    {resetSuccess}
-                  </div>
-                )}
-
-                <div>
-                  <label className="block text-[11px] font-semibold text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider mb-1">
-                    Account Email or Role Username
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={resetEmail}
-                    onChange={e => setResetEmail(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] bg-[#f8fafc] dark:bg-[#0b1220] text-sm text-[#0f172a] dark:text-[#f8fafc] focus:outline-none focus:border-[#cbd5e1] dark:focus:border-[#e2c06d]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-semibold text-[#475569] dark:text-[#cbd5e1] uppercase tracking-wider mb-1">
-                    New Master Password (min 8 chars)
-                  </label>
-                  <input
-                    type="password"
-                    required
-                    value={resetNewPassword}
-                    onChange={e => setResetNewPassword(e.target.value)}
-                    placeholder="Enter new password"
-                    className="w-full px-4 py-3 rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] bg-[#f8fafc] dark:bg-[#0b1220] text-sm text-[#0f172a] dark:text-[#f8fafc] focus:outline-none focus:border-[#cbd5e1] dark:focus:border-[#e2c06d]"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="btn-gold w-full py-3.5 rounded-full text-xs font-bold uppercase tracking-wider text-white dark:text-[#070b14]"
-                >
-                  Update & Save Password
-                </button>
-
-                <div className="pt-1 text-center">
-                  <button
-                    type="button"
-                    onClick={() => setAuthMode('login')}
-                    className="text-xs text-[#475569] dark:text-[#cbd5e1] hover:text-[#0f172a] dark:hover:text-white"
-                  >
-                    &larr; Back to Login
-                  </button>
-                </div>
               </form>
             )}
           </div>
@@ -4495,7 +4371,7 @@ export function AdminConsole() {
                   <option value="worker-visa">Bab Al-Khaleej: Worker Visas & LMRA</option>
                   <option value="geo-aeo">Back for Brand LLC: GEO & AEO Search Optimization</option>
                   <option value="ai-agents">Back for Brand LLC: Autonomous AI Sales Agents</option>
-                  <option value="websites-funnels">Back for Brand LLC: High-Converting Sales Funnels</option>
+                  <option value="digital-marketing">Back for Brand LLC: Digital Performance Marketing &amp; VSL Funnels</option>
                 </select>
               </div>
               <div>

@@ -72,7 +72,7 @@ export function Top20ProblemsHub({ hideHeader = false, initialQuery = '' }: Top2
               type="search"
               value={query}
               onChange={e => setQuery(e.target.value)}
-              placeholder="Search any problem (e.g. 100% ownership, Sijilat CR, Golden Visa, 0% tax, GEO, ChatGPT, banking)..."
+              placeholder="Search any problem (e.g. 100% ownership, Sijilat CR, Golden Visa, VAT & DMTT, GEO, ChatGPT, banking)..."
               className="w-full min-h-[48px] pl-11 pr-4 py-3 rounded-xl bg-white dark:bg-[#0f172a] border border-[#e2e8f0] dark:border-[#1e293b] text-sm text-[#0f172a] dark:text-[#f8fafc] placeholder-[#94a3b8] dark:placeholder-[#64748b] focus:outline-none focus:border-[#94a3b8] transition-colors"
             />
           </div>

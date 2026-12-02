@@ -113,7 +113,7 @@ export function Navbar() {
                     onClick={() => setServicesOpen(false)}
                     className="mt-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-center text-[#8c6d1f] dark:text-[#e2c06d] bg-[#f1f5f9] dark:bg-[#1e293b] hover:bg-[#e2e8f0] dark:hover:bg-[#334155] transition-colors"
                   >
-                    View All 12 Services & Packages &rarr;
+                    View All 11 Services & Packages &rarr;
                   </Link>
                   <Link
                     to="/top-20-problems"

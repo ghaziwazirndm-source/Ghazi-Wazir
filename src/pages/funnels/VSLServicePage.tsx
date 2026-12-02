@@ -16,8 +16,18 @@ import {
 } from 'lucide-react';
 import { FunnelSalesAgent } from '../../components/FunnelSalesAgent';
 
+const LEGACY_FUNNEL_ALIASES: Record<string, string> = {
+  'websites-funnels': '/funnels/digital-marketing',
+  'web-development': '/funnels/digital-marketing',
+  'mobile-app-development': '/funnels/automation',
+  'graphic-design': '/funnels/digital-marketing',
+};
+
 export function VSLServicePage() {
   const { service } = useParams<{ service: string }>();
+  if (service && LEGACY_FUNNEL_ALIASES[service]) {
+    return <Navigate to={LEGACY_FUNNEL_ALIASES[service]} replace />;
+  }
   const svc = service ? SERVICES_CATALOG[service] : null;
 
   useEffect(() => {

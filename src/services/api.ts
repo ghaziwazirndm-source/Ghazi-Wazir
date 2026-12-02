@@ -1,87 +1,25 @@
 import { WorkspaceState, Lead, Booking, User } from '../types';
 
 let memoryToken: string | null = null;
-const TOKEN_KEY = 'gw_auth_token';
-
-function safeStorageGet(key: string): string | null {
-  try {
-    if (typeof window !== 'undefined' && window.sessionStorage) {
-      const s = window.sessionStorage.getItem(key);
-      if (s) return s;
-    }
-  } catch {
-    // Ignore iframe / restricted environment errors
-  }
-  try {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      const l = window.localStorage.getItem(key);
-      if (l) return l;
-    }
-  } catch {
-    // Ignore iframe / restricted environment errors
-  }
-  return null;
-}
-
-function safeStorageSet(key: string, value: string): void {
-  try {
-    if (typeof window !== 'undefined' && window.sessionStorage) {
-      window.sessionStorage.setItem(key, value);
-    }
-  } catch {
-    // Ignore restricted storage
-  }
-  try {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      window.localStorage.setItem(key, value);
-    }
-  } catch {
-    // Ignore restricted storage
-  }
-}
-
-function safeStorageRemove(key: string): void {
-  try {
-    if (typeof window !== 'undefined' && window.sessionStorage) {
-      window.sessionStorage.removeItem(key);
-    }
-  } catch {
-    // Ignore restricted storage
-  }
-  try {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      window.localStorage.removeItem(key);
-    }
-  } catch {
-    // Ignore restricted storage
-  }
-}
 
 export const api = {
   getToken(): string | null {
-    if (memoryToken) return memoryToken;
-    const stored = safeStorageGet(TOKEN_KEY);
-    if (stored) {
-      memoryToken = stored;
-      return stored;
-    }
-    return null;
+    return memoryToken;
   },
 
   setToken(token: string) {
     memoryToken = token;
-    safeStorageSet(TOKEN_KEY, token);
   },
 
   clearToken() {
     memoryToken = null;
-    safeStorageRemove(TOKEN_KEY);
   },
 
   async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const sentToken = this.getToken();
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
+      'X-GW-Client': '1',
       ...(options.headers as Record<string, string>),
     };
 
@@ -91,6 +29,7 @@ export const api = {
 
     const res = await fetch(endpoint, {
       ...options,
+      credentials: 'same-origin',
       headers,
     });
 
@@ -316,6 +255,15 @@ export const api = {
   },
 
   // Auth Endpoints
+  async getAuthStatus() {
+    return this.request<{
+      needsInitialSetup: boolean;
+      passcodeConfigured: boolean;
+      hasUsers: boolean;
+      ceoEmail: string;
+    }>('/api/auth/status');
+  },
+
   async setupCEO(name: string, email: string, password: string) {
     const res = await this.request<{ success: boolean; token: string; user: User }>('/api/auth/setup-ceo', {
       method: 'POST',
@@ -364,10 +312,10 @@ export const api = {
     return res;
   },
 
-  async resetPassword(email: string, newPassword: string) {
+  async resetPassword(email: string, newPassword: string, currentPassword?: string) {
     return this.request<{ success: boolean; message: string }>('/api/auth/reset-password', {
       method: 'POST',
-      body: JSON.stringify({ email, newPassword }),
+      body: JSON.stringify({ email, newPassword, currentPassword }),
     });
   },
 
@@ -663,20 +611,58 @@ export const api = {
   },
 
   // -------------------------------------------------------------
-  // Free AI Image & Video Generation API Methods
+  // Free AI Image, Stock Search & Video Generation API Methods
   // -------------------------------------------------------------
   async generateImage(payload: {
     prompt: string;
     style?: string;
     aspectRatio?: string;
     entity?: string;
-    engine?: 'pollinations' | 'gemini' | 'gemini-nano-banana-2.1' | 'gemini-3.1-flash-lite-image';
+    engine?:
+      | 'auto_studio'
+      | 'studio_curated'
+      | 'openverse'
+      | 'wikimedia'
+      | 'pollinations'
+      | 'gemini'
+      | 'gemini-nano-banana-2.1'
+      | 'gemini-3.1-flash-lite-image';
   }) {
     return this.request<{
       success: boolean;
       image: import('../types').GeneratedImageItem;
       message: string;
     }>('/api/admin/media/generate-image', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async searchFreeMedia(payload: {
+    query: string;
+    type?: 'image' | 'video' | 'all';
+    source?: 'all' | 'openverse' | 'wikimedia' | 'pexels';
+  }) {
+    const params = new URLSearchParams({
+      q: payload.query,
+      type: payload.type || 'all',
+      source: payload.source || 'all',
+    });
+    return this.request<{
+      success: boolean;
+      items: import('../types').StockMediaItem[];
+      sourcesUsed: string[];
+    }>(`/api/admin/media/search-stock?${params.toString()}`);
+  },
+
+  async generateVoiceover(payload: { text: string; voiceName?: string }) {
+    return this.request<{
+      success: boolean;
+      audioDataUrl: string | null;
+      voiceName?: string;
+      engine: string;
+      fallback?: string;
+    }>('/api/admin/media/generate-voiceover', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
