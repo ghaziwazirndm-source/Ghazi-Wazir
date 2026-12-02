@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { SEOHead } from '../../components/SEOHead';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
 import { SERVICES_CATALOG } from '../ServiceDetailPage';
+import { AuthorityLinksBar } from '../../components/AuthorityLinksBar';
 import { Play, ArrowRight, Video } from 'lucide-react';
 
 export function FunnelsIndexPage() {
@@ -71,6 +72,8 @@ export function FunnelsIndexPage() {
             </Link>
           ))}
         </div>
+
+        <AuthorityLinksBar scope="both" excludePath="/funnels" />
       </div>
     </>
   );

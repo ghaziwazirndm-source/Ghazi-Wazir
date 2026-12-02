@@ -15,6 +15,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { FunnelSalesAgent } from '../../components/FunnelSalesAgent';
+import { AuthorityLinksBar } from '../../components/AuthorityLinksBar';
 
 const LEGACY_FUNNEL_ALIASES: Record<string, string> = {
   'websites-funnels': '/funnels/digital-marketing',
@@ -88,7 +89,7 @@ export function VSLServicePage() {
                 CEO &middot; Bab Al-Khaleej & Back for Brand LLC
               </p>
               <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
-                &ldquo;In this presentation, I outline the workflow, documentation scope, and official ministry steps for {svc.name}. VERIFY against official source (Sijilat, MOIC, NPRA, LMRA) for Bahrain regulatory requirements.&rdquo;
+                &ldquo;In this presentation, I outline the workflow, documentation scope, and official ministry steps for {svc.name}. VERIFY against official source (<a href="https://www.sijilat.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d]">Sijilat</a>, <a href="https://www.moic.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d]">MOIC</a>, <a href="https://www.npra.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d]">NPRA</a>, <a href="https://www.lmra.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d]">LMRA</a>) for Bahrain regulatory requirements.&rdquo;
               </p>
               <div className="pt-2 text-[11px] text-[#b45309] dark:text-[#fbbf24] font-semibold flex items-center justify-center sm:justify-start gap-1">
                 <Sparkles className="w-3.5 h-3.5" />
@@ -203,19 +204,34 @@ export function VSLServicePage() {
         <div className="card-luxury p-6 flex items-start gap-3 text-xs text-[#475569] dark:text-[#cbd5e1] bg-[#f8fafc] dark:bg-[#0b1220]">
           <ShieldAlert className="w-5 h-5 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
           <p>
-            <strong>Regulatory Disclaimer:</strong> Bab Al-Khaleej and Back for Brand LLC are private commercial and technical consultancies, not government bodies or law practices. Approvals and final residency determinations remain under the statutory discretion of Bahraini government ministries. This page contains general corporate intelligence, not legal counsel.
+            <strong>Regulatory Disclaimer:</strong> Bab Al-Khaleej and Back for Brand LLC are private commercial and technical consultancies, not government bodies or law practices. Always verify live statutory rules on{' '}
+            <a href="https://www.sijilat.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">Sijilat</a>,{' '}
+            <a href="https://www.moic.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">MOIC</a>,{' '}
+            <a href="https://www.npra.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">NPRA</a>, and{' '}
+            <a href="https://www.lmra.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">LMRA</a>.
           </p>
         </div>
 
+        <AuthorityLinksBar
+          scope={svc.company.includes('Bab Al-Khaleej') ? 'bahrain' : 'tech'}
+          excludePath={`/services/${svc.id}`}
+        />
+
         {/* Bottom CTA */}
-        <div className="text-center pt-4">
-          <Link
-            to="/book"
-            className="btn-gold inline-flex items-center gap-2 px-8 py-4 rounded-full text-xs font-bold uppercase tracking-wider text-white dark:text-[#070b14] shadow-2xl"
-          >
-            <Calendar className="w-4 h-4" />
-            <span>Lock Your Consultation Slot</span>
-          </Link>
+        <div className="text-center pt-4 space-y-3">
+          <div>
+            <Link
+              to="/book"
+              className="btn-gold inline-flex items-center gap-2 px-8 py-4 rounded-full text-xs font-bold uppercase tracking-wider text-white dark:text-[#070b14] shadow-2xl"
+            >
+              <Calendar className="w-4 h-4" />
+              <span>Lock Your Consultation Slot</span>
+            </Link>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-[#8c6d1f] dark:text-[#e2c06d]">
+            <Link to={`/services/${svc.id}`} className="hover:underline">Full {svc.name} Specification &rarr;</Link>
+            <Link to="/blog" className="hover:underline">Executive Blog &amp; Backlink Hub &rarr;</Link>
+          </div>
         </div>
       </div>
     </>

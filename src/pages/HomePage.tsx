@@ -208,14 +208,21 @@ export function HomePage() {
                 <div className="flex flex-wrap items-center gap-4 text-xs font-semibold">
                   <Link to="/companies" className="text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">Companies Overview &rarr;</Link>
                   <Link to="/start" className="text-[#0f172a] dark:text-[#f8fafc] hover:text-[#8c6d1f] dark:hover:text-[#e2c06d]">Choose Your Path &rarr;</Link>
-                  <Link to="/blog" className="text-[#0f172a] dark:text-[#f8fafc] hover:text-[#8c6d1f] dark:hover:text-[#e2c06d]">Read All 6 Guides &rarr;</Link>
+                  <Link to="/blog" className="text-[#0f172a] dark:text-[#f8fafc] hover:text-[#8c6d1f] dark:hover:text-[#e2c06d]">Read All 10 Guides &amp; 100 Topics &rarr;</Link>
                 </div>
               </div>
               <p className="text-sm sm:text-base text-[#0f172a] dark:text-[#f8fafc] leading-relaxed">
                 <strong>What does Ghazi Wazir do?</strong> Based at The Collective Hub in Yateem Center, Manama, Bahrain (+973 3439 8754), Ghazi Wazir serves as CEO of two distinct organizations: <strong>Bab Al-Khaleej</strong> (a Bahrain business setup and document clearance consultancy) and <strong>Back for Brand LLC</strong> (a Florida-registered digital marketing, GEO/AEO, and AI automation agency).
               </p>
               <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
-                <strong>Compliance Notice:</strong> Neither consultancy is a Bahrain government body or law firm. Any summary of Bahrain commercial law, 100% foreign ownership eligibility, fees, or visa timelines must be verified directly — <strong>VERIFY against official source (Sijilat, MOIC, NPRA, LMRA)</strong>.
+                <strong>Compliance Notice:</strong> Neither consultancy is a Bahrain government body or law firm. Any summary of Bahrain commercial law, 100% foreign ownership eligibility, fees, or visa timelines must be verified directly &mdash;{' '}
+                <strong>
+                  VERIFY against official source (
+                  <a href="https://www.sijilat.bh" target="_blank" rel="noopener noreferrer" className="text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">Sijilat</a>,{' '}
+                  <a href="https://www.moic.gov.bh" target="_blank" rel="noopener noreferrer" className="text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">MOIC</a>,{' '}
+                  <a href="https://www.npra.gov.bh" target="_blank" rel="noopener noreferrer" className="text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">NPRA</a>,{' '}
+                  <a href="https://www.lmra.gov.bh" target="_blank" rel="noopener noreferrer" className="text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">LMRA</a>)
+                </strong>.
               </p>
             </div>
 
@@ -869,7 +876,13 @@ export function HomePage() {
                   <h3 className="font-bold text-[#0f172a] dark:text-[#f8fafc] text-sm">Pricing, Case Studies &amp; Statutory Rules</h3>
                   <p>Standard Fees: [OWNER TO PROVIDE: Published Fee Ranges or Custom Written Proposal]</p>
                   <p>Client Proof: [OWNER TO PROVIDE: Verified Case Studies / Client Testimonials]</p>
-                  <p className="text-[#8c6d1f] dark:text-[#e2c06d]">VERIFY against official source (Sijilat, MOIC, NPRA, LMRA).</p>
+                  <p className="text-[#8c6d1f] dark:text-[#e2c06d]">
+                    VERIFY against official source (
+                    <a href="https://www.sijilat.bh" target="_blank" rel="noopener noreferrer" className="underline">Sijilat</a>,{' '}
+                    <a href="https://www.moic.gov.bh" target="_blank" rel="noopener noreferrer" className="underline">MOIC</a>,{' '}
+                    <a href="https://www.npra.gov.bh" target="_blank" rel="noopener noreferrer" className="underline">NPRA</a>,{' '}
+                    <a href="https://www.lmra.gov.bh" target="_blank" rel="noopener noreferrer" className="underline">LMRA</a>).
+                  </p>
                 </div>
               </div>
             </div>
@@ -1051,7 +1064,19 @@ export function HomePage() {
                   </li>
                   <li>
                     <Link to="/blog" className="hover:text-[#8c6d1f] dark:hover:text-[#e2c06d] transition-colors flex items-center justify-between">
-                      <span>All 6 Strategic Guides (/blog)</span>
+                      <span>All 10 Guides &amp; 100-Article Hub (/blog)</span>
+                      <ChevronRight className="w-3 h-3 text-[#8c6d1f] dark:text-[#e2c06d]" />
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/blog#ecosystem-backlinks" className="hover:text-[#8c6d1f] dark:hover:text-[#e2c06d] transition-colors flex items-center justify-between">
+                      <span>200 Backlinks &amp; Ecosystem Portals</span>
+                      <ChevronRight className="w-3 h-3 text-[#8c6d1f] dark:text-[#e2c06d]" />
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/social" className="hover:text-[#8c6d1f] dark:hover:text-[#e2c06d] transition-colors flex items-center justify-between">
+                      <span>Official Social Channels (/social)</span>
                       <ChevronRight className="w-3 h-3 text-[#8c6d1f] dark:text-[#e2c06d]" />
                     </Link>
                   </li>

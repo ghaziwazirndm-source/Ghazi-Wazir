@@ -3,6 +3,8 @@ import { SEOHead } from '../components/SEOHead';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { ProtectedEmailButton } from '../components/ProtectedEmailButton';
 import { BookingWidget } from '../components/BookingWidget';
+import { AuthorityLinksBar } from '../components/AuthorityLinksBar';
+import { AUTHORITY_GUIDES } from '../data/bahrainAuthorityBlog';
 import {
   Building2,
   ShieldCheck,
@@ -690,7 +692,12 @@ export function ServiceDetailPage() {
         <div className="card-luxury p-6 flex items-start gap-3 text-xs text-[#475569] dark:text-[#cbd5e1] bg-[#f8fafc] dark:bg-[#0b1220]">
           <ShieldAlert className="w-5 h-5 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
           <p>
-            <strong>Regulatory Notice &amp; Official Source Verification:</strong> We are a private management and technology consultancy, not a government ministry, authority, or law firm. Any statement regarding Bahraini laws, fees, ownership rules, or timelines must be verified against official sources — <strong>VERIFY against official source (Sijilat, MOIC, NPRA, LMRA)</strong>. Neither consultancy guarantees approvals, rankings, or AI citations.
+            <strong>Regulatory Notice &amp; Official Source Verification:</strong> We are a private management and technology consultancy, not a government ministry, authority, or law firm. Any statement regarding Bahraini laws, fees, ownership rules, or timelines must be verified against official sources — <strong>VERIFY against official source</strong> (
+            <a href="https://www.sijilat.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">Sijilat</a>,{' '}
+            <a href="https://www.moic.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">MOIC</a>,{' '}
+            <a href="https://www.npra.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">NPRA</a>,{' '}
+            <a href="https://www.lmra.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">LMRA</a>
+            ). Neither consultancy guarantees approvals, rankings, or AI citations.
           </p>
         </div>
 
@@ -718,6 +725,62 @@ export function ServiceDetailPage() {
             ))}
           </div>
         </section>
+
+        {/* Recommended Executive Guides for This Service */}
+        <section aria-labelledby="service-guides-heading" className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 id="service-guides-heading" className="font-heading font-bold text-xl text-[#0f172a] dark:text-[#f8fafc] flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-[#8c6d1f] dark:text-[#e2c06d]" />
+              <span>Recommended Blog Briefings for {service.name}</span>
+            </h2>
+            <Link to="/blog" className="text-xs font-bold text-[#8c6d1f] dark:text-[#e2c06d] hover:underline flex items-center gap-1">
+              <span>All Guides &amp; 100-Article Hub</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {AUTHORITY_GUIDES.filter(g =>
+              service.company.includes('Bab Al-Khaleej')
+                ? g.pillar === 'bahrain-business' || g.pillar === 'visas-compliance'
+                : g.pillar === 'tech-ai' || g.pillar === 'seo-aeo-geo'
+            )
+              .sort((a, b) => {
+                const aMatch = a.internalLinks.some(l => l.to === `/services/${service.id}`) ? 1 : 0;
+                const bMatch = b.internalLinks.some(l => l.to === `/services/${service.id}`) ? 1 : 0;
+                return bMatch - aMatch;
+              })
+              .slice(0, 3)
+              .map(guide => (
+                <Link
+                  key={guide.slug}
+                  to={`/blog/${guide.slug}`}
+                  className="card-luxury p-6 flex flex-col justify-between group hover:border-[#b48a32] dark:hover:border-[#e2c06d] transition-colors"
+                >
+                  <div className="space-y-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#8c6d1f] dark:text-[#e2c06d]">
+                      {guide.category} &middot; {guide.readTime}
+                    </span>
+                    <h3 className="font-heading font-bold text-base text-[#0f172a] dark:text-[#f8fafc] group-hover:text-[#8c6d1f] dark:group-hover:text-[#e2c06d] transition-colors">
+                      {guide.title}
+                    </h3>
+                    <p className="text-xs text-[#475569] dark:text-[#cbd5e1] line-clamp-2 leading-relaxed">
+                      {guide.desc}
+                    </p>
+                  </div>
+                  <div className="pt-4 mt-4 border-t border-[#e2e8f0] dark:border-[#1e293b] text-xs font-semibold text-[#8c6d1f] dark:text-[#e2c06d] flex items-center gap-1">
+                    <span>Read Full Guide</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </Link>
+              ))}
+          </div>
+        </section>
+
+        <AuthorityLinksBar
+          scope={service.company.includes('Bab Al-Khaleej') ? 'bahrain' : 'tech'}
+          excludePath={`/services/${service.id}`}
+        />
 
         {/* Embedded Booking Consultation */}
         <section aria-labelledby="booking-heading" className="pt-10 border-t border-[#e2e8f0] dark:border-[#1e293b]">

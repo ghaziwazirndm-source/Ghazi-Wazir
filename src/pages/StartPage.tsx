@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { SEOHead } from '../components/SEOHead';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { AuthorityLinksBar } from '../components/AuthorityLinksBar';
 import { Building2, TrendingUp, HelpCircle, ArrowRight, Sparkles } from 'lucide-react';
 
 export function StartPage() {
@@ -125,13 +126,30 @@ export function StartPage() {
           </Link>
         </div>
 
+        <AuthorityLinksBar scope="both" excludePath="/start" />
+
         {/* Footer Navigation link */}
-        <div className="text-center pt-8 border-t border-[#e2e8f0] dark:border-[#1e293b] flex flex-wrap items-center justify-center gap-4">
-          <Link to="/companies" className="px-5 py-2.5 rounded-full border border-[#e2e8f0] dark:border-[#1e293b] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] hover:border-[#cbd5e1] dark:hover:border-[#e2c06d]">
-            Detailed Company Background &rarr;
+        <div className="text-center pt-8 border-t border-[#e2e8f0] dark:border-[#1e293b] flex flex-wrap items-center justify-center gap-3">
+          <Link to="/blog" className="px-4 py-2 rounded-full border border-[#e2e8f0] dark:border-[#1e293b] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] hover:border-[#b48a32] dark:hover:border-[#e2c06d]">
+            Executive Blog &amp; Backlinks &rarr;
           </Link>
-          <Link to="/about" className="px-5 py-2.5 rounded-full border border-[#e2e8f0] dark:border-[#1e293b] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] hover:border-[#cbd5e1] dark:hover:border-[#e2c06d]">
+          <Link to="/packages" className="px-4 py-2 rounded-full border border-[#e2e8f0] dark:border-[#1e293b] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] hover:border-[#b48a32] dark:hover:border-[#e2c06d]">
+            Service Packages &rarr;
+          </Link>
+          <Link to="/top-20-problems" className="px-4 py-2 rounded-full border border-[#e2e8f0] dark:border-[#1e293b] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] hover:border-[#b48a32] dark:hover:border-[#e2c06d]">
+            Top 20 Problems Solved &rarr;
+          </Link>
+          <Link to="/companies" className="px-4 py-2 rounded-full border border-[#e2e8f0] dark:border-[#1e293b] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] hover:border-[#b48a32] dark:hover:border-[#e2c06d]">
+            Company Background &rarr;
+          </Link>
+          <Link to="/about" className="px-4 py-2 rounded-full border border-[#e2e8f0] dark:border-[#1e293b] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] hover:border-[#b48a32] dark:hover:border-[#e2c06d]">
             About Ghazi Wazir &rarr;
+          </Link>
+          <Link to="/social" className="px-4 py-2 rounded-full border border-[#e2e8f0] dark:border-[#1e293b] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] hover:border-[#b48a32] dark:hover:border-[#e2c06d]">
+            Official Social Channels &rarr;
+          </Link>
+          <Link to="/ar" className="px-4 py-2 rounded-full border border-[#e2e8f0] dark:border-[#1e293b] text-xs font-semibold text-[#8c6d1f] dark:text-[#e2c06d] hover:border-[#b48a32] dark:hover:border-[#e2c06d]">
+            النسخة العربية &rarr;
           </Link>
         </div>
       </div>

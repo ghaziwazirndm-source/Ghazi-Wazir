@@ -159,6 +159,21 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/blog#master-100-articles" className="hover:text-[#e2c06d] transition-colors">
+                  100-Article Authority Map
+                </Link>
+              </li>
+              <li>
+                <Link to="/blog#keywords-100" className="hover:text-[#e2c06d] transition-colors">
+                  100-Keyword Research Matrix
+                </Link>
+              </li>
+              <li>
+                <Link to="/blog#ecosystem-backlinks" className="hover:text-[#e2c06d] transition-colors">
+                  200 Backlinks &amp; Directories
+                </Link>
+              </li>
+              <li>
                 <Link to="/top-20-problems" className="hover:text-[#e2c06d] transition-colors">
                   Top 20 Problems Solved
                 </Link>
@@ -231,12 +246,20 @@ export function Footer() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px]">
-            <h3 className="font-bold uppercase tracking-wider text-[#e2c06d]">Official Bahrain Authorities:</h3>
+            <h3 className="font-bold uppercase tracking-wider text-[#e2c06d]">Official Authorities &amp; Standards:</h3>
             <a href="https://www.sijilat.bh" target="_blank" rel="noopener noreferrer" className="hover:text-[#e2c06d] underline">Sijilat Bahrain</a>
             <a href="https://www.moic.gov.bh" target="_blank" rel="noopener noreferrer" className="hover:text-[#e2c06d] underline">MOIC Bahrain</a>
             <a href="https://www.lmra.gov.bh" target="_blank" rel="noopener noreferrer" className="hover:text-[#e2c06d] underline">LMRA Portal</a>
             <a href="https://www.npra.gov.bh" target="_blank" rel="noopener noreferrer" className="hover:text-[#e2c06d] underline">NPRA Residency</a>
+            <a href="https://www.nbr.gov.bh" target="_blank" rel="noopener noreferrer" className="hover:text-[#e2c06d] underline">NBR VAT (10%)</a>
             <a href="https://www.bahrainedb.com" target="_blank" rel="noopener noreferrer" className="hover:text-[#e2c06d] underline">Bahrain EDB</a>
+            <a href="https://www.tamkeen.bh" target="_blank" rel="noopener noreferrer" className="hover:text-[#e2c06d] underline">Tamkeen</a>
+            <a href="https://www.bahrainchamber.bh" target="_blank" rel="noopener noreferrer" className="hover:text-[#e2c06d] underline">BCCI Chamber</a>
+            <a href="https://developers.google.com/search" target="_blank" rel="noopener noreferrer" className="hover:text-[#e2c06d] underline">Google Search Central</a>
+            <a href="https://schema.org" target="_blank" rel="noopener noreferrer" className="hover:text-[#e2c06d] underline">Schema.org</a>
+            <a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener noreferrer" className="hover:text-[#e2c06d] underline">NIST AI RMF</a>
+            <a href="/llms.txt" className="hover:text-[#e2c06d] underline">llms.txt</a>
+            <a href="/sitemap.xml" className="hover:text-[#e2c06d] underline">sitemap.xml</a>
           </div>
         </div>
 

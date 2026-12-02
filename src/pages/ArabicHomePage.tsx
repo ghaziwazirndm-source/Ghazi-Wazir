@@ -213,6 +213,19 @@ export function ArabicHomePage() {
                 <a href="https://www.moic.gov.bh" target="_blank" rel="noopener noreferrer" className="hover:underline">وزارة الصناعة والتجارة (MOIC)</a>
                 <a href="https://www.lmra.gov.bh" target="_blank" rel="noopener noreferrer" className="hover:underline">هيئة تنظيم سوق العمل (LMRA)</a>
                 <a href="https://www.npra.gov.bh" target="_blank" rel="noopener noreferrer" className="hover:underline">شؤون الجنسية والجوازات (NPRA)</a>
+                <a href="https://www.nbr.gov.bh" target="_blank" rel="noopener noreferrer" className="hover:underline">الجهاز الوطني للإيرادات (NBR VAT)</a>
+                <a href="https://www.bahrainedb.com" target="_blank" rel="noopener noreferrer" className="hover:underline">مجلس التنمية الاقتصادية (EDB)</a>
+                <a href="https://developers.google.com/search" target="_blank" rel="noopener noreferrer" className="hover:underline">Google Search Central</a>
+                <a href="https://schema.org" target="_blank" rel="noopener noreferrer" className="hover:underline">Schema.org</a>
+              </div>
+              <div className="pt-3 mt-2 border-t border-[#e2e8f0] dark:border-[#1e293b] flex flex-wrap gap-4 text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc]">
+                <Link to="/blog" className="hover:text-[#8c6d1f] dark:hover:text-[#e2c06d] hover:underline">المدونة والدراسات الاستراتيجية (100 مقال)</Link>
+                <Link to="/blog#ecosystem-backlinks" className="hover:text-[#8c6d1f] dark:hover:text-[#e2c06d] hover:underline">دليل الروابط والمصادر الموثوقة</Link>
+                <Link to="/top-20-problems" className="hover:text-[#8c6d1f] dark:hover:text-[#e2c06d] hover:underline">أهم 20 سؤالاً وحلاً</Link>
+                <Link to="/packages" className="hover:text-[#8c6d1f] dark:hover:text-[#e2c06d] hover:underline">الباقات والخدمات</Link>
+                <Link to="/companies" className="hover:text-[#8c6d1f] dark:hover:text-[#e2c06d] hover:underline">نبذة عن الشركتين</Link>
+                <Link to="/contact" className="hover:text-[#8c6d1f] dark:hover:text-[#e2c06d] hover:underline">تواصل مع مكتب المنامة</Link>
+                <Link to="/social" className="hover:text-[#8c6d1f] dark:hover:text-[#e2c06d] hover:underline">القنوات الرسمية</Link>
               </div>
             </div>
           </div>

@@ -136,6 +136,7 @@ function AppContent() {
 
             {/* Dedicated Platform Login Portal & Social Embed Hub */}
             <Route path="/social" element={<SocialHubPage />} />
+            <Route path="/connect" element={<SocialHubPage />} />
             <Route path="/embed/social" element={<SocialHubPage />} />
             <Route
               path="/login"

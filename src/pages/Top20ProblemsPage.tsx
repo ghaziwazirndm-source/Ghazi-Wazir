@@ -3,6 +3,7 @@ import { Calendar, ArrowRight, ShieldAlert, AlertTriangle } from 'lucide-react';
 import { SEOHead } from '../components/SEOHead';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { Top20ProblemsHub } from '../components/Top20ProblemsHub';
+import { AuthorityLinksBar } from '../components/AuthorityLinksBar';
 import { TOP_20_PROBLEMS } from '../data/top20Problems';
 
 export function Top20ProblemsPage() {
@@ -51,7 +52,7 @@ export function Top20ProblemsPage() {
                 Top 20 Bahrain Setup, Visa, Tax &amp; AI Growth Problems Solved
               </h1>
               <p className="text-sm sm:text-base text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
-                Direct, answer-first guidance covering Sijilat commercial registration, Sijili vs. 100% foreign-owned W.L.L. structures, NPRA investor and Golden residency, LMRA quotas, and Back for Brand’s technical SEO, AEO, and GEO frameworks. Any summary of Bahraini law, fees, ownership rules, or timelines must be verified — VERIFY against official source (Sijilat, MOIC, NPRA, LMRA).
+                Direct, answer-first guidance covering <a href="https://www.sijilat.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">Sijilat</a> commercial registration, Sijili vs. 100% foreign-owned W.L.L. structures, <a href="https://www.npra.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">NPRA</a> investor and Golden residency, <a href="https://www.lmra.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">LMRA</a> quotas, and Back for Brand’s technical SEO, AEO, and GEO frameworks. Any summary of Bahraini law, fees, ownership rules, or timelines must be verified — VERIFY against official source (<a href="https://www.sijilat.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d]">Sijilat</a>, <a href="https://www.moic.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d]">MOIC</a>, <a href="https://www.npra.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d]">NPRA</a>, <a href="https://www.lmra.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d]">LMRA</a>).
               </p>
             </div>
           </div>
@@ -113,7 +114,7 @@ export function Top20ProblemsPage() {
                 </tbody>
               </table>
               <p className="text-[11px] text-[#475569] dark:text-[#cbd5e1]">
-                Compliance note: Official fees, restricted ISIC activity exceptions, and quota formulas change periodically — <strong>VERIFY against official source (Sijilat, MOIC, NPRA, LMRA)</strong>.
+                Compliance note: Official fees, restricted ISIC activity exceptions, and quota formulas change periodically — <strong>VERIFY against official source</strong> (<a href="https://www.sijilat.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d]">Sijilat</a>, <a href="https://www.moic.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d]">MOIC</a>, <a href="https://www.npra.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d]">NPRA</a>, <a href="https://www.lmra.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d]">LMRA</a>).
               </p>
             </div>
 
@@ -172,6 +173,8 @@ export function Top20ProblemsPage() {
             </ul>
           </section>
 
+          <AuthorityLinksBar scope="both" excludePath="/top-20-problems" />
+
           {/* Official Verification & Next Action */}
           <section className="p-6 sm:p-8 rounded-2xl bg-[#f8fafc] dark:bg-[#0b1220] border border-[#e2e8f0] dark:border-[#1e293b] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-2 max-w-2xl">
@@ -180,16 +183,23 @@ export function Top20ProblemsPage() {
                 <span>Private Consultancy &amp; Official Source Notice</span>
               </div>
               <p className="text-xs sm:text-sm text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
-                Bab Al-Khaleej and Back for Brand LLC are private consultancies, not government ministries or law firms. Always VERIFY against official source (Sijilat, MOIC, NPRA, LMRA) for live Bahrain statutory rules, fee schedules, and processing timelines.
+                Bab Al-Khaleej and Back for Brand LLC are private consultancies, not government ministries or law firms. Always VERIFY against official source (<a href="https://www.sijilat.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">Sijilat</a>, <a href="https://www.moic.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">MOIC</a>, <a href="https://www.npra.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">NPRA</a>, <a href="https://www.lmra.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">LMRA</a>) for live Bahrain statutory rules, fee schedules, and processing timelines.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <Link
-                to="/start"
+                to="/blog"
                 className="px-5 py-3 rounded-full border border-[#e2e8f0] dark:border-[#1e293b] hover:border-[#cbd5e1] dark:hover:border-[#e2c06d] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] inline-flex items-center gap-2 transition-colors"
               >
-                <span>Start Here</span>
+                <span>Blog &amp; Backlink Hub</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#8c6d1f] dark:text-[#e2c06d]" />
+              </Link>
+              <Link
+                to="/packages"
+                className="px-5 py-3 rounded-full border border-[#e2e8f0] dark:border-[#1e293b] hover:border-[#cbd5e1] dark:hover:border-[#e2c06d] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] inline-flex items-center gap-2 transition-colors"
+              >
+                <span>Packages</span>
                 <ArrowRight className="w-3.5 h-3.5 text-[#8c6d1f] dark:text-[#e2c06d]" />
               </Link>
               <Link

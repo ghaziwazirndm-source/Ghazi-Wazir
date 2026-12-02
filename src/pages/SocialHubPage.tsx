@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useLocation, useSearchParams, Link } from 'react-router-dom';
 import { ExternalLink, ShieldCheck, MessageCircle, Globe, ArrowUpRight } from 'lucide-react';
 import { SEOHead } from '../components/SEOHead';
+import { AuthorityLinksBar } from '../components/AuthorityLinksBar';
 import { useSocialSettings } from '../services/useSocialSettings';
 import type { SocialAccountItem } from '../types';
 
@@ -194,13 +195,16 @@ export function SocialHubPage() {
           )}
 
           {!isEmbed && (
-            <div className="text-center pt-2">
-              <Link
-                to="/contact"
-                className="text-xs font-semibold text-[#8c6d1f] dark:text-[#e2c06d] hover:underline"
-              >
-                Need direct executive assistance? Contact Manama Office (+973 3439 8754) &rarr;
-              </Link>
+            <div className="space-y-8 pt-2">
+              <div className="text-center">
+                <Link
+                  to="/contact"
+                  className="text-xs font-semibold text-[#8c6d1f] dark:text-[#e2c06d] hover:underline"
+                >
+                  Need direct executive assistance? Contact Manama Office (+973 3439 8754) &rarr;
+                </Link>
+              </div>
+              <AuthorityLinksBar scope="both" excludePath="/social" />
             </div>
           )}
         </div>

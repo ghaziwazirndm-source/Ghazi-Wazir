@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { SEOHead } from '../../components/SEOHead';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
 import { LeadModal } from '../../components/LeadModal';
+import { AuthorityLinksBar } from '../../components/AuthorityLinksBar';
 import { api } from '../../services/api';
 import { CheckCircle2, XCircle, Calendar, HelpCircle } from 'lucide-react';
 
@@ -253,7 +254,13 @@ export function FormationOfferPage() {
             </div>
             <div className="p-4 bg-[#f8fafc] dark:bg-[#0b1220] rounded-xl border border-[#e2e8f0] dark:border-[#1e293b] space-y-1">
               <strong className="text-[#0f172a] dark:text-[#f8fafc] block">How long does the entire process take?</strong>
-              <p className="text-[#475569] dark:text-[#cbd5e1]">Indicative timelines vary (commonly 3 to 7 business days for preliminary registration without license and 1 to 2+ weeks for municipal and sector approvals depending on activity). Always VERIFY against official source (Sijilat, MOIC, NPRA, LMRA).</p>
+              <p className="text-[#475569] dark:text-[#cbd5e1]">
+                Indicative timelines vary (commonly 3 to 7 business days for preliminary registration without license and 1 to 2+ weeks for municipal and sector approvals depending on activity). Always VERIFY against official source (
+                <a href="https://www.sijilat.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">Sijilat</a>,{' '}
+                <a href="https://www.moic.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">MOIC</a>,{' '}
+                <a href="https://www.npra.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">NPRA</a>,{' '}
+                <a href="https://www.lmra.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">LMRA</a>).
+              </p>
             </div>
           </div>
         </div>
@@ -272,15 +279,23 @@ export function FormationOfferPage() {
         </div>
 
         {/* Next Step Link */}
-        <div className="text-center pt-4">
-          <Link
-            to="/book"
-            className="btn-gold inline-flex items-center gap-2 px-8 py-4 rounded-xl text-xs font-bold uppercase tracking-wider text-white dark:text-[#070b14] shadow-lg"
-          >
-            <Calendar className="w-4 h-4" />
-            <span>Proceed to Consultation Booking</span>
-          </Link>
+        <div className="text-center pt-4 space-y-3">
+          <div>
+            <Link
+              to="/book"
+              className="btn-gold inline-flex items-center gap-2 px-8 py-4 rounded-xl text-xs font-bold uppercase tracking-wider text-white dark:text-[#070b14] shadow-lg"
+            >
+              <Calendar className="w-4 h-4" />
+              <span>Proceed to Consultation Booking</span>
+            </Link>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-[#8c6d1f] dark:text-[#e2c06d]">
+            <Link to="/packages" className="hover:underline">Compare Full Dual-Entity Packages &rarr;</Link>
+            <Link to="/blog" className="hover:underline">Executive Blog &amp; Backlink Hub &rarr;</Link>
+          </div>
         </div>
+
+        <AuthorityLinksBar scope="bahrain" excludePath="/formation/offer" />
       </div>
 
       <LeadModal

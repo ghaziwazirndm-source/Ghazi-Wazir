@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom';
 import { SEOHead } from '../components/SEOHead';
 import { Breadcrumbs } from '../components/Breadcrumbs';
-import { Building2, Globe, Calendar, Phone } from 'lucide-react';
+import { SocialLinks } from '../components/SocialLinks';
+import { AuthorityLinksBar } from '../components/AuthorityLinksBar';
+import { Building2, Globe, Calendar, Phone, ExternalLink } from 'lucide-react';
 
 export function AboutPage() {
+
   return (
     <>
       <SEOHead
@@ -122,9 +125,17 @@ export function AboutPage() {
             <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
               Located at The Collective Hub, Yateem Center, Manama, Bahrain (+973 3439 8754). Specializing in Commercial Registration (CR), investor visa residency, employee LMRA clearing, and corporate document attestation.
             </p>
-            <Link to="/companies" className="text-xs font-bold text-[#8c6d1f] dark:text-[#e2c06d] hover:underline inline-block">
-              Learn more about Bab Al-Khaleej &rarr;
-            </Link>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-xs font-bold">
+              <Link to="/services/business-registration" className="text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">
+                CR Services &rarr;
+              </Link>
+              <Link to="/blog/bahrain-business-consultant-guide" className="text-[#0f172a] dark:text-[#f8fafc] hover:text-[#8c6d1f] dark:hover:text-[#e2c06d] hover:underline">
+                Bahrain Business Guide &rarr;
+              </Link>
+              <Link to="/companies" className="text-[#475569] dark:text-[#cbd5e1] hover:underline">
+                Company Overview &rarr;
+              </Link>
+            </div>
           </div>
 
           <div className="card-luxury p-8 space-y-4">
@@ -135,11 +146,46 @@ export function AboutPage() {
             <p className="text-xs text-[#475569] dark:text-[#cbd5e1] leading-relaxed">
               Incorporated in Florida, USA. Serving clients globally with Generative Engine Optimization (GEO), Answer Engine Optimization (AEO), AI automation, and high-converting funnels.
             </p>
-            <Link to="/companies" className="text-xs font-bold text-[#8c6d1f] dark:text-[#e2c06d] hover:underline inline-block">
-              Learn more about Back for Brand LLC &rarr;
-            </Link>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-xs font-bold">
+              <Link to="/services/geo-aeo" className="text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">
+                GEO &amp; AEO Services &rarr;
+              </Link>
+              <Link to="/blog/bahrain-technology-ai-consultant" className="text-[#0f172a] dark:text-[#f8fafc] hover:text-[#8c6d1f] dark:hover:text-[#e2c06d] hover:underline">
+                Tech &amp; AI Guide &rarr;
+              </Link>
+              <Link to="/packages" className="text-[#475569] dark:text-[#cbd5e1] hover:underline">
+                Explore Packages &rarr;
+              </Link>
+            </div>
           </div>
         </div>
+
+        {/* Cross-Linked Guides, Services & Official Portals */}
+        <AuthorityLinksBar scope="both" excludePath="/about" />
+
+        {/* Social Channels Directory */}
+        <section className="card-luxury p-8 sm:p-10 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-2">
+              <div className="tag inline-block">Executive Social Presence</div>
+              <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#0f172a] dark:text-[#f8fafc]">
+                Connect Across Official Brand Channels
+              </h2>
+              <p className="text-xs sm:text-sm text-[#475569] dark:text-[#cbd5e1]">
+                Follow Ghazi Wazir, Bab Al-Khaleej, and Back for Brand LLC across verified social platforms and business directories.
+              </p>
+            </div>
+            <Link
+              to="/social"
+              className="text-xs font-bold text-[#8c6d1f] dark:text-[#e2c06d] hover:underline inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <span>Open Social Hub</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <SocialLinks hideEmpty />
+        </section>
       </div>
     </>
   );

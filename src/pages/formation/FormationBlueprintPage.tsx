@@ -5,6 +5,7 @@ import { Breadcrumbs } from '../../components/Breadcrumbs';
 import { api } from '../../services/api';
 import { Printer, CheckSquare, Square, ShieldAlert } from 'lucide-react';
 import { FunnelSalesAgent } from '../../components/FunnelSalesAgent';
+import { AuthorityLinksBar } from '../../components/AuthorityLinksBar';
 
 interface StepData {
   number: number;
@@ -195,7 +196,12 @@ export function FormationBlueprintPage() {
         <div className="card-luxury p-6 flex items-start gap-3 text-xs text-[#475569] dark:text-[#cbd5e1] bg-[#f8fafc] dark:bg-[#0b1220]">
           <ShieldAlert className="w-5 h-5 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
           <p>
-            General business roadmap only; not legal counsel. Ministry fees, office requirements, 100% foreign ownership eligibility, and LMRA levies vary by activity — <strong>VERIFY against official source (Sijilat, MOIC, NPRA, LMRA)</strong> before financial deployment.
+            General business roadmap only; not legal counsel. Ministry fees, office requirements, 100% foreign ownership eligibility, and LMRA levies vary by activity — <strong>VERIFY against official source</strong> (
+            <a href="https://www.sijilat.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">Sijilat</a>,{' '}
+            <a href="https://www.moic.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">MOIC</a>,{' '}
+            <a href="https://www.npra.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">NPRA</a>,{' '}
+            <a href="https://www.lmra.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">LMRA</a>
+            ) before financial deployment.
           </p>
         </div>
 
@@ -231,6 +237,10 @@ export function FormationBlueprintPage() {
               <span>Explore Done-With-You Setup Offer &rarr;</span>
             </Link>
           </div>
+        </div>
+
+        <div className="print:hidden">
+          <AuthorityLinksBar scope="bahrain" excludePath="/formation/blueprint" />
         </div>
       </div>
     </>

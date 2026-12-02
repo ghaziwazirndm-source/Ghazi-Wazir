@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { SEOHead } from '../components/SEOHead';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { AuthorityLinksBar } from '../components/AuthorityLinksBar';
 import { GUIDE_DETAILS_BY_SLUG, SLUG_ALIASES } from '../data/bahrainAuthorityBlog';
 import { FLAGSHIP_ARTICLE_1 } from '../data/flagshipArticle1';
 import { api } from '../services/api';
@@ -479,9 +480,19 @@ function AuthorityArticleView({ article }: { article: FullGeneratedArticle }) {
         <div className="card-luxury p-6 flex items-start gap-3 text-xs text-[#475569] dark:text-[#cbd5e1] bg-[#f8fafc] dark:bg-[#0b1220]">
           <ShieldAlert className="w-5 h-5 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
           <p>
-            <strong>Verification Note:</strong> This operational briefing is published for executive education and does not constitute legal or tax advice. Statutory regulations, licensing approvals, and fee schedules must always be verified directly with primary government portals (MOIC, Sijilat, NPRA, LMRA, NBR).
+            <strong>Verification Note:</strong> This operational briefing is published for executive education and does not constitute legal or tax advice. Statutory regulations, licensing approvals, and fee schedules must always be verified directly with primary government portals:{' '}
+            <a href="https://www.moic.gov.bh" target="_blank" rel="noopener noreferrer" className="text-[#8c6d1f] dark:text-[#e2c06d] font-semibold hover:underline">MOIC</a>,{' '}
+            <a href="https://www.sijilat.bh" target="_blank" rel="noopener noreferrer" className="text-[#8c6d1f] dark:text-[#e2c06d] font-semibold hover:underline">Sijilat</a>,{' '}
+            <a href="https://www.npra.gov.bh" target="_blank" rel="noopener noreferrer" className="text-[#8c6d1f] dark:text-[#e2c06d] font-semibold hover:underline">NPRA</a>,{' '}
+            <a href="https://www.lmra.gov.bh" target="_blank" rel="noopener noreferrer" className="text-[#8c6d1f] dark:text-[#e2c06d] font-semibold hover:underline">LMRA</a>, and{' '}
+            <a href="https://www.nbr.gov.bh" target="_blank" rel="noopener noreferrer" className="text-[#8c6d1f] dark:text-[#e2c06d] font-semibold hover:underline">NBR</a>.
           </p>
         </div>
+
+        <AuthorityLinksBar
+          scope={article.company.includes('Bab Al Khaleej') ? 'bahrain' : 'tech'}
+          excludePath={article.urlSlug}
+        />
 
         {/* CTA Block */}
         <div className="card-luxury p-8 sm:p-10 border-gold-glow text-center space-y-4">
@@ -870,10 +881,22 @@ export function GuideDetailPage() {
         <div className="card-luxury p-6 flex items-start gap-3 text-xs text-[#475569] dark:text-[#cbd5e1] bg-[#f8fafc] dark:bg-[#0b1220]">
           <ShieldAlert className="w-5 h-5 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
           <p>
-            <strong>Regulatory Disclaimer &amp; Verification:</strong> This guide is prepared for informational business education only and is not legal advice. All company formation rules, government fees, visa requirements, and timelines must be confirmed independently —{' '}
-            <strong>VERIFY against official source (Sijilat, MOIC, NPRA, LMRA, NBR)</strong>.
+            <strong>Regulatory Disclaimer &amp; Verification:</strong> This guide is prepared for informational business education only and is not legal advice. All company formation rules, government fees, visa requirements, and timelines must be confirmed independently &mdash;{' '}
+            <strong>
+              VERIFY against official source (
+              <a href="https://www.sijilat.bh" target="_blank" rel="noopener noreferrer" className="text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">Sijilat</a>,{' '}
+              <a href="https://www.moic.gov.bh" target="_blank" rel="noopener noreferrer" className="text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">MOIC</a>,{' '}
+              <a href="https://www.npra.gov.bh" target="_blank" rel="noopener noreferrer" className="text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">NPRA</a>,{' '}
+              <a href="https://www.lmra.gov.bh" target="_blank" rel="noopener noreferrer" className="text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">LMRA</a>,{' '}
+              <a href="https://www.nbr.gov.bh" target="_blank" rel="noopener noreferrer" className="text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">NBR</a>)
+            </strong>.
           </p>
         </div>
+
+        <AuthorityLinksBar
+          scope={guide.pillar === 'bahrain-business' || guide.pillar === 'visas-compliance' ? 'bahrain' : 'tech'}
+          excludePath={`/blog/${guide.slug}`}
+        />
 
         {/* Contextual CTA Box */}
         <div className="card-luxury p-8 sm:p-10 border-gold-glow text-center space-y-4">

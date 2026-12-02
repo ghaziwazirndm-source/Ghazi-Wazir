@@ -7,6 +7,7 @@ import { useToast } from '../context/ToastContext';
 import { useABTheme } from '../context/ABThemeContext';
 import { Phone, PhoneCall, MapPin, Send, CheckCircle2, AlertCircle, Calendar } from 'lucide-react';
 import { ProtectedEmailButton } from '../components/ProtectedEmailButton';
+import { AuthorityLinksBar } from '../components/AuthorityLinksBar';
 
 export function ContactPage() {
   const { variantId, recordConversion } = useABTheme();
@@ -162,6 +163,12 @@ export function ContactPage() {
                   <Calendar className="w-4 h-4" />
                   <span>Open Calendar</span>
                 </Link>
+              </div>
+              <div className="pt-3 border-t border-[#e2e8f0] dark:border-[#1e293b] flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[11px] font-semibold text-[#8c6d1f] dark:text-[#e2c06d]">
+                <Link to="/blog" className="hover:underline">Blog &amp; Backlinks</Link>
+                <Link to="/packages" className="hover:underline">Service Packages</Link>
+                <Link to="/companies" className="hover:underline">Two Companies</Link>
+                <Link to="/social" className="hover:underline">Social Hub</Link>
               </div>
             </div>
           </div>
@@ -323,6 +330,8 @@ export function ContactPage() {
             </div>
           </div>
         </div>
+
+        <AuthorityLinksBar scope="both" excludePath="/contact" />
       </div>
     </>
   );

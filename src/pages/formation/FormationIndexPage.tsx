@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { SEOHead } from '../../components/SEOHead';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { AuthorityLinksBar } from '../../components/AuthorityLinksBar';
 import { api } from '../../services/api';
 import { CheckCircle2, ShieldCheck, Download, AlertCircle, Clock } from 'lucide-react';
 
@@ -208,6 +209,14 @@ export function FormationIndexPage() {
             </p>
           </div>
         </div>
+
+        <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-[#8c6d1f] dark:text-[#e2c06d]">
+          <Link to="/services/business-registration" className="hover:underline">Bahrain CR Service Scope &rarr;</Link>
+          <Link to="/blog/company-setup-bahrain-foreign-investors-guide" className="hover:underline">Foreign Investor Setup Guide &rarr;</Link>
+          <Link to="/top-20-problems" className="hover:underline">Top 20 Setup &amp; Visa Q&amp;As &rarr;</Link>
+        </div>
+
+        <AuthorityLinksBar scope="bahrain" excludePath="/formation" />
       </div>
     </>
   );

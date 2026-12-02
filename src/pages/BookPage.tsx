@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { SEOHead } from '../components/SEOHead';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { BookingWidget } from '../components/BookingWidget';
+import { AuthorityLinksBar } from '../components/AuthorityLinksBar';
 import { api } from '../services/api';
 import { Phone } from 'lucide-react';
 
@@ -71,7 +73,15 @@ export function BookPage() {
             <Phone className="w-4 h-4" />
             <span>Chat Directly on WhatsApp (+973 3439 8754)</span>
           </a>
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-[#8c6d1f] dark:text-[#e2c06d]">
+            <Link to="/blog" className="hover:underline">Read Strategic Blog Guides &rarr;</Link>
+            <Link to="/packages" className="hover:underline">View Service Packages &rarr;</Link>
+            <Link to="/top-20-problems" className="hover:underline">Top 20 Setup &amp; GEO Q&amp;As &rarr;</Link>
+            <Link to="/contact" className="hover:underline">Manama Office Contact &rarr;</Link>
+          </div>
         </div>
+
+        <AuthorityLinksBar scope="both" excludePath="/book" />
       </div>
     </>
   );

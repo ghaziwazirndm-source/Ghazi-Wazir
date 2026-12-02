@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { SEOHead } from '../components/SEOHead';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { LeadModal } from '../components/LeadModal';
+import { AuthorityLinksBar } from '../components/AuthorityLinksBar';
 import { CheckCircle2, Building2, Globe, ShieldAlert } from 'lucide-react';
 
 export function PackagesPage() {
@@ -87,7 +89,7 @@ export function PackagesPage() {
                 </ul>
               </div>
 
-              <div className="pt-8">
+              <div className="pt-8 space-y-2.5">
                 <button
                   type="button"
                   onClick={() => requestQuote('Essential CR Setup Package')}
@@ -95,6 +97,14 @@ export function PackagesPage() {
                 >
                   Request Quote
                 </button>
+                <div className="flex items-center justify-between text-[11px] font-semibold px-1">
+                  <Link to="/services/business-registration" className="text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">
+                    CR Scope &rarr;
+                  </Link>
+                  <Link to="/blog/register-company-bahrain" className="text-[#475569] dark:text-[#cbd5e1] hover:underline">
+                    Sijilat Guide &rarr;
+                  </Link>
+                </div>
               </div>
             </div>
 
@@ -135,7 +145,7 @@ export function PackagesPage() {
                 </ul>
               </div>
 
-              <div className="pt-8">
+              <div className="pt-8 space-y-2.5">
                 <button
                   type="button"
                   onClick={() => requestQuote('Complete Setup + Investor Visa')}
@@ -143,6 +153,14 @@ export function PackagesPage() {
                 >
                   Request Complete Quote
                 </button>
+                <div className="flex items-center justify-between text-[11px] font-semibold px-1">
+                  <Link to="/services/investor-visa" className="text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">
+                    Investor Visa Scope &rarr;
+                  </Link>
+                  <Link to="/blog/bahrain-golden-visa-vs-investor-visa" className="text-[#475569] dark:text-[#cbd5e1] hover:underline">
+                    Residency Guide &rarr;
+                  </Link>
+                </div>
               </div>
             </div>
 
@@ -180,7 +198,7 @@ export function PackagesPage() {
                 </ul>
               </div>
 
-              <div className="pt-8">
+              <div className="pt-8 space-y-2.5">
                 <button
                   type="button"
                   onClick={() => requestQuote('Setup + Growth Suite')}
@@ -188,6 +206,14 @@ export function PackagesPage() {
                 >
                   Request Suite Quote
                 </button>
+                <div className="flex items-center justify-between text-[11px] font-semibold px-1">
+                  <Link to="/formation" className="text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">
+                    Formation Blueprint &rarr;
+                  </Link>
+                  <Link to="/blog/bahrain-business-consultant-guide" className="text-[#475569] dark:text-[#cbd5e1] hover:underline">
+                    Advisory Guide &rarr;
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
@@ -215,7 +241,7 @@ export function PackagesPage() {
                   <div className="font-heading font-bold text-sm text-[#0f172a] dark:text-[#f8fafc]">Monthly or Project-Based</div>
                 </div>
               </div>
-              <div className="pt-6">
+              <div className="pt-6 space-y-2.5">
                 <button
                   type="button"
                   onClick={() => requestQuote('GEO and AEO Implementation Package')}
@@ -223,6 +249,14 @@ export function PackagesPage() {
                 >
                   Inquire Scope
                 </button>
+                <div className="flex items-center justify-between text-[11px] font-semibold px-1">
+                  <Link to="/services/geo-aeo" className="text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">
+                    GEO &amp; AEO Details &rarr;
+                  </Link>
+                  <Link to="/blog/what-is-geo-and-aeo" className="text-[#475569] dark:text-[#cbd5e1] hover:underline">
+                    Read Guide &rarr;
+                  </Link>
+                </div>
               </div>
             </div>
 
@@ -238,7 +272,7 @@ export function PackagesPage() {
                   <div className="font-heading font-bold text-sm text-[#0f172a] dark:text-[#f8fafc]">Custom Development</div>
                 </div>
               </div>
-              <div className="pt-6">
+              <div className="pt-6 space-y-2.5">
                 <button
                   type="button"
                   onClick={() => requestQuote('Autonomous AI Agent Deployment')}
@@ -246,6 +280,14 @@ export function PackagesPage() {
                 >
                   Inquire Scope
                 </button>
+                <div className="flex items-center justify-between text-[11px] font-semibold px-1">
+                  <Link to="/services/ai-agents" className="text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">
+                    AI Agent Architecture &rarr;
+                  </Link>
+                  <Link to="/blog/ai-agents-for-small-business" className="text-[#475569] dark:text-[#cbd5e1] hover:underline">
+                    Read Guide &rarr;
+                  </Link>
+                </div>
               </div>
             </div>
 
@@ -261,7 +303,7 @@ export function PackagesPage() {
                   <div className="font-heading font-bold text-sm text-[#0f172a] dark:text-[#f8fafc]">Turnkey Architecture</div>
                 </div>
               </div>
-              <div className="pt-6">
+              <div className="pt-6 space-y-2.5">
                 <button
                   type="button"
                   onClick={() => requestQuote('High-Converting VSL Funnel')}
@@ -269,6 +311,14 @@ export function PackagesPage() {
                 >
                   Inquire Scope
                 </button>
+                <div className="flex items-center justify-between text-[11px] font-semibold px-1">
+                  <Link to="/services/digital-marketing" className="text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">
+                    Funnel Service &rarr;
+                  </Link>
+                  <Link to="/blog/technical-seo-aeo-geo-speed-architecture" className="text-[#475569] dark:text-[#cbd5e1] hover:underline">
+                    Speed &amp; SEO Guide &rarr;
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
@@ -278,9 +328,18 @@ export function PackagesPage() {
         <div className="card-luxury p-6 max-w-4xl mx-auto flex items-start gap-3 bg-[#f8fafc] dark:bg-[#0b1220] text-xs text-[#475569] dark:text-[#cbd5e1]">
           <ShieldAlert className="w-5 h-5 text-[#8c6d1f] dark:text-[#e2c06d] flex-none mt-0.5" />
           <p>
-            <strong>Pricing Policy &amp; Official Fee Verification:</strong> Bahrain government fees (Sijilat CR fees, Chamber dues, LMRA levies, and municipality charges) vary by activity and headcount — <strong>VERIFY against official source (Sijilat, MOIC, NPRA, LMRA)</strong>. Consultancy fee brackets: [OWNER TO PROVIDE: Published Fee Ranges or Written Custom Proposal After Scoping].
+            <strong>Pricing Policy &amp; Official Fee Verification:</strong> Bahrain government fees (Sijilat CR fees, Chamber dues, LMRA levies, and municipality charges) vary by activity and headcount &mdash;{' '}
+            <strong>
+              VERIFY against official source (
+              <a href="https://www.sijilat.bh" target="_blank" rel="noopener noreferrer" className="text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">Sijilat</a>,{' '}
+              <a href="https://www.moic.gov.bh" target="_blank" rel="noopener noreferrer" className="text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">MOIC</a>,{' '}
+              <a href="https://www.npra.gov.bh" target="_blank" rel="noopener noreferrer" className="text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">NPRA</a>,{' '}
+              <a href="https://www.lmra.gov.bh" target="_blank" rel="noopener noreferrer" className="text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">LMRA</a>)
+            </strong>. Consultancy fee brackets: [OWNER TO PROVIDE: Published Fee Ranges or Written Custom Proposal After Scoping].
           </p>
         </div>
+
+        <AuthorityLinksBar scope="both" excludePath="/packages" />
       </div>
 
       <LeadModal

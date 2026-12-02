@@ -14,8 +14,12 @@ import {
   AUTHORITY_CLUSTERS,
   MASTER_100_ARTICLES,
 } from '../data/authorityArticles100';
+import {
+  BACKLINK_CATEGORIES,
+  MASTER_200_BACKLINKS,
+} from '../data/authorityBacklinks200';
 import { FLAGSHIP_ARTICLE_1 } from '../data/flagshipArticle1';
-import type { AuthorityCompany, FullGeneratedArticle } from '../types/authority';
+import type { AuthorityCompany, BacklinkCategoryId, FullGeneratedArticle } from '../types/authority';
 import {
   BookOpen,
   ArrowRight,
@@ -55,6 +59,8 @@ export function BlogPage() {
   const [companyFilter, setCompanyFilter] = useState<'ALL' | AuthorityCompany>('ALL');
   const [selectedClusterId, setSelectedClusterId] = useState<string>('ALL');
   const [planSearch, setPlanSearch] = useState('');
+  const [backlinkCat, setBacklinkCat] = useState<'ALL' | BacklinkCategoryId>('ALL');
+  const [backlinkSearch, setBacklinkSearch] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -123,6 +129,21 @@ export function BlogPage() {
       return matchPillar && matchQuery;
     });
   }, [selectedPillar, keywordQuery]);
+
+  const filteredBacklinks = useMemo(() => {
+    const q = backlinkSearch.trim().toLowerCase();
+    return MASTER_200_BACKLINKS.filter(item => {
+      if (backlinkCat !== 'ALL' && item.category !== backlinkCat) return false;
+      if (!q) return true;
+      return (
+        item.websiteName.toLowerCase().includes(q) ||
+        item.relevance.toLowerCase().includes(q) ||
+        item.geoRelevance.toLowerCase().includes(q) ||
+        item.suggestedAnchorText.toLowerCase().includes(q) ||
+        item.proposedDestinationUrl.toLowerCase().includes(q)
+      );
+    });
+  }, [backlinkCat, backlinkSearch]);
 
   const blogSchema = useMemo(
     () => ({
@@ -259,6 +280,12 @@ export function BlogPage() {
                 className="px-4 py-2.5 rounded-xl border border-[#cbd5e1] dark:border-[#334155] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] hover:border-[#b48a32]"
               >
                 Explore 100 Keywords &darr;
+              </a>
+              <a
+                href="#ecosystem-backlinks"
+                className="px-4 py-2.5 rounded-xl border border-[#cbd5e1] dark:border-[#334155] text-xs font-semibold text-[#0f172a] dark:text-[#f8fafc] hover:border-[#b48a32]"
+              >
+                200 Backlinks &amp; Authorities &darr;
               </a>
             </div>
           </div>
@@ -438,8 +465,8 @@ export function BlogPage() {
                 <thead className="sticky top-0 bg-[#f8fafc] dark:bg-[#0b1220] border-b border-[#e2e8f0] dark:border-[#1e293b] text-[#475569] dark:text-[#cbd5e1]">
                   <tr>
                     <th className="py-2.5 px-3 font-bold">#</th>
-                    <th className="py-2.5 px-3 font-bold">Proposed H1 &amp; Target URL</th>
-                    <th className="py-2.5 px-3 font-bold hidden md:table-cell">Primary Keyword</th>
+                    <th className="py-2.5 px-3 font-bold">Proposed H1, Target URL &amp; Cross-Links</th>
+                    <th className="py-2.5 px-3 font-bold hidden md:table-cell">Primary Keyword &amp; Sources</th>
                     <th className="py-2.5 px-3 font-bold hidden lg:table-cell">Intent &middot; Stage</th>
                     <th className="py-2.5 px-3 font-bold text-right">Status</th>
                   </tr>
@@ -447,6 +474,9 @@ export function BlogPage() {
                 <tbody className="divide-y divide-[#e2e8f0] dark:divide-[#1e293b]">
                   {filteredMaster100.map(art => {
                     const isPublished = publishedSlugSet.has(art.urlSlug);
+                    const clickableInternal = art.internalLinks.filter(
+                      l => l.status === 'existing' || publishedSlugSet.has(l.url)
+                    );
                     return (
                       <tr
                         key={art.articleNumber}
@@ -455,7 +485,7 @@ export function BlogPage() {
                         <td className="py-3 px-3 font-mono font-bold text-[#8c6d1f] dark:text-[#e2c06d] tabular-nums align-top">
                           {String(art.articleNumber).padStart(2, '0')}
                         </td>
-                        <td className="py-3 px-3 align-top space-y-0.5">
+                        <td className="py-3 px-3 align-top space-y-1.5">
                           {isPublished ? (
                             <Link
                               to={art.urlSlug}
@@ -471,9 +501,41 @@ export function BlogPage() {
                           <span className="text-[11px] font-mono text-[#475569] dark:text-[#cbd5e1] block">
                             {art.urlSlug} &middot; {art.company}
                           </span>
+                          {clickableInternal.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] pt-0.5">
+                              <span className="text-[#475569] dark:text-[#94a3b8] font-semibold">Internal:</span>
+                              {clickableInternal.slice(0, 3).map(link => (
+                                <Link
+                                  key={link.url}
+                                  to={link.url}
+                                  className="text-[#8c6d1f] dark:text-[#e2c06d] hover:underline font-medium"
+                                >
+                                  {link.anchorText}
+                                </Link>
+                              ))}
+                            </div>
+                          )}
                         </td>
-                        <td className="py-3 px-3 text-[#475569] dark:text-[#cbd5e1] hidden md:table-cell align-top">
-                          {art.primaryKeyword}
+                        <td className="py-3 px-3 text-[#475569] dark:text-[#cbd5e1] hidden md:table-cell align-top space-y-1.5">
+                          <span className="block text-[#0f172a] dark:text-[#f8fafc] font-medium">
+                            {art.primaryKeyword}
+                          </span>
+                          {art.externalSources.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
+                              {art.externalSources.slice(0, 3).map(src => (
+                                <a
+                                  key={src.url}
+                                  href={src.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-0.5 text-[#8c6d1f] dark:text-[#e2c06d] hover:underline"
+                                >
+                                  <span>{src.authorityName}</span>
+                                  <ExternalLink className="w-2.5 h-2.5" />
+                                </a>
+                              ))}
+                            </div>
+                          )}
                         </td>
                         <td className="py-3 px-3 text-[#475569] dark:text-[#cbd5e1] hidden lg:table-cell align-top">
                           {art.searchIntent} &middot; {art.funnelStage}
@@ -718,7 +780,7 @@ export function BlogPage() {
             ))}
           </div>
 
-          <div className="pt-2 flex flex-wrap items-center justify-between gap-3 text-xs border-t border-[#e2e8f0] dark:border-[#1e293b]">
+          <div className="pt-4 flex flex-wrap items-center justify-between gap-3 text-xs border-t border-[#e2e8f0] dark:border-[#1e293b]">
             <div className="flex flex-wrap items-center gap-4">
               <Link to="/services/business-registration" className="font-semibold text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">
                 Bahrain CR Setup &rarr;
@@ -728,6 +790,15 @@ export function BlogPage() {
               </Link>
               <Link to="/services/ai-agents" className="font-semibold text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">
                 AI Sales Agents &rarr;
+              </Link>
+              <Link to="/packages" className="font-semibold text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">
+                Corporate Packages &rarr;
+              </Link>
+              <Link to="/companies" className="font-semibold text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">
+                Companies Overview &rarr;
+              </Link>
+              <Link to="/about" className="font-semibold text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">
+                About CEO Ghazi Wazir &rarr;
               </Link>
               <Link to="/social" className="font-semibold text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">
                 Official Social Channels &rarr;
@@ -740,6 +811,149 @@ export function BlogPage() {
               Direct Manama Office: +973 3439 8754 &rarr;
             </Link>
           </div>
+        </section>
+
+        {/* 200 Ecosystem Backlinks, Directories, Chambers & External Authority Directory (#ecosystem-backlinks) */}
+        <section id="ecosystem-backlinks" aria-labelledby="ecosystem-backlinks-heading" className="card-luxury p-6 sm:p-8 space-y-6">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#e2e8f0] dark:border-[#1e293b] pb-5">
+            <div className="space-y-1.5">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#8c6d1f] dark:text-[#e2c06d]">
+                Bahrain Chambers, Directories, Media &amp; Web Ecosystem
+              </span>
+              <h2 id="ecosystem-backlinks-heading" className="font-heading font-bold text-2xl sm:text-3xl text-[#0f172a] dark:text-[#f8fafc]">
+                200 Curated Ecosystem Citations &amp; External Authority Links
+              </h2>
+              <p className="text-xs sm:text-sm text-[#475569] dark:text-[#cbd5e1] max-w-3xl">
+                Browse all 200 verified regional and global business directories, Bahrain chambers, publications, technical partners, and research portals paired with their corresponding internal landing pages.
+              </p>
+            </div>
+
+            <div className="relative w-full lg:w-72 shrink-0">
+              <Search className="w-4 h-4 text-[#475569] dark:text-[#cbd5e1] absolute left-3 top-3" />
+              <input
+                type="search"
+                value={backlinkSearch}
+                onChange={e => setBacklinkSearch(e.target.value)}
+                placeholder="Search 200 portals or topics..."
+                className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#f8fafc] dark:bg-[#0b1220] border border-[#e2e8f0] dark:border-[#1e293b] text-xs text-[#0f172a] dark:text-[#f8fafc] focus:border-[#b48a32] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          {/* Category Filter Tabs */}
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => setBacklinkCat('ALL')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                backlinkCat === 'ALL'
+                  ? 'bg-[#0f172a] dark:bg-[#e2c06d] text-white dark:text-[#07110b] border-[#0f172a] dark:border-[#e2c06d]'
+                  : 'bg-[#f8fafc] dark:bg-[#0b1220] text-[#475569] dark:text-[#cbd5e1] border-[#e2e8f0] dark:border-[#1e293b] hover:border-[#b48a32]'
+              }`}
+            >
+              All ({MASTER_200_BACKLINKS.length})
+            </button>
+            {BACKLINK_CATEGORIES.map(cat => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setBacklinkCat(cat.id)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                  backlinkCat === cat.id
+                    ? 'bg-[#0f172a] dark:bg-[#e2c06d] text-white dark:text-[#07110b] border-[#0f172a] dark:border-[#e2c06d]'
+                    : 'bg-[#f8fafc] dark:bg-[#0b1220] text-[#475569] dark:text-[#cbd5e1] border-[#e2e8f0] dark:border-[#1e293b] hover:border-[#b48a32]'
+                }`}
+              >
+                {cat.name}
+              </button>
+            ))}
+          </div>
+
+          <div className="overflow-x-auto border border-[#e2e8f0] dark:border-[#1e293b] rounded-xl max-h-[460px] overflow-y-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead className="sticky top-0 bg-[#f8fafc] dark:bg-[#0b1220] border-b border-[#e2e8f0] dark:border-[#1e293b] text-[#475569] dark:text-[#cbd5e1]">
+                <tr>
+                  <th className="py-2.5 px-3 font-bold">#</th>
+                  <th className="py-2.5 px-3 font-bold">External Authority / Directory</th>
+                  <th className="py-2.5 px-3 font-bold hidden md:table-cell">Scope &amp; Market</th>
+                  <th className="py-2.5 px-3 font-bold">Internal Destination Page</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#e2e8f0] dark:divide-[#1e293b]">
+                {filteredBacklinks.map(item => {
+                  const destUrl = item.proposedDestinationUrl;
+                  const isKnownRoute =
+                    destUrl === '/' ||
+                    destUrl.startsWith('/services/') ||
+                    destUrl === '/companies' ||
+                    destUrl === '/about' ||
+                    destUrl === '/contact' ||
+                    destUrl === '/start' ||
+                    destUrl === '/formation' ||
+                    destUrl === '/top-20-problems' ||
+                    destUrl === '/packages' ||
+                    destUrl === '/social' ||
+                    destUrl === '/ar' ||
+                    destUrl === '/blog' ||
+                    publishedSlugSet.has(destUrl) ||
+                    AUTHORITY_GUIDES.some(g => `/blog/${g.slug}` === destUrl);
+
+                  const resolvedInternalUrl = isKnownRoute
+                    ? destUrl
+                    : destUrl.startsWith('/blog/')
+                    ? '/blog#master-100-articles'
+                    : '/blog';
+
+                  return (
+                    <tr
+                      key={item.id}
+                      className="hover:bg-[#f8fafc]/70 dark:hover:bg-[#0b1220]/60 transition-colors"
+                    >
+                      <td className="py-3 px-3 font-mono font-bold text-[#8c6d1f] dark:text-[#e2c06d] tabular-nums align-top">
+                        {String(item.index).padStart(3, '0')}
+                      </td>
+                      <td className="py-3 px-3 align-top space-y-0.5">
+                        <a
+                          href={item.verifiedUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-bold text-[#0f172a] dark:text-[#f8fafc] hover:text-[#8c6d1f] dark:hover:text-[#e2c06d] hover:underline inline-flex items-center gap-1"
+                        >
+                          <span>{item.websiteName}</span>
+                          <ExternalLink className="w-3 h-3 shrink-0 text-[#8c6d1f] dark:text-[#e2c06d]" />
+                        </a>
+                        <span className="text-[11px] text-[#475569] dark:text-[#cbd5e1] block">
+                          {item.categoryName}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 text-[#475569] dark:text-[#cbd5e1] hidden md:table-cell align-top">
+                        <span className="text-[#0f172a] dark:text-[#f8fafc] font-medium block">{item.relevance}</span>
+                        <span className="text-[11px]">{item.geoRelevance}</span>
+                      </td>
+                      <td className="py-3 px-3 align-top">
+                        <Link
+                          to={resolvedInternalUrl}
+                          className="font-semibold text-[#8c6d1f] dark:text-[#e2c06d] hover:underline inline-flex items-center gap-1"
+                        >
+                          <span>{item.suggestedAnchorText}</span>
+                          <ArrowRight className="w-3 h-3 shrink-0" />
+                        </Link>
+                        <span className="text-[11px] font-mono text-[#475569] dark:text-[#cbd5e1] block">
+                          {destUrl}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {filteredBacklinks.length === 0 && (
+            <p className="text-center text-xs text-[#475569] dark:text-[#cbd5e1] py-4">
+              No matching portal found for &ldquo;{backlinkSearch}&rdquo;. Clear search to view all 200 citations.
+            </p>
+          )}
         </section>
       </div>
     </>

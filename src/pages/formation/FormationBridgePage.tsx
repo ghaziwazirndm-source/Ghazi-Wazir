@@ -82,7 +82,12 @@ export function FormationBridgePage() {
             <div className="space-y-2 pb-6 border-b border-[#e2e8f0] dark:border-[#1e293b]">
               <h3 className="font-heading font-bold text-lg text-[#8c6d1f] dark:text-[#e2c06d]">1. The Decision</h3>
               <p className="text-[#475569] dark:text-[#cbd5e1] text-xs sm:text-sm">
-                You decide it is time to establish your own company in the Arabian Gulf. Bahrain offers 100% foreign ownership eligibility across permitted ISIC activities and competitive operating costs (VERIFY against official source (Sijilat, MOIC, NPRA, LMRA) for sector rules, tax obligations, and current fee schedules).
+                You decide it is time to establish your own company in the Arabian Gulf. Bahrain offers 100% foreign ownership eligibility across permitted ISIC activities and competitive operating costs (VERIFY against official source:{' '}
+                <a href="https://www.sijilat.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">Sijilat</a>,{' '}
+                <a href="https://www.moic.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">MOIC</a>,{' '}
+                <a href="https://www.npra.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">NPRA</a>,{' '}
+                <a href="https://www.lmra.gov.bh" target="_blank" rel="noopener noreferrer" className="underline text-[#8c6d1f] dark:text-[#e2c06d] font-semibold">LMRA</a>
+                ).
               </p>
             </div>
 
@@ -127,9 +132,18 @@ export function FormationBridgePage() {
             <BookOpen className="w-4 h-4" />
             <span>Open the 7-Step Interactive Blueprint &rarr;</span>
           </Link>
-          <div>
-            <Link to="/formation/offer" className="text-xs font-semibold text-[#8c6d1f] dark:text-[#e2c06d] hover:underline">
+          <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-[#8c6d1f] dark:text-[#e2c06d]">
+            <Link to="/formation/offer" className="hover:underline">
               Or see our Done-With-You Setup Packages &rarr;
+            </Link>
+            <Link to="/services/business-registration" className="hover:underline">
+              CR Service Scope &rarr;
+            </Link>
+            <Link to="/blog/register-company-bahrain" className="hover:underline">
+              Sijilat Step-by-Step Guide &rarr;
+            </Link>
+            <Link to="/top-20-problems" className="hover:underline">
+              Top 20 Setup Q&amp;As &rarr;
             </Link>
           </div>
         </div>
